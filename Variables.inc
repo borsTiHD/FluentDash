@@ -81,6 +81,10 @@ yellow900=245,127,23
 
 ;-- USER OPTIONS --
 
+;Update rate of all skins in milliseconds, do not go below 1000.
+;UpdateDivider/UpdateRate in the skins count these updates (UpdateDivider=5 -> every 10 seconds).
+SkinUpdate=2000
+
 textColor=255,255,255
 textColorDark=#grey50BrightAlpha#
 barBGColor=#grey50DarkAlpha#
