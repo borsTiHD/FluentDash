@@ -163,6 +163,86 @@ lifeX=40
 lifeY=30r
 
 ;------------------------
+;---- SENSOR SOURCE -----
+;------------------------
+
+;Where CPUdash (8core), GPUdash and SSDdash read their sensors from:
+;  LibreHardwareMonitor = LibreHardwareMonitor + LibreMeter plugin
+;                         (web server has to run: Options > Remote Web Server > Run, port 8085)
+;  HWiNFO               = HWiNFO with shared memory support + HWiNFO plugin
+;Refresh the skins after changing it.
+SensorSource=LibreHardwareMonitor
+
+; Physischer VRAM der GPU in MB (RTX 4080 = 16 GiB, aus HardwareInformation.qwMemorySize = 16376 MB)
+GPU0-VRAMMemoryTotal=16376
+
+;------------------------
+;- LibreHardwareMonitor -
+;------------------------
+
+;Sensor IDs: http://localhost:8085/data.json ("SensorId")
+
+;Check every n skin updates whether the sensors are available (see @Resources\Sensors\LibreHardwareMonitor\Guard.inc)
+LHM-CheckRate=5
+
+; CPU - Power Usage
+LHM-CPU-PowerUsage=/intelcpu/0/power/0
+
+; CPU - Usage/Clock/Temp of the P-Cores (usage = first thread of the core)
+LHM-CPU-Usage=/intelcpu/0/load/0
+LHM-CPU-Core0=/intelcpu/0/load/2
+LHM-CPU-Core0Clock=/intelcpu/0/clock/1
+LHM-CPU-Core0Temp=/intelcpu/0/temperature/2
+LHM-CPU-Core1=/intelcpu/0/load/4
+LHM-CPU-Core1Clock=/intelcpu/0/clock/2
+LHM-CPU-Core1Temp=/intelcpu/0/temperature/3
+LHM-CPU-Core2=/intelcpu/0/load/6
+LHM-CPU-Core2Clock=/intelcpu/0/clock/3
+LHM-CPU-Core2Temp=/intelcpu/0/temperature/4
+LHM-CPU-Core3=/intelcpu/0/load/8
+LHM-CPU-Core3Clock=/intelcpu/0/clock/4
+LHM-CPU-Core3Temp=/intelcpu/0/temperature/5
+LHM-CPU-Core4=/intelcpu/0/load/10
+LHM-CPU-Core4Clock=/intelcpu/0/clock/5
+LHM-CPU-Core4Temp=/intelcpu/0/temperature/6
+LHM-CPU-Core5=/intelcpu/0/load/12
+LHM-CPU-Core5Clock=/intelcpu/0/clock/6
+LHM-CPU-Core5Temp=/intelcpu/0/temperature/7
+LHM-CPU-Core6=/intelcpu/0/load/14
+LHM-CPU-Core6Clock=/intelcpu/0/clock/7
+LHM-CPU-Core6Temp=/intelcpu/0/temperature/8
+LHM-CPU-Core7=/intelcpu/0/load/16
+LHM-CPU-Core7Clock=/intelcpu/0/clock/8
+LHM-CPU-Core7Temp=/intelcpu/0/temperature/9
+
+; Motherboard
+LHM-MOBO-CPU-Fan=/lpc/it8689e/0/fan/1
+LHM-MOBO-PUMP-Fan=/lpc/it8689e/0/fan/4
+LHM-MOBO-SYS1-Fan=/lpc/it8689e/0/fan/1
+
+; GPU 1
+LHM-GPU0-Usage=/gpu-nvidia/0/load/0
+LHM-GPU0-Temp=/gpu-nvidia/0/temperature/0
+; "D3D Dedicated Memory Used" (MB)
+LHM-GPU0-VRAMUsage=/gpu-nvidia/0/smalldata/3
+LHM-GPU0-VRAMClock=/gpu-nvidia/0/clock/4
+LHM-GPU0-Fan0=/gpu-nvidia/0/control/1
+LHM-GPU0-Power=/gpu-nvidia/0/power/0
+LHM-GPU0-CoreClock=/gpu-nvidia/0/clock/0
+
+; Drives (numbers as in DISK NAMES, the last part is the Windows disk number)
+; C: + E: SSD970 1TB
+LHM-Drive1=/nvme/3
+; D: ST4000VN008 4TB
+LHM-Drive2=/hdd/0
+; F: SSD860 1TB
+LHM-Drive4=/ssd/1
+; G: SSD990 2TB
+LHM-Drive5=/nvme/2
+; H: SSD950 512GB
+LHM-Drive6=/nvme/4
+
+;------------------------
 ;------- HWiNFO ---------
 ;------------------------
 
@@ -216,8 +296,6 @@ HWiNFO-GPU0-SensorInstance=0x14
 HWiNFO-GPU0-Usage=0x7000000
 ; HWiNFO-GPU0-TotalGPUPower=0x80000fa
 HWiNFO-GPU0-Temp=0x1000000
-; Physischer VRAM der GPU in MB (RTX 4080 = 16 GiB, aus HardwareInformation.qwMemorySize = 16376 MB)
-HWiNFO-GPU0-VRAMMemoryTotal=16376
 ; 0x80000fd = "GPU D3D Memory Dedicated" (MB) - belegter dedizierter VRAM (CurrentValue)
 HWiNFO-GPU0-VRAMUsage=0x80000fd
 HWiNFO-GPU0-VRAMClock=0x6000004
