@@ -209,14 +209,6 @@ HWiNFOSensorInstance=#HWiNFO-CPU-SensorInstance#
 HWiNFOEntryId=#HWiNFO-CPU-Core7Temp#
 HWiNFOType=CurrentValue
 
-[measureCPUfan]
-Measure=Plugin
-Plugin=HWiNFO.dll
-HWiNFOSensorId=#HWiNFO-MOBO-SensorId#
-HWiNFOSensorInstance=#HWiNFO-MOBO-SensorInstance#
-HWiNFOEntryId=#HWiNFO-MOBO-CPU-Fan#
-HWiNFOType=CurrentValue
-
 [measurePUMPfan]
 Measure=Plugin
 Plugin=HWiNFO.dll

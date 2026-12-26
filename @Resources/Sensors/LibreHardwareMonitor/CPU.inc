@@ -6,7 +6,7 @@
 @IncludeGuard=#@#Sensors\LibreHardwareMonitor\Guard.inc
 
 [MeasureLHMGuard]
-Sensors=measureCPUavg|measureCPU1|measureCPU2|measureCPU3|measureCPU4|measureCPU5|measureCPU6|measureCPU7|measureCPU8|measureCPUPowerUsage|measureCPU0speed|measureCPU1speed|measureCPU2speed|measureCPU3speed|measureCPU4speed|measureCPU5speed|measureCPU6speed|measureCPU7speed|measureCPU0Temp|measureCPU1Temp|measureCPU2Temp|measureCPU3Temp|measureCPU4Temp|measureCPU5Temp|measureCPU6Temp|measureCPU7Temp|measureCPUfan|measurePUMPfan|measureSYS1fan
+Sensors=measureCPUavg|measureCPU1|measureCPU2|measureCPU3|measureCPU4|measureCPU5|measureCPU6|measureCPU7|measureCPU8|measureCPUPowerUsage|measureCPU0speed|measureCPU1speed|measureCPU2speed|measureCPU3speed|measureCPU4speed|measureCPU5speed|measureCPU6speed|measureCPU7speed|measureCPU0Temp|measureCPU1Temp|measureCPU2Temp|measureCPU3Temp|measureCPU4Temp|measureCPU5Temp|measureCPU6Temp|measureCPU7Temp|measurePUMPfan|measureSYS1fan
 
 [measureCPUavg]
 Measure=Plugin
@@ -162,12 +162,6 @@ Disabled=1
 Measure=Plugin
 Plugin=LibreMeter
 SensorId=#LHM-CPU-Core7Temp#
-Disabled=1
-
-[measureCPUfan]
-Measure=Plugin
-Plugin=LibreMeter
-SensorId=#LHM-MOBO-CPU-Fan#
 Disabled=1
 
 [measurePUMPfan]

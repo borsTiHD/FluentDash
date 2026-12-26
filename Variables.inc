@@ -216,7 +216,6 @@ LHM-CPU-Core7Clock=/intelcpu/0/clock/8
 LHM-CPU-Core7Temp=/intelcpu/0/temperature/9
 
 ; Motherboard
-LHM-MOBO-CPU-Fan=/lpc/it8689e/0/fan/1
 LHM-MOBO-PUMP-Fan=/lpc/it8689e/0/fan/4
 LHM-MOBO-SYS1-Fan=/lpc/it8689e/0/fan/1
 
@@ -286,7 +285,6 @@ HWiNFO-CPU-Core7Temp=0x1000007
 ; Motherboard
 HWiNFO-MOBO-SensorId=0xf0008689
 HWiNFO-MOBO-SensorInstance=0x0
-HWiNFO-MOBO-CPU-Fan=0x3000001
 HWiNFO-MOBO-PUMP-Fan=0x3000004
 HWiNFO-MOBO-SYS1-Fan=0x3000001
 
