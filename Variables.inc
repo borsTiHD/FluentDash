@@ -110,7 +110,7 @@ CPU-PowerLimit=253
 
 ;-- Size of all details windows: 1 = small, 1.5 = one and a half times as large --
 ;Turn the mouse wheel over the window to change it, the new value is saved here.
-DetailsZoom=1.8
+DetailsZoom=1.7
 
 ;-- GPU temperatures: GPU core / hot spot and VRAM (these two may get hotter) --
 GPUTempYellowStarts=80

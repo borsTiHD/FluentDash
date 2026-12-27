@@ -68,7 +68,7 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 ## SSDdash specifics
 
 - `SSDdash_wide.ini` (circles side by side), `SSDdash_wide_tiles.ini` (tiles, three columns) and `SSDdash.ini` (tiles, one column) only set the layout. The positions are in `Circles.inc` and `Tiles.inc`, everything else is in `SSDdash\Drives.inc` and `SSDdash\Drives.lua`.
-- The circle is the used space, the thin ring in it the activity on a square root scale (25 % fills half of it). A drive lights up from 3 % activity or 3 MB/s (`BUSY_PERCENT`, `BUSY_RATE`), so the constant small writes of Windows do not light up C:. Teal = reading, purple = writing.
+- The circle is the used space, the thin ring in it the activity on a square root scale (25 % fills half of it). A drive lights up from 3 % activity or 3 MB/s (`BUSY_PERCENT`, `BUSY_RATE`), so the constant small writes of Windows do not light up C:. Teal = reading, purple = writing. `Drives.lua` sends brightness and color to the details window, so both light up alike.
 - `Drives.inc` has 12 places. `Drives.lua` searches the fixed drives every 10 updates, assigns them to the places and hides the rest. For more places extend `Drives.inc` and `SLOTS` in `Drives.lua`.
 - Space, activity, read and write come from Windows per drive letter (UsageMonitor, `LogicalDisk`). Activity is 100 minus `% Idle Time`, because `% Disk Time` exceeds 100 with parallel requests.
 - Only temperature and life come from the sensor source. LibreHardwareMonitor: all values are read from one `data.json` download, the disk number comes from the `PhysicalDisk` instance name (`3 C: E:`). HWiNFO: the measures `measureHWiNFO<n>...` are bound to letters with `HWiNFO-...-Letters`.

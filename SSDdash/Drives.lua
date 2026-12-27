@@ -243,6 +243,6 @@ function Update()
     for i = 1, SLOTS do
         if places[i] then show(i, places[i]) end
     end
-    if details then send({ places = places, disks = diskOf, sensors = sensors }) end
+    if details then send({ places = places, disks = diskOf, sensors = sensors, light = light, colors = colors }) end
     return #places
 end

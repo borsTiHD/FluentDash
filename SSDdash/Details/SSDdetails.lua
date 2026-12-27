@@ -2,7 +2,8 @@
 -- Drives.lua of SSDdash finds the drives and reads their sensors, this script gets both through Receive().
 
 local SLOTS = 12
-local TOP, CARD, PROGRAMS = 60, 136, 122  -- first card, height of a card, height of the program list with the footer
+local TOP, CARD, PROGRAMS = 54, 146, 122  -- first card, height of a card, height of the program list with the footer
+local WIDTH, HEIGHT = 360, 138  -- size of a card
 local LIFE_YELLOW, LIFE_RED = 20, 10
 
 local drives = {}              -- values of SSDdash
@@ -22,7 +23,7 @@ local function assign()
         if letter then count = i end
         if places[i] ~= letter then
             places[i] = letter
-            for _, kind in ipairs({ 'Used', 'Free', 'Idle', 'Read', 'Write', 'Response', 'Active' }) do
+            for _, kind in ipairs({ 'Used', 'Free', 'Idle', 'Read', 'Write', 'Response', 'Active', 'Graph' }) do
                 local measure = 'measureDrive' .. i .. kind
                 if letter then
                     SKIN:Bang('!SetOption', measure, (kind == 'Used' or kind == 'Free') and 'Drive' or 'Name', letter .. ':')
@@ -37,7 +38,7 @@ local function assign()
             SKIN:Bang(letter and '!ShowMeterGroup' or '!HideMeterGroup', 'Card' .. i)
         end
     end
-    local bottom = TOP + math.ceil(count / 2) * CARD
+    local bottom = TOP + math.ceil(count / 2) * CARD + 8
     set('ProgramsHead', 'Y', tostring(bottom))
     set('Footer', 'Y', tostring(bottom + PROGRAMS - 24))
     D.setHeight(bottom + PROGRAMS)
@@ -48,19 +49,38 @@ local function sensorOf(letter)
     return sensors[letter] or sensors[disks[letter] or ''] or {}
 end
 
+-- "253.5 of 301.6 GB", the unit only once if it is the same
+local function spaceNote(used, total)
+    local usedText, totalText = D.bytes(used), D.bytes(total)
+    local number, unit = usedText:match('^(%S+) (%S+)$')
+    return (unit and totalText:find(unit, 1, true) and number or usedText) .. ' of ' .. totalText
+end
+
+-- The circle of an idle drive is a little darker
+local function dimmed(color)
+    return color .. (color:find(',') and ',150' or '96')
+end
+
 local function showCard(i, letter)
     local card = 'Card' .. i
     local function get(kind) return value('Drive' .. i .. kind) end
     local text, dark = var('textColor'), var('textColorDark')
     local sensor, disk = sensorOf(letter), (drives.disks or {})[letter]
 
-    set(card .. 'Name', 'Text', letter .. ': ' .. D.measure('Drive' .. i .. 'Used'):GetStringValue())
+    set(card .. 'Letter', 'Text', letter .. ':')
+    set(card .. 'Name', 'Text', D.measure('Drive' .. i .. 'Used'):GetStringValue())
+    set(card .. 'Model', 'Text', (sensor.name or '') .. (disk and (sensor.name and ', disk ' or 'Disk ') .. disk or ''))
 
-    -- Activity
+    -- Activity: SSDdash decides how bright the card of a busy drive is and in which color
+    local light, color = (drives.light or {})[i] or 0, (drives.colors or {})[i] or '149,255,242'
     local active, read, write = get('Active'), get('Read'), get('Write')
-    local busy = active >= 0.5 or read + write > 0
-    set(card .. 'State', 'Text', not busy and 'Idle' or active < 0.5 and 'Active <1%' or string.format('Active %.0f%%', active))
-    set(card .. 'State', 'FontColor', busy and text or dark)
+    local lit, working = light > 0, active >= 0.5 or read + write > 0
+    set(card, 'Shape', string.format('Rectangle 0.5,0.5,%d,%d,6 | Fill Color %s,%.0f | StrokeWidth 1 | Stroke Color %s,%.0f',
+        WIDTH - 1, HEIGHT - 1, color, lit and 70 * light or 1, color, 220 * light))
+    set(card .. 'Activity', 'LineColor', color .. (lit and '' or active >= 0.2 and ',120' or ',1'))
+    set(card .. 'Name', 'FontColor', text)
+    set(card .. 'State', 'Text', not working and 'Idle' or active < 0.5 and 'Active <1%' or string.format('Active %.0f%%', active))
+    set(card .. 'State', 'FontColor', lit and color or working and text or dark)
     set(card .. 'Read', 'Text', 'Read ' .. D.rate(read))
     set(card .. 'Write', 'Text', 'Write ' .. D.rate(write))
     set(card .. 'Max', 'Text', D.highest('rate' .. letter, D.rate))
@@ -68,35 +88,35 @@ local function showCard(i, letter)
     -- Space
     local used, free = get('Used'), get('Free')
     local percent = used / math.max(used + free, 1) * 100
-    set(card .. 'Space', 'Text', string.format('%s of %s used (%.0f%%)', D.bytes(used), D.bytes(used + free), percent))
-    set(card .. 'Free', 'Text', D.bytes(free) .. ' free')
-    set(card .. 'Bar', 'BarColor', D.level(percent, var('DriveYellowStarts'), var('DriveRedStarts'), var('GreenColor')))
+    local full = D.level(percent, var('DriveYellowStarts'), var('DriveRedStarts'), var('GreenColor'))
+    set(card .. 'Percent', 'Text', string.format('%.0f%%', percent))
+    set(card .. 'Ring', 'LineColor', lit and full or dimmed(full))
+    set(card .. 'Space', 'Text', D.bytes(free) .. ' free')
+    set(card .. 'SpaceNote', 'Text', spaceNote(used, used + free))
 
-    -- Temperature and life
+    -- Temperature
     local kind = sensor.hdd and 'HDD' or 'SSD'
     local red = sensor.tempMax or tonumber(var(kind .. 'TempRedStarts'))
     local yellow = sensor.tempMax and sensor.tempMax - 10 or tonumber(var(kind .. 'TempYellowStarts'))
     set(card .. 'Temp', 'Text', D.format('%.0f\176C', sensor.temp))
     set(card .. 'Temp', 'FontColor', D.level(sensor.temp, yellow, red))
-    set(card .. 'TempRange', 'Text', sensor.temp and D.rangeText('temp' .. letter, '%.0f') or '')
+    set(card .. 'TempNote', 'Text', sensor.temp and D.rangeText('temp' .. letter, '%.0f') or '')
 
-    local life, color = '', text
-    if sensor.failure then life, color = 'Failure', var('RedColor')
-    elseif sensor.warning then life, color = 'Warning', var('YellowColor')
+    -- Life
+    local life, lifeColor = '-', text
+    if sensor.failure then life, lifeColor = 'Failure', var('RedColor')
+    elseif sensor.warning then life, lifeColor = 'Warning', var('YellowColor')
     elseif sensor.life then
-        life = string.format('Life %.0f%%', sensor.life)
-        color = D.level(-sensor.life, -LIFE_YELLOW, -LIFE_RED)
-    elseif sensor.hdd then life, color = 'HDD', dark end
+        life = string.format('%.0f%%', sensor.life)
+        lifeColor = D.level(-sensor.life, -LIFE_YELLOW, -LIFE_RED)
+    elseif sensor.hdd then life, lifeColor = 'HDD', dark end
     set(card .. 'Life', 'Text', life)
-    set(card .. 'Life', 'FontColor', color)
+    set(card .. 'Life', 'FontColor', lifeColor)
 
-    local usage = {}
-    if sensor.written then usage[#usage + 1] = string.format('%.1f TB written', sensor.written / 1000) end
-    if sensor.hours then usage[#usage + 1] = string.format('%.0f h', sensor.hours) end
-    set(card .. 'Usage', 'Text', table.concat(usage, ' | '))
-
-    set(card .. 'Model', 'Text', (sensor.name or '') .. (disk and (sensor.name and ', disk ' or 'Disk ') .. disk or ''))
-    set(card .. 'Response', 'Text', get('Response') > 0 and string.format('%.1f ms per access', get('Response') * 1000) or '')
+    set(card .. 'Written', 'Text', D.format('%.1f TB', sensor.written and sensor.written / 1000))
+    set(card .. 'Usage', 'Text', D.format('%.0f h', sensor.hours))
+    set(card .. 'UsageNote', 'Text', sensor.hours and string.format('%.0f days', sensor.hours / 24) or '')
+    set(card .. 'Response', 'Text', get('Response') > 0 and string.format('%.1f ms', get('Response') * 1000) or '-')
 end
 
 local function show()

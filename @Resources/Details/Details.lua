@@ -189,7 +189,7 @@ return function(SKIN)
         end
         D.show()
         D.set('Footer', 'Text', string.format('Graphs: last %.0f minutes. Lowest and highest values since %s. Click to close, mouse wheel to zoom (%.0f%%).',
-            300 * tonumber(D.var('SkinUpdate')) / 60000, since, zoom * 100))
+            tonumber(SKIN:GetVariable('DetailsGraphWidth', '300')) * tonumber(D.var('SkinUpdate')) / 60000, since, zoom * 100))
     end
 
     -- Changes the size without a refresh, so that graphs and highest values are kept.
