@@ -101,6 +101,10 @@ RedColor=eb5546
 YellowStarts=75
 RedStarts=90
 
+;-- CPU temperature in degrees at which the text turns yellow or red --
+CPUTempYellowStarts=80
+CPUTempRedStarts=95
+
 ;-- Load ring default colors (set dynamically by IfConditions) --
 CPUavgColor=#GreenColor#
 CPU1Color=#GreenColor#
@@ -111,6 +115,23 @@ CPU5Color=#GreenColor#
 CPU6Color=#GreenColor#
 CPU7Color=#GreenColor#
 CPU8Color=#GreenColor#
+ECPU1Color=#GreenColor#
+ECPU2Color=#GreenColor#
+ECPU3Color=#GreenColor#
+ECPU4Color=#GreenColor#
+ECPU5Color=#GreenColor#
+ECPU6Color=#GreenColor#
+ECPU7Color=#GreenColor#
+ECPU8Color=#GreenColor#
+CPUTempColor=#textColor#
+CPU1TempColor=#textColor#
+CPU2TempColor=#textColor#
+CPU3TempColor=#textColor#
+CPU4TempColor=#textColor#
+CPU5TempColor=#textColor#
+CPU6TempColor=#textColor#
+CPU7TempColor=#textColor#
+CPU8TempColor=#textColor#
 GPUloadColor=#GreenColor#
 VRAMColor=#GreenColor#
 FanSpeedColor=#GreenColor#
@@ -195,30 +216,24 @@ LHM-CheckRate=5
 ; CPU - Power Usage
 LHM-CPU-PowerUsage=/intelcpu/0/power/0
 
-; CPU - Usage/Clock/Temp of the P-Cores (usage = first thread of the core)
-LHM-CPU-Usage=/intelcpu/0/load/0
-LHM-CPU-Core0=/intelcpu/0/load/2
+; CPU - Core voltage
+LHM-CPU-Voltage=/intelcpu/0/voltage/0
+
+; CPU - Clock/Temp of the P-Cores (the load comes from Windows)
 LHM-CPU-Core0Clock=/intelcpu/0/clock/1
 LHM-CPU-Core0Temp=/intelcpu/0/temperature/2
-LHM-CPU-Core1=/intelcpu/0/load/4
 LHM-CPU-Core1Clock=/intelcpu/0/clock/2
 LHM-CPU-Core1Temp=/intelcpu/0/temperature/3
-LHM-CPU-Core2=/intelcpu/0/load/6
 LHM-CPU-Core2Clock=/intelcpu/0/clock/3
 LHM-CPU-Core2Temp=/intelcpu/0/temperature/4
-LHM-CPU-Core3=/intelcpu/0/load/8
 LHM-CPU-Core3Clock=/intelcpu/0/clock/4
 LHM-CPU-Core3Temp=/intelcpu/0/temperature/5
-LHM-CPU-Core4=/intelcpu/0/load/10
 LHM-CPU-Core4Clock=/intelcpu/0/clock/5
 LHM-CPU-Core4Temp=/intelcpu/0/temperature/6
-LHM-CPU-Core5=/intelcpu/0/load/12
 LHM-CPU-Core5Clock=/intelcpu/0/clock/6
 LHM-CPU-Core5Temp=/intelcpu/0/temperature/7
-LHM-CPU-Core6=/intelcpu/0/load/14
 LHM-CPU-Core6Clock=/intelcpu/0/clock/7
 LHM-CPU-Core6Temp=/intelcpu/0/temperature/8
-LHM-CPU-Core7=/intelcpu/0/load/16
 LHM-CPU-Core7Clock=/intelcpu/0/clock/8
 LHM-CPU-Core7Temp=/intelcpu/0/temperature/9
 
@@ -262,24 +277,15 @@ HWiNFO-CPU-SensorInstance=0x0
 HWiNFO-CPU-PowerUsage=0x5000000
 
 
-; CPU - Usage/Clock
+; CPU - Clock (the load comes from Windows)
 HWiNFO-CPU-SensorId=0xf0000300
-HWiNFO-CPU-Usage=0x7000021
-HWiNFO-CPU-Core0=0x7000000
 HWiNFO-CPU-Core0Clock=0x6000000
-HWiNFO-CPU-Core1=0x7000002
 HWiNFO-CPU-Core1Clock=0x6000001
-HWiNFO-CPU-Core2=0x7000004
 HWiNFO-CPU-Core2Clock=0x6000002
-HWiNFO-CPU-Core3=0x7000006
 HWiNFO-CPU-Core3Clock=0x6000003
-HWiNFO-CPU-Core4=0x7000008
 HWiNFO-CPU-Core4Clock=0x6000004
-HWiNFO-CPU-Core5=0x700000a
 HWiNFO-CPU-Core5Clock=0x6000005
-HWiNFO-CPU-Core6=0x700000c
 HWiNFO-CPU-Core6Clock=0x6000006
-HWiNFO-CPU-Core7=0x700000e
 HWiNFO-CPU-Core7Clock=0x6000007
 
 ; CPU - DTS / Temp

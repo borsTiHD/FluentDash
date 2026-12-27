@@ -28,6 +28,11 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 - Take IDs from `http://localhost:8085/data.json` (`SensorId`); `/metrics` splits them. The number in drive IDs is the Windows disk number and can change when drives are added or removed.
 - Throughput is reported in bytes/s. There are no drive warning/failure sensors.
 
+## CPUdash-8core specifics
+
+- The load comes from Rainmeter's built-in `Measure=CPU` (`Processor=1..16` = threads of the 8 P-cores, `17..24` = E-cores). A P-core shows its busier thread. Only clock, temperature, power, voltage and fans come from the sensor source.
+- Written for an i7-13700K. Another CPU needs other `Processor` numbers and sensor IDs.
+
 ## RAMdash specifics
 
 - Rainmeter's `SwapMemory` measure returns the commit charge (limit = RAM + page file), not the page file usage. The real page file usage comes from the UsageMonitor plugin (`Paging File` / `% Usage`).
