@@ -1,14 +1,16 @@
 -- Finds the drives, assigns them to the places of the skin and shows their state, see Drives.inc.
 
 local SLOTS = 12
-local ROW_HEIGHT = 65
 local DETECT_EVERY = 10        -- updates between two searches for new drives
 local LIFE_YELLOW, LIFE_RED = 20, 10
+local BUSY_PERCENT, BUSY_RATE = 3, 3145728 -- a drive lights up from this activity in % or bytes per second
+local READ, WRITE = '149,255,242', '172,109,248'
 
 local places = {}              -- place -> drive letter
 local diskOf = {}              -- drive letter -> Windows disk number
 local sensors = {}             -- Windows disk number (LibreHardwareMonitor) or drive letter (HWiNFO) -> sensor values
 local shown = {}               -- last value of every option, so that only changes are sent
+local light, colors = {}, {}   -- place -> brightness of the area (0 to 1) and its color
 local counter = 0
 
 -- Details window, see OnRefreshAction in Drives.inc
@@ -55,7 +57,7 @@ local function assign()
         local letter = letters[i]
         if places[i] ~= letter then
             changed = true
-            places[i] = letter
+            places[i], light[i] = letter, 0
             local measure = 'measureDrive' .. i
             for _, kind in ipairs({ 'Used', 'Free', 'Idle', 'Read', 'Write', 'Active', 'Graph' }) do
                 if letter then
@@ -67,14 +69,21 @@ local function assign()
                 end
             end
             if letter then set('Drive' .. i .. 'Letter', 'Text', letter .. ':') end
-            set('Drive' .. i, 'Y', tostring(letter and 20 + math.floor((i - 1) / columns) * ROW_HEIGHT or 0))
+            -- Hidden drives stay in the corner, otherwise they would enlarge the window
+            set('Drive' .. i, 'X', tostring(letter and 20 + (i - 1) % columns * (tonumber(var('DriveWidth')) + tonumber(var('DriveGap'))) or 0))
+            set('Drive' .. i, 'Y', tostring(letter and 14 + math.floor((i - 1) / columns) * tonumber(var('DriveRow')) or 0))
             SKIN:Bang(letter and '!ShowMeterGroup' or '!HideMeterGroup', 'Drive' .. i)
         end
     end
 
     if changed then
-        local rows = math.max(1, math.ceil(math.min(#letters, SLOTS) / columns))
-        set('Background', 'H', tostring(28 + rows * ROW_HEIGHT))
+        local count = math.max(1, math.min(#letters, SLOTS))
+        local used, row = math.min(count, columns), tonumber(var('DriveRow'))
+        local width = 40 + used * tonumber(var('DriveWidth')) + (used - 1) * tonumber(var('DriveGap'))
+        set('Background', 'W', tostring(width))
+        set('Background', 'H', tostring(28 + math.ceil(count / columns) * row - (row - tonumber(var('DriveHeight')))))
+        set('InfoButton', 'X', tostring(width - 20))
+        set('InfoText', 'X', tostring(width - 11))
     end
 end
 
@@ -157,50 +166,64 @@ local function rate(bytes)
     return string.format('%.0f KB/s', math.ceil(bytes / 1024))
 end
 
+-- The circle of an idle drive is a little darker
+local function dimmed(color)
+    return color .. (color:find(',') and ',150' or '96')
+end
+
 local function show(i, letter)
     local meter, measure = 'Drive' .. i, 'measureDrive' .. i
     local function value(kind) return SKIN:GetMeasure(measure .. kind):GetValue() end
     local text, dark = var('textColor'), var('textColorDark')
 
+    -- Activity: a busy drive lights up at once and fades out within a few updates
+    local active, read, write = value('Active'), value('Read'), value('Write')
+    local busy = active >= BUSY_PERCENT or read + write >= BUSY_RATE
+    if read + write > 0 then colors[i] = read >= write and READ or WRITE end
+    light[i] = math.max(busy and 0.4 + 0.6 * math.sqrt(active / 100) or 0, light[i] * 0.4)
+    if light[i] < 0.1 then light[i] = 0 end
+    local lit, color = light[i] > 0, colors[i] or READ
+    set(meter, 'Shape', string.format('Rectangle 0.5,0.5,(#DriveWidth# - 1),(#DriveHeight# - 1),6 | Fill Color %s,%.0f | StrokeWidth 1 | Stroke Color %s,%.0f',
+        color, lit and 70 * light[i] or 1, color, 220 * light[i]))
+    set(meter .. 'Activity', 'LineColor', color .. (busy and '' or active >= 0.2 and ',120' or ',1'))
+    set(meter .. 'Label', 'FontColor', lit and text or dark)
+
     -- Space
     local used, free = value('Used'), value('Free')
     local total = used + free
-    set(meter .. 'Free', 'Text', total > 0 and size(free) .. ' free' or '-')
     local percent = total > 0 and used / total * 100 or 0
+    set(meter .. 'Free', 'Text', total > 0 and size(free) .. ' free' or '-')
     set(meter .. 'Percent', 'Text', string.format('%.0f%%', percent))
-    set(meter .. 'Bar', 'BarColor', level(percent, tonumber(var('DriveYellowStarts')), tonumber(var('DriveRedStarts')), var('GreenColor')))
+    local full = level(percent, tonumber(var('DriveYellowStarts')), tonumber(var('DriveRedStarts')), var('GreenColor'))
+    set(meter .. 'Ring', 'LineColor', lit and full or dimmed(full))
 
-    -- Activity
-    local active, read, write = value('Active'), value('Read'), value('Write')
-    local busy = active >= 0.5 or read + write > 0
-    set(meter .. 'Read', 'Text', 'R ' .. rate(read))
-    set(meter .. 'Write', 'Text', 'W ' .. rate(write))
-    set(meter .. 'State', 'Text', not busy and 'Idle' or active < 0.5 and 'Active <1%' or string.format('Active %.0f%%', active))
-    set(meter .. 'State', 'FontColor', busy and text or dark)
-    set(meter .. 'Dot', 'SolidColor', busy and '149,255,242' or var('barBGColor'))
-
-    -- Temperature and life
+    -- Temperature
     local sensor = sensors[letter] or sensors[diskOf[letter] or ''] or {}
     local kind = sensor.hdd and 'HDD' or 'SSD'
     local red = sensor.tempMax or tonumber(var(kind .. 'TempRedStarts'))
     local yellow = sensor.tempMax and sensor.tempMax - 10 or tonumber(var(kind .. 'TempYellowStarts'))
     set(meter .. 'Temp', 'Text', sensor.temp and string.format('%.0f\176C', sensor.temp) or '')
-    set(meter .. 'Temp', 'FontColor', level(sensor.temp or 0, yellow, red, text))
+    set(meter .. 'Temp', 'FontColor', level(sensor.temp or 0, yellow, red, dark))
 
-    local life, color = '', text
-    if sensor.failure then life, color = 'Failure', var('RedColor')
-    elseif sensor.warning then life, color = 'Warning', var('YellowColor')
-    elseif sensor.life then
-        life = string.format('Life %.0f%%', sensor.life)
-        color = level(-sensor.life, -LIFE_YELLOW, -LIFE_RED, text)
-    elseif sensor.hdd then life, color = 'HDD', dark end
-    set(meter .. 'Life', 'Text', life)
-    set(meter .. 'Life', 'FontColor', color)
+    -- What the drive does. A problem is shown instead while it is not busy, a failure always.
+    local state, stateColor = 'Idle', busy and color or dark
+    if read + write > 0 then state = read >= write and 'Read ' .. rate(read) or 'Write ' .. rate(write)
+    elseif active >= 0.5 then state = 'Active' end
+    if sensor.failure then state, stateColor = 'Failure', var('RedColor')
+    elseif sensor.warning and not busy then state, stateColor = 'Warning', var('YellowColor')
+    elseif sensor.life and sensor.life <= LIFE_YELLOW and not busy then
+        state, stateColor = string.format('Life %.0f%%', sensor.life), var(sensor.life <= LIFE_RED and 'RedColor' or 'YellowColor')
+    end
+    set(meter .. 'State', 'Text', state)
+    set(meter .. 'State', 'FontColor', stateColor)
 
     -- Details
-    local tip = { letter .. ': ' .. SKIN:GetMeasure(measure .. 'Used'):GetStringValue(), size(used) .. ' of ' .. size(total) .. ' used' }
+    local tip = { letter .. ': ' .. SKIN:GetMeasure(measure .. 'Used'):GetStringValue(), size(used) .. ' of ' .. size(total) .. ' used',
+        'Read ' .. rate(read) .. ', write ' .. rate(write) .. string.format(', active %.0f%%', active) }
     if sensor.name then tip[#tip + 1] = sensor.name end
     if diskOf[letter] then tip[#tip + 1] = 'Windows disk ' .. diskOf[letter] end
+    if sensor.temp then tip[#tip + 1] = string.format('%.0f\176C', sensor.temp) end
+    if sensor.life then tip[#tip + 1] = string.format('Life %.0f%%', sensor.life) end
     if sensor.written then tip[#tip + 1] = string.format('%.1f TB written', sensor.written / 1000) end
     if sensor.hours then tip[#tip + 1] = string.format('%.0f hours in use (%.0f days)', sensor.hours, sensor.hours / 24) end
     if sensor.spare then tip[#tip + 1] = string.format('%.0f%% spare blocks', sensor.spare) end

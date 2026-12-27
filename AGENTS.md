@@ -18,7 +18,7 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 
 ## Sensor sources
 
-- `CPUdash-8core.ini`, `GPUdash.ini` and both `SSDdash` skins (and `RAMdash` for the temperature) support two sources, selected by `SensorSource` in `Variables.inc` (`LibreHardwareMonitor` or `HWiNFO`). The value is a folder name: the skins include `@Resources\Sensors\<SensorSource>\{CPU,GPU,Drives,RAM}.inc`.
+- `CPUdash-8core.ini`, `GPUdash.ini` and all `SSDdash` skins (and `RAMdash` for the temperature) support two sources, selected by `SensorSource` in `Variables.inc` (`LibreHardwareMonitor` or `HWiNFO`). The value is a folder name: the skins include `@Resources\Sensors\<SensorSource>\{CPU,GPU,Drives,RAM}.inc`.
 - The `.inc` files hold only the source-specific options (plugin, sensor ID, drive status text); Rainmeter merges them with the section of the same name in the skin. Ranges, `IfCondition`s and meters stay in the skin. A new sensor measure must be added to both folders.
 
 ## LibreHardwareMonitor specifics
@@ -35,7 +35,7 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 
 ## Details windows (`<dash>\Details`)
 
-- `CPUdash-8core.ini`, `GPUdash.ini`, `RAMdash.ini`, `NETdash.ini` and both `SSDdash` skins load a skin of their own hidden (`OnRefreshAction`). It keeps running while hidden, so that graphs and highest values are complete when it opens. If it is already loaded, Rainmeter logs a harmless "is already active" warning.
+- `CPUdash-8core.ini`, `GPUdash.ini`, `RAMdash.ini`, `NETdash.ini` and all `SSDdash` skins load a skin of their own hidden (`OnRefreshAction`). It keeps running while hidden, so that graphs and highest values are complete when it opens. If it is already loaded, Rainmeter logs a harmless "is already active" warning.
 - Everything the windows have in common is in `@Resources\Details`: `Details.inc` (options of the window, background, styles, footer), `Details.lua` (show, hide, place, zoom, highest values, formats) and `LibreHardwareMonitor.inc` (one download of `data.json`). A window only has its measures, its meters and a script with `show()` and `Update()`.
 - The info button calls `D.toggle()`, `OnUnfocusAction` of the dash calls `D.close()`. Do not use `!ToggleFade` directly, the script has to know whether the window is visible.
 - `NETdash.lua` and `Drives.lua` send their values to the window (`Send.lua` calls `Receive()` there), so the FRITZ!Box is asked and the drives are searched only once. Scripts cannot share variables, every script has its own Lua state.
@@ -67,7 +67,8 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 
 ## SSDdash specifics
 
-- `SSDdash.ini` (one column) and `SSDdash_wide.ini` (three columns) only set the layout. Everything else is in `SSDdash\Drives.inc` and `SSDdash\Drives.lua`.
+- `SSDdash_wide.ini` (circles side by side), `SSDdash_wide_tiles.ini` (tiles, three columns) and `SSDdash.ini` (tiles, one column) only set the layout. The positions are in `Circles.inc` and `Tiles.inc`, everything else is in `SSDdash\Drives.inc` and `SSDdash\Drives.lua`.
+- The circle is the used space, the thin ring in it the activity on a square root scale (25 % fills half of it). A drive lights up from 3 % activity or 3 MB/s (`BUSY_PERCENT`, `BUSY_RATE`), so the constant small writes of Windows do not light up C:. Teal = reading, purple = writing.
 - `Drives.inc` has 12 places. `Drives.lua` searches the fixed drives every 10 updates, assigns them to the places and hides the rest. For more places extend `Drives.inc` and `SLOTS` in `Drives.lua`.
 - Space, activity, read and write come from Windows per drive letter (UsageMonitor, `LogicalDisk`). Activity is 100 minus `% Idle Time`, because `% Disk Time` exceeds 100 with parallel requests.
 - Only temperature and life come from the sensor source. LibreHardwareMonitor: all values are read from one `data.json` download, the disk number comes from the `PhysicalDisk` instance name (`3 C: E:`). HWiNFO: the measures `measureHWiNFO<n>...` are bound to letters with `HWiNFO-...-Letters`.
