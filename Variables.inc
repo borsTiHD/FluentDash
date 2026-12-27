@@ -163,39 +163,20 @@ FritzBox=1
 ;------ SSDdash ---------
 ;------------------------
 
-;-- DISK NAMES --
-D1=C:
-D2=D:
-D3=E:
-D4=F:
-D5=G:
-D6=H:
-D7=I:
-D8=Q:
+;-- Drives to show --
+;Empty = all fixed drives, a new drive appears by itself. Or choose drives and their order, e.g. CEDG
+;(this way network drives and USB sticks can be shown, too).
+DriveLetters=
 
-;-- Meter Bar --
-barX=80
-barY=55r
-barLength=190
-barHeight=30
+;-- Used space in percent at which the bar turns yellow or red --
+DriveYellowStarts=80
+DriveRedStarts=90
 
-;-- Label --
-labelX=40
-labelY=5r
-
-;-- Percentage --
-percentageX=320
-percentageY=0r
-
-;-- GB Label --
-gbLabelX=100
-gbLabelY=3r
-gbLabelLength=150
-gbLabelHeight=20
-
-;-- Status Label --
-lifeX=40
-lifeY=30r
+;-- Drive temperatures. If LibreHardwareMonitor knows the limit of a drive, it is used instead. --
+SSDTempYellowStarts=60
+SSDTempRedStarts=70
+HDDTempYellowStarts=45
+HDDTempRedStarts=55
 
 ;------------------------
 ;---- SENSOR SOURCE -----
@@ -271,17 +252,7 @@ LHM-GPU0-MemCtrl=/gpu-nvidia/0/load/1
 LHM-GPU0-Fan0RPM=/gpu-nvidia/0/fan/1
 LHM-GPU0-Voltage=/gpu-nvidia/0/voltage/0
 
-; Drives (numbers as in DISK NAMES, the last part is the Windows disk number)
-; C: + E: SSD970 1TB
-LHM-Drive1=/nvme/3
-; D: ST4000VN008 4TB
-LHM-Drive2=/hdd/0
-; F: SSD860 1TB
-LHM-Drive4=/ssd/1
-; G: SSD990 2TB
-LHM-Drive5=/nvme/2
-; H: SSD950 512GB
-LHM-Drive6=/nvme/4
+; Drives need no IDs, SSDdash finds them by itself
 
 ;------------------------
 ;------- HWiNFO ---------
@@ -336,75 +307,49 @@ HWiNFO-GPU0-Power=0x5000000
 HWiNFO-GPU0-CoreClock=0x6000000
 HWiNFO-GPU0-Voltage=0x2000000
 
-; C: SSD970 1TB NVMe - Drive 1 + 3
+; C: SSD970 1TB NVMe
+HWiNFO-SSD970-1TB-Letters=CE
 HWiNFO-SSD970-1TB-SensorId=0xf0000100
 HWiNFO-SSD970-1TB-SensorInstance=0x3
 HWiNFO-SSD970-1TB-Life=0x7000000
 HWiNFO-SSD970-1TB-Temp=0x1000000
 HWiNFO-SSD970-1TB-Warning=0x8000001
 HWiNFO-SSD970-1TB-Failure=0x8000000
-HWiNFO-SSD970-1TB-Drive-SensorId=0xf0000101
-HWiNFO-SSD970-1TB-Drive-SensorInstance=0x3
-HWiNFO-SSD970-1TB-Drive-Read=0x8000000
-HWiNFO-SSD970-1TB-Drive-Write=0x8000001
-HWiNFO-SSD970-1TB-Drive-Total-Read=0x8000002
-HWiNFO-SSD970-1TB-Drive-Total-Write=0x8000003
 
-; D: ST4000VN008 4TB - Drive 2
+; D: ST4000VN008 4TB
+HWiNFO-ST4000-4TB-Letters=D
 HWiNFO-ST4000-4TB-SensorId=0xf0000100
 HWiNFO-ST4000-4TB-SensorInstance=0x0
-HWiNFO-ST4000-4TB-Life=0
 HWiNFO-ST4000-4TB-Temp=0x1000000
 HWiNFO-ST4000-4TB-Warning=0x8000001
 HWiNFO-ST4000-4TB-Failure=0x8000000
-HWiNFO-ST4000-4TB-Drive-SensorId=0xf0000101
-HWiNFO-ST4000-4TB-Drive-SensorInstance=0x0
-HWiNFO-ST4000-4TB-Drive-Read=0x8000000
-HWiNFO-ST4000-4TB-Drive-Write=0x8000001
-HWiNFO-ST4000-4TB-Drive-Total-Read=0x8000002
-HWiNFO-ST4000-4TB-Drive-Total-Write=0x8000003
 
-; F: SSD860 1TB - Drive 4
+; F: SSD860 1TB
+HWiNFO-SSD860-1TB-Letters=F
 HWiNFO-SSD860-1TB-SensorId=0xf0000100
 HWiNFO-SSD860-1TB-SensorInstance=0x1
 HWiNFO-SSD860-1TB-Life=0x7000000
 HWiNFO-SSD860-1TB-Temp=0x1000001
 HWiNFO-SSD860-1TB-Warning=0x8000001
 HWiNFO-SSD860-1TB-Failure=0x8000000
-HWiNFO-SSD860-1TB-Drive-SensorId=0xf0000101
-HWiNFO-SSD860-1TB-Drive-SensorInstance=0x1
-HWiNFO-SSD860-1TB-Drive-Read=0x8000000
-HWiNFO-SSD860-1TB-Drive-Write=0x8000001
-HWiNFO-SSD860-1TB-Drive-Total-Read=0x8000002
-HWiNFO-SSD860-1TB-Drive-Total-Write=0x8000003
 
-; G: SSD990 2 TB - Drive 5
+; G: SSD990 2 TB
+HWiNFO-SSD990-2TB-Letters=G
 HWiNFO-SSD990-2TB-SensorId=0xf0000100
 HWiNFO-SSD990-2TB-SensorInstance=0x2
 HWiNFO-SSD990-2TB-Life=0x7000000
 HWiNFO-SSD990-2TB-Temp=0x1000000
 HWiNFO-SSD990-2TB-Warning=0x8000001
 HWiNFO-SSD990-2TB-Failure=0x8000000
-HWiNFO-SSD990-2TB-Drive-SensorId=0xf0000101
-HWiNFO-SSD990-2TB-Drive-SensorInstance=0x2
-HWiNFO-SSD990-2TB-Drive-Read=0x8000000
-HWiNFO-SSD990-2TB-Drive-Write=0x8000001
-HWiNFO-SSD990-2TB-Drive-Total-Read=0x8000002
-HWiNFO-SSD990-2TB-Drive-Total-Write=0x8000003
 
-; F: SSD950 500 GB - Drive 6
+; H: SSD950 500 GB
+HWiNFO-SSD950-500GB-Letters=H
 HWiNFO-SSD950-500GB-SensorId=0xf0000100
 HWiNFO-SSD950-500GB-SensorInstance=0x4
 HWiNFO-SSD950-500GB-Life=0x7000000
 HWiNFO-SSD950-500GB-Temp=0x1000000
 HWiNFO-SSD950-500GB-Warning=0x8000001
 HWiNFO-SSD950-500GB-Failure=0x8000000
-HWiNFO-SSD950-500GB-Drive-SensorId=0xf0000101
-HWiNFO-SSD950-500GB-Drive-SensorInstance=0x4
-HWiNFO-SSD950-500GB-Drive-Read=0x8000000
-HWiNFO-SSD950-500GB-Drive-Write=0x8000001
-HWiNFO-SSD950-500GB-Drive-Total-Read=0x8000002
-HWiNFO-SSD950-500GB-Drive-Total-Write=0x8000003
 
 ;-- WEATHER --
 ;Edit these variables to show your weather Correctly. Don't forget PostfixUnit!
