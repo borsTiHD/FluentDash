@@ -105,6 +105,9 @@ RedStarts=90
 CPUTempYellowStarts=80
 CPUTempRedStarts=95
 
+;-- Highest power of the CPU in watts = top of the power graph in the details window (i7-13700K: 253) --
+CPU-PowerLimit=253
+
 ;-- GPU temperatures: GPU core / hot spot and VRAM (these two may get hotter) --
 GPUTempYellowStarts=80
 GPUTempRedStarts=88

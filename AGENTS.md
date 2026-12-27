@@ -33,6 +33,12 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 - The load comes from Rainmeter's built-in `Measure=CPU` (`Processor=1..16` = threads of the 8 P-cores, `17..24` = E-cores). A P-core shows its busier thread. Only clock, temperature, power, voltage and fans come from the sensor source.
 - Written for an i7-13700K. Another CPU needs other `Processor` numbers and sensor IDs.
 
+### Details window (`CPUdash\Details`)
+
+- A skin of its own that `CPUdash-8core.ini` loads hidden (`OnRefreshAction`). It keeps running while hidden, so that graphs and highest values are complete when it opens. If it is already loaded, Rainmeter logs a harmless "is already active" warning.
+- The info button calls `Toggle()` in `CPUdetails.lua`, `OnUnfocusAction` of CPUdash calls `Close()`. Do not use `!ToggleFade` directly, the script has to know whether the window is visible.
+- `Default...` options in `[Rainmeter]` only apply when Rainmeter loads the skin for the first time.
+
 ## GPUdash specifics
 
 - `measureGPUusage` is the share of time the GPU is busy at its current clock (same as `nvidia-smi`), so 30 % at an idle clock of 210 MHz is normal. `measureGPU3D` is the 3D engine load as Windows counts it.
