@@ -1,12 +1,14 @@
 -- Values for the details window of COOLINGdash. Everything that is not special to it is in @Resources\Details\Details.lua.
 -- Cooling.lua of COOLINGdash reads the sensors, this script gets them through Receive().
 
-local COLUMNS = { L = { 'Fans', 'CPU', 'GPU' }, R = { 'Drives', 'Board', 'RAM' } }
-local TITLES = { Fans = 'Fans', CPU = 'CPU', GPU = 'Graphics card', Drives = 'Drives', Board = 'Mainboard', RAM = 'RAM' }
+local COLUMNS = { L = { 'Fans', 'CPU', 'GPU' }, R = { 'Water', 'Drives', 'Board', 'RAM' } }
+local TITLES = { Fans = 'Fans', CPU = 'CPU', GPU = 'Graphics card', Water = 'Water cooling', Drives = 'Drives', Board = 'Mainboard', RAM = 'RAM' }
 local PLACES = 22              -- lines per column in COOLINGdetails.ini
 local TOP, LINE, GAP = 240, 17, 8
+local WAIT = 15                -- updates to wait for the coolant before the graph shows the average of the CPU instead
 
 local cooling = { temps = {}, fans = {} }
+local updates, coolant = 0, false -- coolant = the second line of the CPU graph is the coolant
 local set, var
 
 -- Called by Cooling.lua
@@ -92,10 +94,10 @@ end
 local function graphs()
     local caseFan, gpuFan
     for _, f in ipairs(cooling.fans) do
-        if f.key:find('^gpu') then gpuFan = gpuFan or f elseif not f.name:find('Pump') then caseFan = caseFan or f end
+        if f.key:find('^gpu') then gpuFan = gpuFan or f elseif not f.key:find('^radiator') and not f.name:find('Pump') then caseFan = caseFan or f end
     end
     return {
-        CPU = temp('cpu'), CPU2 = temp('cpuAverage'), GPU = temp('gpu'), GPU2 = temp('hotSpot'),
+        CPU = temp('cpu'), CPU2 = temp(coolant and 'coolant' or 'cpuAverage'), GPU = temp('gpu'), GPU2 = temp('hotSpot'),
         Case = hottest('Board', 'System'), Case2 = hottest('RAM', ''), Fan = caseFan, Fan2 = gpuFan
     }
 end
@@ -109,6 +111,7 @@ local function show()
             set(key .. 'Value' .. n, 'FontColor', t and D.level(t.value, t.yellow, t.red) or var('textColor'))
         end
     end
+    set('CPULabel2', 'Text', coolant and 'Coolant' or 'Average')
     set('CPURange', 'Text', D.highest('cpu', '%.0f'))
     set('GPURange', 'Text', D.highest('hotSpot', '%.0f'))
     set('CaseRange', 'Text', D.highest('graph Case', '%.0f'))
@@ -130,6 +133,10 @@ function Initialize()
 end
 
 function Update()
+    -- Once there was a coolant temperature the graph stays with it, so that it does not mix two sensors
+    updates = updates + 1
+    if temp('coolant') then coolant = 'seen' elseif coolant ~= 'seen' then coolant = var('iCUELogFolder') ~= '' and updates <= WAIT end
+    if coolant and not temp('coolant') then D.graph('GraphCPU2', 0) end
     for key, sensor in pairs(graphs()) do
         D.graph('Graph' .. key, sensor.value or sensor.rpm)
         D.track('graph ' .. key, sensor.value or sensor.rpm)

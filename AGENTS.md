@@ -81,7 +81,8 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 - `Cooling.lua` reads all fans and temperatures from one `data.json` download (HWiNFO: `measureCooling<n>` with `Kind` and `Label`), fills the skin and sends everything to the details window. It uses `Details.lua` for the helpers, although the skin is no details window.
 - A circle shows the sensor of its area that is closest to its limit: empty at 20 °C, full at the red limit. Limits and names of the mainboard sensors are in `Variables.inc`.
 - Mainboard fans appear once they have been running. Pump and `LHM-MOBO-SYS1-Fan` are always shown. A mainboard fan at 0 rpm counts as stopped (red), GPU fans are allowed to stop.
-- LibreHardwareMonitor cannot read the Corsair H150i (radiator fans, coolant temperature), only iCUE can.
+- LibreHardwareMonitor cannot read the Corsair H150i (radiator fans, coolant temperature), only iCUE can. `Cooling.lua` takes them from the end of the newest sensor log of iCUE (`iCUELogFolder`, FileView finds it). Logging has to be started in iCUE. A log that does not grow is ignored. Column names are in the language of iCUE, so the unit (`RPM`, `C`) decides, the pump column is skipped.
+- Fans with the same `group` (radiator, GPU) share one line in the skin, the details window shows each of them.
 
 ## HWiNFO specifics
 

@@ -207,6 +207,15 @@ BoardFanNames=CPU Fan|SYS Fan|SYS Fan 2|SYS Fan 3|Pump|CPU OPT Fan
 ;-- Fan speed in rpm at which the bar is full (GPU fans show their real percentage) --
 FanMaxSpeed=2000
 PumpMaxSpeed=3000
+RadiatorMaxSpeed=2400
+
+;-- Corsair water cooler: folder of the sensor log of iCUE and the beginning of the name of the cooler in it --
+;Only iCUE can read the cooler, so logging has to be started in the settings of iCUE (sensors: coolant and fans of the cooler).
+;The skin takes the newest log. Without a folder or a running log it leaves these values out.
+iCUELogFolder=D:\Stuff\iCUE
+iCUEDevice=H150i
+CoolantTempYellowStarts=45
+CoolantTempRedStarts=55
 
 ;------------------------
 ;---- SENSOR SOURCE -----

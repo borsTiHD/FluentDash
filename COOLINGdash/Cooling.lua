@@ -1,17 +1,25 @@
 -- Collects all fans and temperatures, shows the most important ones in this skin and sends all of them to the
 -- details window. The sensor source is in @Resources\Sensors\<SensorSource>\Cooling.inc.
+-- Radiator fans and coolant temperature of a Corsair cooler come from the sensor log of iCUE.
 
 local FANS = 8                 -- places for fans in COOLINGdash.ini
 local START = 20               -- temperature in degrees at which a circle is empty, it is full at the red limit
 local HOLD = 3                 -- updates a problem stays in the title after it is gone, and a yellow one needs to get there
 
+local LOG_TIMEOUT = 15         -- updates without a new line until the log of iCUE counts as stopped
+local ZERO_RPM = 42            -- radiator fans may rest below this coolant temperature (iCUE preset "Zero RPM": 40)
+
 -- One circle per area. It shows the sensor of the area that is closest to its limit.
-local AREAS = { 'CPU', 'GPU', 'HotSpot', 'RAM', 'Drives', 'Board' }
+-- The circle of the coolant is only shown while iCUE writes its log.
+local AREAS = { 'CPU', 'Coolant', 'GPU', 'HotSpot', 'RAM', 'Drives', 'Board' }
 
 -- { key, group and name in the details window, value, yellow and red limit, area of the circle }
 local temps = {}
--- { key, name, rpm, percent = share of the highest speed, stopped = fault, off = GPU fan that does not run }
+-- { key, name, rpm, percent = share of the highest speed, stopped = fault, off = resting, group = one line for several fans in this skin }
 local fans = {}
+local source = { temps = {}, fans = {} } -- values of LibreHardwareMonitor or HWiNFO
+local log = { idle = 0 }       -- log of iCUE: name, columns, size, idle = updates since the last new line, values = last line
+local circles                  -- number of circles
 local offline = false
 local spinning = {}            -- fans that have been running, so that a stopped fan is noticed
 local light, colors = {}, {}   -- circle -> brightness of its area (0 to 1) and color
@@ -28,6 +36,10 @@ function Initialize()
     set, var = D.set, D.var
     send = dofile(SKIN:GetVariable('@') .. 'Details\\Send.lua')(SKIN, 'COOLINGdash\\Details')
     for i = 1, #AREAS do light[i] = 0 end
+    if var('iCUELogFolder') ~= '' then
+        SKIN:Bang('!EnableMeasure', 'measureLogFolder')
+        SKIN:Bang('!EnableMeasure', 'measureLogName')
+    end
 end
 
 ---------------------------------------------------------------- Sensors
@@ -110,7 +122,8 @@ local function readGPU(number, sensors)
             elseif s.name == 'GPU Memory Junction' then addTemp('vram', 'GPU', 'Memory', s.value, 'GPUHot') end
         elseif s.id:find('/fan/') then
             -- The fans of a GPU are allowed to stop
-            addFan('gpu' .. number .. s.name, s.name, s.value, control[s.name] or s.value / tonumber(var('FanMaxSpeed')) * 100, true).off = s.value == 0
+            addFan('gpu' .. number .. s.name, s.name, s.value, control[s.name] or s.value / tonumber(var('FanMaxSpeed')) * 100, true)
+            fans[#fans].off, fans[#fans].group = s.value == 0, 'GPU Fans'
         end
     end
     -- A large gap between chip and hot spot is a sign of a badly seated cooler or old thermal paste
@@ -141,11 +154,12 @@ function ReadLHM()
             end
         end
     end)
+    source = { temps = temps, fans = fans }
 end
 
 -- LibreHardwareMonitor is not running or its web server is not reachable
 function Offline()
-    temps, fans, offline = {}, {}, true
+    source, offline = { temps = {}, fans = {} }, true
 end
 
 -- HWiNFO: measureCooling1, 2, ... with the options Kind and Label, see Cooling.inc
@@ -167,12 +181,101 @@ local function readHWiNFO()
     end
     if cpu then addTemp('cpu', 'CPU', 'Hottest core', cpu, 'CPU', 'CPU') end
     offline = #temps == 0
+    source = { temps = temps, fans = fans }
+end
+
+-- Newest log of iCUE: the first line has the names, every other line the time and the values, e.g.
+--   Timestamp,"H150i RGB PRO XT Pumpe",...
+--   10/3/2022 08:00:40,2655RPM,...
+-- The names are in the language of iCUE. Only the end of the file is read, it can be large.
+local function readLog()
+    if var('iCUELogFolder') == '' then return end
+    local name = SKIN:GetMeasure('measureLogName'):GetStringValue()
+    if name ~= '' and name ~= log.name then log = { name = name, idle = LOG_TIMEOUT } end
+
+    local file = log.name and io.open(var('iCUELogFolder') .. '\\' .. log.name, 'rb')
+    local size = file and file:seek('end') or 0
+    if file and size ~= log.size then
+        if not log.columns then
+            file:seek('set')
+            log.columns = {}
+            for column in (file:read('*l') or ''):gmatch('"([^"]*)"') do log.columns[#log.columns + 1] = column end
+        end
+        file:seek('set', math.max(0, size - 16384))
+        local last = file:read('*a'):match('.*\n([^\n]+)\n[^\n]*$')
+        -- An old log does not grow, so its values are never shown
+        if log.size then log.idle = 0 end
+        log.size, log.values = size, {}
+        for value in (last or ''):gsub('^[^,]*,', ''):gmatch('[^,]+') do log.values[#log.values + 1] = value end
+    else
+        log.idle = log.idle + 1
+        -- iCUE starts a new file when it is restarted
+        if log.idle % LOG_TIMEOUT == 0 then SKIN:Bang('!CommandMeasure', 'measureLogFolder', 'Update') end
+    end
+    if file then file:close() end
+end
+
+-- Adds coolant and radiator fans. The pump is left out, the mainboard already shows it.
+local function addCooler()
+    if not log.values or log.idle >= LOG_TIMEOUT or #log.values ~= #log.columns then return end
+    local coolant, speeds, spins = nil, {}, false
+    for i, column in ipairs(log.columns) do
+        local value, unit = log.values[i]:match('^(-?[%d.]+)(.*)$')
+        value = tonumber(value)
+        if value and column:find(var('iCUEDevice'), 1, true) == 1 then
+            if unit:find('C%s*$') then coolant = value
+            elseif unit:find('F%s*$') then coolant = (value - 32) / 1.8
+            elseif unit:find('RPM') and not column:find('Pump') then
+                speeds[#speeds + 1] = value
+                spins = spins or value > 0
+            end
+        end
+    end
+    for i, rpm in ipairs(speeds) do
+        addFan('radiator' .. i, 'Radiator ' .. i, rpm, rpm / tonumber(var('RadiatorMaxSpeed')) * 100, true)
+        local fan, rests = fans[#fans], not spins and coolant and coolant < ZERO_RPM
+        fan.group, fan.off, fan.stopped = 'Radiator', rpm == 0 and rests, rpm == 0 and not rests
+    end
+    if coolant then
+        addTemp('coolant', 'Water', 'Coolant', coolant, 'Coolant', 'Coolant')
+        for _, t in ipairs(temps) do
+            -- A large gap between CPU and coolant is a sign of the pump, the thermal paste or the seat of the cooler
+            if t.key == 'cpu' then temps[#temps + 1] = { key = 'waterGap', group = 'Water', name = 'CPU above it', value = t.value - coolant } break end
+        end
+    end
 end
 
 ---------------------------------------------------------------- Skin
 
 -- Share of the way from START to the red limit
 local function share(t) return math.max(0, math.min((t.value - START) / (t.red - START), 1)) end
+
+-- Places the circles, seven are a little smaller than six
+local function placeAreas()
+    local coolant = false
+    for _, t in ipairs(temps) do coolant = coolant or t.area == 'Coolant' end
+    local count = coolant and #AREAS or #AREAS - 1
+    if count == circles then return end
+    circles = count
+    local width, place = coolant and 44 or 52, 0
+    for i, area in ipairs(AREAS) do
+        local cell, visible = 'Area' .. i, coolant or area ~= 'Coolant'
+        if visible then
+            local x = math.floor(20 + place * (320 - width) / (count - 1) + 0.5)
+            place = place + 1
+            set(cell, 'X', tostring(x))
+            for _, meter in ipairs({ 'RingBack', 'Ring', 'Value', 'Label', 'Max' }) do
+                set(cell .. meter, 'X', tostring(x + width / 2 + (meter == 'Value' and 1 or 0)))
+            end
+            for _, meter in ipairs({ 'RingBack', 'Ring' }) do
+                set(cell .. meter, 'LineStart', coolant and '16' or '18')
+                set(cell .. meter, 'LineLength', coolant and '20' or '23')
+            end
+            set(cell .. 'Value', 'FontSize', coolant and '9' or '10')
+        end
+        SKIN:Bang(visible and '!ShowMeterGroup' or '!HideMeterGroup', cell)
+    end
+end
 
 local function showArea(i, area)
     local worst
@@ -196,20 +299,44 @@ local function showArea(i, area)
     if hot then colors[i] = tooHot and '235,85,70' or '255,201,14' end
     light[i] = math.max(tooHot and 1 or hot and 0.5 or 0, light[i] * 0.4)
     if light[i] < 0.1 then light[i] = 0 end
-    set(cell, 'Shape', string.format('Rectangle 0.5,0.5,51,83,6 | Fill Color %s,%.0f | StrokeWidth 1 | Stroke Color %s,%.0f',
-        colors[i] or '0,0,0', light[i] > 0 and 70 * light[i] or 1, colors[i] or '0,0,0', 220 * light[i]))
+    set(cell, 'Shape', string.format('Rectangle 0.5,0.5,%d,83,6 | Fill Color %s,%.0f | StrokeWidth 1 | Stroke Color %s,%.0f',
+        circles == #AREAS and 43 or 51, colors[i] or '0,0,0', light[i] > 0 and 70 * light[i] or 1, colors[i] or '0,0,0', 220 * light[i]))
     set(cell .. 'Label', 'FontColor', var(light[i] > 0 and 'textColor' or 'textColorDark'))
     set(cell, 'ToolTipText', table.concat(tip, '#CRLF#'))
 end
 
+-- Fans of the same group share a line with their average speed, the tooltip shows each of them
+local function groupedFans()
+    local lines, groups = {}, {}
+    for _, fan in ipairs(fans) do
+        local group = fan.group and groups[fan.group]
+        if group then
+            local n = group.count
+            group.name, group.count, group.off = fan.group, n + 1, group.off and fan.off
+            group.rpm, group.percent = (group.rpm * n + fan.rpm) / (n + 1), (group.percent * n + fan.percent) / (n + 1)
+            group.stopped = group.stopped or fan.stopped
+        else
+            group = { name = fan.name, rpm = fan.rpm, percent = fan.percent, stopped = fan.stopped, off = fan.off, count = 1, tip = {} }
+            lines[#lines + 1] = group
+            if fan.group then groups[fan.group] = group end
+        end
+        group.tip[#group.tip + 1] = string.format('%s: %.0f rpm', fan.name, fan.rpm)
+    end
+    return lines
+end
+
 local function showFans()
+    local lines = groupedFans()
     for i = 1, FANS do
-        local fan, place = fans[i], 'Fan' .. i
+        local fan, place = lines[i], 'Fan' .. i
         -- Hidden fans stay in the corner, otherwise they would enlarge the window
         local x, y = fan and (i % 2 == 1 and 20 or 185) or 0, fan and 158 + math.floor((i - 1) / 2) * 24 or 0
         set(place .. 'Name', 'X', tostring(x))
         set(place .. 'Name', 'Y', tostring(y))
         set(place .. 'Name', 'Text', fan and fan.name or '')
+        local tip = fan and table.concat(fan.tip, '#CRLF#') or ''
+        set(place .. 'Name', 'ToolTipText', tip)
+        set(place .. 'Value', 'ToolTipText', tip)
         set(place .. 'Value', 'X', tostring(fan and x + 155 or 0))
         set(place .. 'Value', 'Y', tostring(y))
         set(place .. 'Value', 'Text', fan and (fan.stopped and 'stopped' or fan.off and 'off' or string.format('%.0f rpm', fan.rpm)) or '')
@@ -219,7 +346,7 @@ local function showFans()
         set(place .. 'Bar', 'Shape', string.format('Rectangle 0,0,%d,3 | Fill Color #barBGColor# | StrokeWidth 0', fan and 155 or 0))
         set(place .. 'Bar', 'Shape2', string.format('Rectangle 0,0,%.0f,3 | Fill Color #highlightColor# | StrokeWidth 0', fan and 1.55 * fan.percent or 0))
     end
-    set('Background', 'H', tostring(152 + math.max(1, math.ceil(math.min(#fans, FANS) / 2)) * 24 + 10))
+    set('Background', 'H', tostring(152 + math.max(1, math.ceil(math.min(#lines, FANS) / 2)) * 24 + 10))
 end
 
 -- The biggest problem of all sensors is shown in the title. A yellow temperature has to last, the CPU has short peaks.
@@ -246,6 +373,13 @@ end
 
 function Update()
     if not D.lhm then readHWiNFO() end
+    -- Copies, so that the values of the cooler are not added twice
+    temps, fans = {}, {}
+    for i, t in ipairs(source.temps) do temps[i] = t end
+    for i, f in ipairs(source.fans) do fans[i] = f end
+    readLog()
+    addCooler()
+    placeAreas()
     for i, area in ipairs(AREAS) do showArea(i, area) end
     showFans()
     findProblem()
