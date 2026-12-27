@@ -3,7 +3,7 @@ Adapted to my own needs :)
 
 ## Sensors
 
-CPUdash (8core), GPUdash and SSDdash can read their sensors from two sources. Set `SensorSource` in `Variables.inc` and refresh the skins:
+CPUdash (8core), GPUdash, SSDdash and RAMdash (temperature only) can read their sensors from two sources. Set `SensorSource` in `Variables.inc` and refresh the skins:
 
 - `LibreHardwareMonitor`: needs [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) with its web server running (Options > Remote Web Server > Run, port 8085) and the [LibreMeter](https://github.com/abichinger/LibreMeter) plugin.
 - `HWiNFO`: needs HWiNFO with shared memory support enabled and the HWiNFO plugin (`@Resources/RedistrutablePlugin`).

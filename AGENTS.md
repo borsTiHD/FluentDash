@@ -6,7 +6,7 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 
 - Root `Variables.inc` is the central config; every dash includes it with `@include=../Variables.inc`. It holds the font, Material color palette (`<name>500`/`<name>900`), user options, SSD drive letters `D1`..`D8`, network adapter + ping target, weather `WeatherCode`/`Unit`, the sensor source `SensorSource`, and all sensor IDs (`LHM-*` and `HWiNFO-*`). When a measure needs a new value, add a variable here and reference it with `#VarName#`.
 - `#@#` is Rainmeter's built-in path for the skin's `@Resources\` folder (used for `WXDataWeatherVars.inc`, images, etc.).
-- Dash panels: `CPUdash` has one `.ini` per core count (2/4/6/8) — `CPUdash-8core.ini` is the active one; `MUSICdash` ships CHROME and FIREFOX variants and needs the WebNowPlaying browser companion add-on; `WEATHERdash` is a WebParser feed from wxdata.weather.com (config in `@Resources\WXDataWeatherVars.inc`); `NETWORKdash`, `NOTESdash`, `DATEdash`, `RAMdash`, `iCUEdash` are self-contained.
+- Dash panels: `CPUdash` has one `.ini` per core count (2/4/6/8) — `CPUdash-8core.ini` is the active one; `MUSICdash` ships CHROME and FIREFOX variants and needs the WebNowPlaying browser companion add-on; `WEATHERdash` is a WebParser feed from wxdata.weather.com (config in `@Resources\WXDataWeatherVars.inc`); `NETWORKdash`, `NOTESdash`, `DATEdash`, `iCUEdash` are self-contained. `RAMdash` reads everything from Windows except the module temperature.
 
 ## Do not edit runtime-written files
 
@@ -18,7 +18,7 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 
 ## Sensor sources
 
-- `CPUdash-8core.ini`, `GPUdash.ini` and both `SSDdash` skins support two sources, selected by `SensorSource` in `Variables.inc` (`LibreHardwareMonitor` or `HWiNFO`). The value is a folder name: the skins include `@Resources\Sensors\<SensorSource>\{CPU,GPU,Drives}.inc`.
+- `CPUdash-8core.ini`, `GPUdash.ini` and both `SSDdash` skins (and `RAMdash` for the temperature) support two sources, selected by `SensorSource` in `Variables.inc` (`LibreHardwareMonitor` or `HWiNFO`). The value is a folder name: the skins include `@Resources\Sensors\<SensorSource>\{CPU,GPU,Drives,RAM}.inc`.
 - The `.inc` files hold only the source-specific options (plugin, sensor ID, drive status text); Rainmeter merges them with the section of the same name in the skin. Ranges, `IfCondition`s and meters stay in the skin. A new sensor measure must be added to both folders.
 
 ## LibreHardwareMonitor specifics
@@ -28,6 +28,12 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 - Take IDs from `http://localhost:8085/data.json` (`SensorId`); `/metrics` splits them. The number in drive IDs is the Windows disk number and can change when drives are added or removed.
 - Throughput is reported in bytes/s. There are no drive warning/failure sensors.
 
+## RAMdash specifics
+
+- Rainmeter's `SwapMemory` measure returns the commit charge (limit = RAM + page file), not the page file usage. The real page file usage comes from the UsageMonitor plugin (`Paging File` / `% Usage`).
+- A Line meter without `AutoScale` scales all its measures to the largest `MaxValue`. Only put measures with the same range (e.g. percent) into one graph.
+- UsageMonitor (Rainmeter 4.5) crashes Rainmeter on non-English Windows if it cannot read the `Perflib` registry keys. This happens when Rainmeter is started from a restricted shell (e.g. an AI agent's), not in normal use.
+
 ## HWiNFO specifics
 
 - Sensor IDs / instances are bound to this machine's hardware; after a hardware change they must be re-read from HWiNFO (see commits "New GPU installed with new sensor id's"). HWiNFO must be running with shared memory enabled or those measures return nothing.
@@ -36,7 +42,7 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 ## File encoding (important)
 
 - Rainmeter cannot read UTF-8 skin files correctly: a `°` in a UTF-8 file is shown as `Â°C` (UTF-8 without BOM is misread as ANSI; official docs say never use UTF-8 for `.ini`/`.inc`). UTF-16 LE works in Rainmeter but git treats it as binary, so it is avoided here.
-- Files that contain non-ASCII characters are therefore stored on disk as **ANSI / Windows-1252** (works on this German system; `°` = byte 0xB0, ä/ö/ü = 0xE4/0xF6/0xFC). Currently affected: `Variables.inc`, `CPUdash\CPUdash-8core.ini`, `GPUdash\GPUdash.ini`, `iCUEdash\iCUEWatercooler.ini`, `SSDdash\SSDdash.ini`, `SSDdash\SSDdash_wide.ini`, `WEATHERdash\WEATHERdash.ini`, `@Resources\Sensors\*\Drives.inc`.
+- Files that contain non-ASCII characters are therefore stored on disk as **ANSI / Windows-1252** (works on this German system; `°` = byte 0xB0, ä/ö/ü = 0xE4/0xF6/0xFC). Currently affected: `Variables.inc`, `CPUdash\CPUdash-8core.ini`, `GPUdash\GPUdash.ini`, `iCUEdash\iCUEWatercooler.ini`, `SSDdash\SSDdash.ini`, `RAMdash\RAMdash.ini`, `SSDdash\SSDdash_wide.ini`, `WEATHERdash\WEATHERdash.ini`, `@Resources\Sensors\*\Drives.inc`.
 - ASCII-only files are byte-identical in UTF-8 and ANSI and are fine as plain text.
 - When editing the affected files, keep them cp1252 (do NOT re-save as UTF-8). Expect `git diff` to render those bytes as `�` — that is only a display artifact; the file is correct.
 

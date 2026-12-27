@@ -114,6 +114,9 @@ CPU8Color=#GreenColor#
 GPUloadColor=#GreenColor#
 VRAMColor=#GreenColor#
 FanSpeedColor=#GreenColor#
+RAMColor=#GreenColor#
+CommitColor=#GreenColor#
+PageFileColor=#GreenColor#
 
 pingURL="www.borstihd.de"
 
@@ -170,7 +173,7 @@ lifeY=30r
 ;---- SENSOR SOURCE -----
 ;------------------------
 
-;Where CPUdash (8core), GPUdash and SSDdash read their sensors from:
+;Where CPUdash (8core), GPUdash, SSDdash and RAMdash (temperature only) read their sensors from:
 ;  LibreHardwareMonitor = LibreHardwareMonitor + LibreMeter plugin
 ;                         (web server has to run: Options > Remote Web Server > Run, port 8085)
 ;  HWiNFO               = HWiNFO with shared memory support + HWiNFO plugin
@@ -222,6 +225,10 @@ LHM-CPU-Core7Temp=/intelcpu/0/temperature/9
 ; Motherboard
 LHM-MOBO-PUMP-Fan=/lpc/it8689e/0/fan/4
 LHM-MOBO-SYS1-Fan=/lpc/it8689e/0/fan/1
+
+; RAM modules (the number is the slot)
+LHM-DIMM1-Temp=/memory/dimm/1/temperature/0
+LHM-DIMM2-Temp=/memory/dimm/3/temperature/0
 
 ; GPU 1
 LHM-GPU0-Usage=/gpu-nvidia/0/load/0
