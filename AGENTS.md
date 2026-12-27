@@ -6,7 +6,7 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 
 - Root `Variables.inc` is the central config; every dash includes it with `@include=../Variables.inc`. It holds the font, Material color palette (`<name>500`/`<name>900`), user options, SSD drive letters `D1`..`D8`, network adapter + ping target, weather `WeatherCode`/`Unit`, the sensor source `SensorSource`, and all sensor IDs (`LHM-*` and `HWiNFO-*`). When a measure needs a new value, add a variable here and reference it with `#VarName#`.
 - `#@#` is Rainmeter's built-in path for the skin's `@Resources\` folder (used for `WXDataWeatherVars.inc`, images, etc.).
-- Dash panels: `CPUdash` has one `.ini` per core count (2/4/6/8) — `CPUdash-8core.ini` is the active one; `MUSICdash` ships CHROME and FIREFOX variants and needs the WebNowPlaying browser companion add-on; `WEATHERdash` is a WebParser feed from wxdata.weather.com (config in `@Resources\WXDataWeatherVars.inc`); `NETWORKdash`, `NOTESdash`, `DATEdash`, `iCUEdash` are self-contained. `RAMdash` reads everything from Windows except the module temperature.
+- Dash panels: `CPUdash` has one `.ini` per core count (2/4/6/8) — `CPUdash-8core.ini` is the active one; `MUSICdash` ships CHROME and FIREFOX variants and needs the WebNowPlaying browser companion add-on; `WEATHERdash` is a WebParser feed from wxdata.weather.com (config in `@Resources\WXDataWeatherVars.inc`); `NETWORKdash` (asks the FRITZ!Box, see below), `NOTESdash`, `DATEdash`, `iCUEdash` are self-contained. `RAMdash` reads everything from Windows except the module temperature.
 
 ## Do not edit runtime-written files
 
@@ -38,6 +38,15 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 - `measureGPUusage` is the share of time the GPU is busy at its current clock (same as `nvidia-smi`), so 30 % at an idle clock of 210 MHz is normal. `measureGPU3D` is the 3D engine load as Windows counts it.
 - LibreHardwareMonitor lists `/gpu-nvidia/0/load/3` twice (GPU Memory and GPU Bus). Do not use this ID.
 - `GPU0-VRAMMemoryTotal` and `GPU0-PowerLimit` in `Variables.inc` have to be adjusted for another GPU.
+
+## NETdash specifics
+
+- Live data of the whole internet connection comes from the FRITZ!Box (default gateway, port 49000, UPnP IGD, no login). RunCommand starts `curl.exe` with the option files in `@Resources\FritzBox\`, `NETdash.lua` parses the answers and writes them to the measures with `!SetOption`.
+- The sync speed is the 100 % mark of rings and graph. Without a FRITZ!Box answer the skin falls back to this PC and the highest speed seen.
+- DSL details such as attenuation or SNR need a FRITZ!Box login (TR-064 answers 401) and are left out on purpose.
+- WebParser cannot send the POST requests the FRITZ!Box needs.
+- `NetIn`/`NetOut` return the amount per update, not per second. Always divide by `#SkinUpdate# / 1000`.
+- Use `AutoScale=2` for bit rates, `AutoScale=1` divides by 1024.
 
 ## RAMdash specifics
 

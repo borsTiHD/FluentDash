@@ -1,0 +1,4 @@
+# curl options for NETdash: asks the FRITZ!Box for GetAddonInfos (read only, no password)
+header = "Content-Type: text/xml; charset=utf-8"
+header = "SOAPAction: urn:schemas-upnp-org:service:WANCommonInterfaceConfig:1#GetAddonInfos"
+data = "<?xml version='1.0'?><s:Envelope xmlns:s='http://schemas.xmlsoap.org/soap/envelope/' s:encodingStyle='http://schemas.xmlsoap.org/soap/encoding/'><s:Body><u:GetAddonInfos xmlns:u='urn:schemas-upnp-org:service:WANCommonInterfaceConfig:1'/></s:Body></s:Envelope>"

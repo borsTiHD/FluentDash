@@ -148,17 +148,15 @@ RAMColor=#GreenColor#
 CommitColor=#GreenColor#
 PageFileColor=#GreenColor#
 
-pingURL="www.borstihd.de"
-
-
 ;-- Network Adapter --
 NetworkAdapterNumber=Best
 
-;-- DOWN-/UPLOAD SPEED --
-;Set these for sure
-;http://speedtest.net
-MaxDownloadMbits=50
-MaxUploadMbits=6
+;-- Ping target for the connection quality --
+PingTarget=1.1.1.1
+
+;-- FRITZ!Box as router: 1 = show live data of the whole internet connection, 0 = this PC only --
+;The speed of the connection is read from the FRITZ!Box and does not have to be set.
+FritzBox=1
 
 
 ;------------------------
