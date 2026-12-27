@@ -98,7 +98,7 @@ function Initialize()
         { 'Voltage', function() return now.voltage end, '%.2f V', '%.2f' },
         { 'CoresPower', function() return now.coresPower end, '%.0f W', '%.0f' },
         { 'Margin', function() return now.margin end, '%.0f\176C', '%.0f' },
-        { 'Pump', function() return now.pump end, '%.0f rpm', '%.0f' },
+        { 'Pump', function() return now.pump and now.pump * tonumber(var('PumpRpmFactor')) end, '%.0f rpm', '%.0f' },
         { 'Fan', function() return now.fan end, '%.0f rpm', '%.0f' },
         { 'Processes', function() return value('Processes') end, '%.0f', '%.0f' },
         { 'Threads', function() return value('Threads') end, '%.0f', '%.0f' }

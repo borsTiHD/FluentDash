@@ -31,6 +31,7 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 ## CPUdash-8core specifics
 
 - The load comes from Rainmeter's built-in `Measure=CPU` (`Processor=1..16` = threads of the 8 P-cores, `17..24` = E-cores). A P-core shows its busier thread. Only clock, temperature, power, voltage and fans come from the sensor source.
+- The mainboard counts twice the speed of the pump (4610 instead of 2305 rpm in iCUE). `PumpRpmFactor` in `Variables.inc` corrects it for the skin and the details window.
 - Written for an i7-13700K. Another CPU needs other `Processor` numbers and sensor IDs.
 
 ## Details windows (`<dash>\Details`)

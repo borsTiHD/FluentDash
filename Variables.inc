@@ -234,6 +234,9 @@ LHM-CPU-Core6Temp=/intelcpu/0/temperature/8
 LHM-CPU-Core7Clock=/intelcpu/0/clock/8
 LHM-CPU-Core7Temp=/intelcpu/0/temperature/9
 
+; The mainboard shows twice the speed of the pump (Corsair H150i, compared with iCUE). 1 = show the value as it is
+PumpRpmFactor=0.5
+
 ; Motherboard
 LHM-MOBO-PUMP-Fan=/lpc/it8689e/0/fan/4
 LHM-MOBO-SYS1-Fan=/lpc/it8689e/0/fan/1
