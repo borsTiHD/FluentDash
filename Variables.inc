@@ -105,6 +105,12 @@ RedStarts=90
 CPUTempYellowStarts=80
 CPUTempRedStarts=95
 
+;-- GPU temperatures: GPU core / hot spot and VRAM (these two may get hotter) --
+GPUTempYellowStarts=80
+GPUTempRedStarts=88
+GPUHotTempYellowStarts=95
+GPUHotTempRedStarts=105
+
 ;-- Load ring default colors (set dynamically by IfConditions) --
 CPUavgColor=#GreenColor#
 CPU1Color=#GreenColor#
@@ -135,6 +141,9 @@ CPU8TempColor=#textColor#
 GPUloadColor=#GreenColor#
 VRAMColor=#GreenColor#
 FanSpeedColor=#GreenColor#
+GPUTempColor=#textColor#
+GPUHotSpotTempColor=#textColor#
+GPUVRAMTempColor=#textColor#
 RAMColor=#GreenColor#
 CommitColor=#GreenColor#
 PageFileColor=#GreenColor#
@@ -203,6 +212,8 @@ SensorSource=LibreHardwareMonitor
 
 ; Physischer VRAM der GPU in MB (RTX 4080 = 16 GiB, aus HardwareInformation.qwMemorySize = 16376 MB)
 GPU0-VRAMMemoryTotal=16376
+; Power limit of the GPU in watts (nvidia-smi --query-gpu=power.limit --format=csv)
+GPU0-PowerLimit=320
 
 ;------------------------
 ;- LibreHardwareMonitor -
@@ -254,6 +265,13 @@ LHM-GPU0-VRAMClock=/gpu-nvidia/0/clock/4
 LHM-GPU0-Fan0=/gpu-nvidia/0/control/1
 LHM-GPU0-Power=/gpu-nvidia/0/power/0
 LHM-GPU0-CoreClock=/gpu-nvidia/0/clock/0
+LHM-GPU0-HotSpotTemp=/gpu-nvidia/0/temperature/2
+LHM-GPU0-VRAMTemp=/gpu-nvidia/0/temperature/3
+LHM-GPU0-3D=/gpu-nvidia/0/load/7
+LHM-GPU0-Video=/gpu-nvidia/0/load/2
+LHM-GPU0-MemCtrl=/gpu-nvidia/0/load/1
+LHM-GPU0-Fan0RPM=/gpu-nvidia/0/fan/1
+LHM-GPU0-Voltage=/gpu-nvidia/0/voltage/0
 
 ; Drives (numbers as in DISK NAMES, the last part is the Windows disk number)
 ; C: + E: SSD970 1TB
@@ -318,7 +336,7 @@ HWiNFO-GPU0-Fan0=0x8000000
 HWiNFO-GPU0-Fan1=0x8000001
 HWiNFO-GPU0-Power=0x5000000
 HWiNFO-GPU0-CoreClock=0x6000000
-; HWiNFO-GPU0-Voltage=0x2000000
+HWiNFO-GPU0-Voltage=0x2000000
 
 ; C: SSD970 1TB NVMe - Drive 1 + 3
 HWiNFO-SSD970-1TB-SensorId=0xf0000100

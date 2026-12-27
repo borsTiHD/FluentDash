@@ -33,6 +33,12 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 - The load comes from Rainmeter's built-in `Measure=CPU` (`Processor=1..16` = threads of the 8 P-cores, `17..24` = E-cores). A P-core shows its busier thread. Only clock, temperature, power, voltage and fans come from the sensor source.
 - Written for an i7-13700K. Another CPU needs other `Processor` numbers and sensor IDs.
 
+## GPUdash specifics
+
+- `measureGPUusage` is the share of time the GPU is busy at its current clock (same as `nvidia-smi`), so 30 % at an idle clock of 210 MHz is normal. `measureGPU3D` is the 3D engine load as Windows counts it.
+- LibreHardwareMonitor lists `/gpu-nvidia/0/load/3` twice (GPU Memory and GPU Bus). Do not use this ID.
+- `GPU0-VRAMMemoryTotal` and `GPU0-PowerLimit` in `Variables.inc` have to be adjusted for another GPU.
+
 ## RAMdash specifics
 
 - Rainmeter's `SwapMemory` measure returns the commit charge (limit = RAM + page file), not the page file usage. The real page file usage comes from the UsageMonitor plugin (`Paging File` / `% Usage`).
