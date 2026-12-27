@@ -16,6 +16,12 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 
 - All skins use `Update=#SkinUpdate#` from `Variables.inc` (exception: `NOTESdash` has `Update=-1`, it only changes on input). Do not set a rate in a skin and do not go below 1000 ms. Slow down expensive measures with `UpdateDivider` (or `UpdateRate` for WebParser and PingPlugin).
 
+## Size of the skins
+
+- `SkinZoom` in `Variables.inc` enlarges `CPUdash-8core`, `GPUdash`, `RAMdash`, `NETdash`, `COOLINGdash` and all `SSDdash` skins. Positions are written for zoom 1. The other skins ignore it.
+- String, Roundline and Shape meters use `styleZoom` (`@Resources\Zoom.inc`, a `TransformationMatrix`). Tooltips and mouse actions do not follow it. Meters that have them, and Bar, Histogram, Line and Image meters, do not use the style, their numbers are multiplied: `X=(Round(20 * #SkinZoom#))`. Scripts do the same for these meters (`zoom` in `Cooling.lua` and `Drives.lua`).
+- `Drive<n>Area` and `Fan<n>Area` are invisible and only carry tooltip and mouse action.
+
 ## Sensor sources
 
 - `CPUdash-8core.ini`, `GPUdash.ini`, `COOLINGdash.ini` and all `SSDdash` skins (and `RAMdash` for the temperature) support two sources, selected by `SensorSource` in `Variables.inc` (`LibreHardwareMonitor` or `HWiNFO`). The value is a folder name: the skins include `@Resources\Sensors\<SensorSource>\{CPU,GPU,Drives,RAM,Cooling}.inc`.
