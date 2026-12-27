@@ -18,7 +18,7 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 
 ## Sensor sources
 
-- `CPUdash-8core.ini`, `GPUdash.ini` and all `SSDdash` skins (and `RAMdash` for the temperature) support two sources, selected by `SensorSource` in `Variables.inc` (`LibreHardwareMonitor` or `HWiNFO`). The value is a folder name: the skins include `@Resources\Sensors\<SensorSource>\{CPU,GPU,Drives,RAM}.inc`.
+- `CPUdash-8core.ini`, `GPUdash.ini`, `COOLINGdash.ini` and all `SSDdash` skins (and `RAMdash` for the temperature) support two sources, selected by `SensorSource` in `Variables.inc` (`LibreHardwareMonitor` or `HWiNFO`). The value is a folder name: the skins include `@Resources\Sensors\<SensorSource>\{CPU,GPU,Drives,RAM,Cooling}.inc`.
 - The `.inc` files hold only the source-specific options (plugin, sensor ID, drive status text); Rainmeter merges them with the section of the same name in the skin. Ranges, `IfCondition`s and meters stay in the skin. A new sensor measure must be added to both folders.
 
 ## LibreHardwareMonitor specifics
@@ -36,10 +36,10 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 
 ## Details windows (`<dash>\Details`)
 
-- `CPUdash-8core.ini`, `GPUdash.ini`, `RAMdash.ini`, `NETdash.ini` and all `SSDdash` skins load a skin of their own hidden (`OnRefreshAction`). It keeps running while hidden, so that graphs and highest values are complete when it opens. If it is already loaded, Rainmeter logs a harmless "is already active" warning.
+- `CPUdash-8core.ini`, `GPUdash.ini`, `RAMdash.ini`, `NETdash.ini`, `COOLINGdash.ini` and all `SSDdash` skins load a skin of their own hidden (`OnRefreshAction`). It keeps running while hidden, so that graphs and highest values are complete when it opens. If it is already loaded, Rainmeter logs a harmless "is already active" warning.
 - Everything the windows have in common is in `@Resources\Details`: `Details.inc` (options of the window, background, styles, footer), `Details.lua` (show, hide, place, zoom, highest values, formats) and `LibreHardwareMonitor.inc` (one download of `data.json`). A window only has its measures, its meters and a script with `show()` and `Update()`.
 - The info button calls `D.toggle()`, `OnUnfocusAction` of the dash and of the window call `D.unfocus()` after a short delay, because a click on the window takes the focus from the dash before the click arrives. Do not use `!ToggleFade` directly, the script has to know whether the window is visible.
-- `NETdash.lua` and `Drives.lua` send their values to the window (`Send.lua` calls `Receive()` there), so the FRITZ!Box is asked and the drives are searched only once. Scripts cannot share variables, every script has its own Lua state.
+- `NETdash.lua`, `Drives.lua` and `Cooling.lua` send their values to the window (`Send.lua` calls `Receive()` there), so the FRITZ!Box is asked and the drives are searched only once. Scripts cannot share variables, every script has its own Lua state.
 - The size is `DetailsZoom` in `Variables.inc` and the same for all windows. Positions are written for zoom 1, `TransformationMatrix` enlarges every meter. The mouse wheel changes the zoom without a refresh (a refresh would clear graphs and highest values) and saves it to `Variables.inc`.
 - The pin (`D.pin()`) keeps a window open and makes it draggable. Closing the window removes the pin.
 - Tooltips and mouse actions of single meters do not follow `TransformationMatrix`. The windows therefore only have actions for the whole skin, `D.click()` finds the buttons by position.
@@ -75,6 +75,13 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 - Space, activity, read and write come from Windows per drive letter (UsageMonitor, `LogicalDisk`). Activity is 100 minus `% Idle Time`, because `% Disk Time` exceeds 100 with parallel requests.
 - Only temperature and life come from the sensor source. LibreHardwareMonitor: all values are read from one `data.json` download, the disk number comes from the `PhysicalDisk` instance name (`3 C: E:`). HWiNFO: the measures `measureHWiNFO<n>...` are bound to letters with `HWiNFO-...-Letters`.
 - UsageMonitor returns an empty name for an instance whose value is 0.
+
+## COOLINGdash specifics
+
+- `Cooling.lua` reads all fans and temperatures from one `data.json` download (HWiNFO: `measureCooling<n>` with `Kind` and `Label`), fills the skin and sends everything to the details window. It uses `Details.lua` for the helpers, although the skin is no details window.
+- A circle shows the sensor of its area that is closest to its limit: empty at 20 °C, full at the red limit. Limits and names of the mainboard sensors are in `Variables.inc`.
+- Mainboard fans appear once they have been running. Pump and `LHM-MOBO-SYS1-Fan` are always shown. A mainboard fan at 0 rpm counts as stopped (red), GPU fans are allowed to stop.
+- LibreHardwareMonitor cannot read the Corsair H150i (radiator fans, coolant temperature), only iCUE can.
 
 ## HWiNFO specifics
 

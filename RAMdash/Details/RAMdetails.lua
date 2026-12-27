@@ -10,8 +10,7 @@ function ReadSensors()
     D.hardware('^/memory/dimm/%d+$', function(id, _, sensors)
         local module = { slot = id:match('%d+$') }
         for _, s in ipairs(sensors) do
-            if s.id == id .. '/temperature/0' then module.temp = s.value
-            elseif s.name == 'Thermal Sensor High Limit' then module.limit = s.value end
+            if s.id == id .. '/temperature/0' then module.temp = s.value end
         end
         if module.temp then new[#new + 1] = module end
     end)
@@ -39,7 +38,7 @@ local function show()
         local module, n = modules[i], i == 1 and '' or i
         set('HeatLabel' .. n, 'Text', module and 'Slot ' .. module.slot or 'Module ' .. i)
         set('HeatValue' .. n, 'Text', D.format('%.0f\176C', module and module.temp))
-        if module and module.limit then set('HeatValue' .. n, 'FontColor', D.level(module.temp, module.limit - 5, module.limit)) end
+        set('HeatValue' .. n, 'FontColor', D.level(module and module.temp, var('RAMTempYellowStarts'), var('RAMTempRedStarts')))
     end
     set('HeatRange', 'Text', D.rangeText('heat', '%.0f', true))
     D.programs('Top', 8, D.bytes)

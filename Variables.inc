@@ -186,10 +186,33 @@ HDDTempYellowStarts=45
 HDDTempRedStarts=55
 
 ;------------------------
+;----- COOLINGdash ------
+;------------------------
+;The limits of CPU, GPU and drives are the ones of the other skins.
+
+;-- RAM modules, mainboard (chipset, voltage regulators, PCIe slot) and the two "System" sensors of the mainboard --
+RAMTempYellowStarts=55
+RAMTempRedStarts=70
+BoardTempYellowStarts=75
+BoardTempRedStarts=90
+SystemTempYellowStarts=45
+SystemTempRedStarts=55
+
+;-- Names of the mainboard sensors in the order of LibreHardwareMonitor, "-" hides a sensor --
+;LibreHardwareMonitor only numbers the sensors of the Z790 AORUS ELITE AX. These are its names for the sister boards with the
+;same chip (e.g. Z790 GAMING X AX). The third temperature is the CPU, which is already shown.
+BoardTempNames=System 1|Chipset|-|PCIe slot|VRM|System 2
+BoardFanNames=CPU Fan|SYS Fan|SYS Fan 2|SYS Fan 3|Pump|CPU OPT Fan
+
+;-- Fan speed in rpm at which the bar is full (GPU fans show their real percentage) --
+FanMaxSpeed=2000
+PumpMaxSpeed=3000
+
+;------------------------
 ;---- SENSOR SOURCE -----
 ;------------------------
 
-;Where CPUdash (8core), GPUdash, SSDdash and RAMdash (temperature only) read their sensors from:
+;Where CPUdash (8core), GPUdash, SSDdash, COOLINGdash and RAMdash (temperature only) read their sensors from:
 ;  LibreHardwareMonitor = LibreHardwareMonitor + LibreMeter plugin
 ;                         (web server has to run: Options > Remote Web Server > Run, port 8085)
 ;  HWiNFO               = HWiNFO with shared memory support + HWiNFO plugin
