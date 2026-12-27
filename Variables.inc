@@ -108,8 +108,8 @@ CPUTempRedStarts=95
 ;-- Highest power of the CPU in watts = top of the power graph in the details window (i7-13700K: 253) --
 CPU-PowerLimit=253
 
-;-- Size of the details window: 1 = small, 1.5 = one and a half times as large --
-;Turn the mouse wheel over the window to change it, the new value is saved here when the window closes.
+;-- Size of all details windows: 1 = small, 1.5 = one and a half times as large --
+;Turn the mouse wheel over the window to change it, the new value is saved here.
 DetailsZoom=1.8
 
 ;-- GPU temperatures: GPU core / hot spot and VRAM (these two may get hotter) --

@@ -11,6 +11,15 @@ local sensors = {}             -- Windows disk number (LibreHardwareMonitor) or 
 local shown = {}               -- last value of every option, so that only changes are sent
 local counter = 0
 
+-- Details window, see OnRefreshAction in Drives.inc
+local send
+local details = false
+function Details(loaded) details = loaded end
+
+function Initialize()
+    send = dofile(SKIN:GetVariable('@') .. 'Details\\Send.lua')(SKIN, 'SSDdash\\Details')
+end
+
 local function var(name) return SKIN:GetVariable(name, '') end
 
 local function set(section, option, value)
@@ -211,5 +220,6 @@ function Update()
     for i = 1, SLOTS do
         if places[i] then show(i, places[i]) end
     end
+    if details then send({ places = places, disks = diskOf, sensors = sensors }) end
     return #places
 end

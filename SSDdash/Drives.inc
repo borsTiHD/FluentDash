@@ -3,6 +3,11 @@
 ;The skin has places for 12 drives. Drives.lua looks for the drives of this PC, assigns them to the
 ;places and hides the rest. A new drive appears by itself after a few seconds.
 
+[Rainmeter]
+;The details window is loaded together with this skin, but hidden. It closes when another window gets the focus.
+OnRefreshAction=[!ActivateConfig "#ROOTCONFIG#\SSDdash\Details" "SSDdetails.ini"][!CommandMeasure measureDrives "Details(true)"]
+OnUnfocusAction=[!CommandMeasure measureDetails "D.close()" "#ROOTCONFIG#\SSDdash\Details"]
+
 [Variables]
 ;-- Temperature and life (HWiNFO or LibreHardwareMonitor, see SensorSource in Variables.inc) --
 ;Everything else comes from Windows.
@@ -909,6 +914,30 @@ Hidden=1
 ;---------DRIVES---------
 ;------------------------
 ;The area shows the details as tooltip, a double click opens the drive
+
+;-- Info button: shows or hides the details window next to this skin --
+
+[InfoButton]
+Meter=Shape
+Shape=Ellipse 9,9,6 | Fill Color 0,0,0,1 | StrokeWidth 1 | Stroke Color #textColorDark#
+X=(29 + #Columns# * #DriveWidth# + (#Columns# - 1) * #DriveGap# - 9)
+Y=2
+DynamicVariables=1
+ToolTipText=Details
+MouseOverAction=[!SetOption InfoText FontColor "#textColor#"][!UpdateMeter InfoText][!Redraw]
+MouseLeaveAction=[!SetOption InfoText FontColor "#textColorDark#"][!UpdateMeter InfoText][!Redraw]
+LeftMouseUpAction=[!CommandMeasure measureDrives "Details(true)"][!CommandMeasure measureDetails "D.toggle(#CURRENTCONFIGX#, #CURRENTCONFIGY#, #CURRENTCONFIGWIDTH#)" "#ROOTCONFIG#\SSDdash\Details"]
+
+[InfoText]
+Meter=String
+FontFace=#Font#
+FontColor=#textColorDark#
+FontSize=8
+StringAlign=CenterCenter
+Antialias=1
+Text=i
+X=(29 + #Columns# * #DriveWidth# + (#Columns# - 1) * #DriveGap#)
+Y=11
 
 ;-- Place 1 --
 

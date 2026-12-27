@@ -33,12 +33,15 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 - The load comes from Rainmeter's built-in `Measure=CPU` (`Processor=1..16` = threads of the 8 P-cores, `17..24` = E-cores). A P-core shows its busier thread. Only clock, temperature, power, voltage and fans come from the sensor source.
 - Written for an i7-13700K. Another CPU needs other `Processor` numbers and sensor IDs.
 
-### Details window (`CPUdash\Details`)
+## Details windows (`<dash>\Details`)
 
-- A skin of its own that `CPUdash-8core.ini` loads hidden (`OnRefreshAction`). It keeps running while hidden, so that graphs and highest values are complete when it opens. If it is already loaded, Rainmeter logs a harmless "is already active" warning.
-- The info button calls `Toggle()` in `CPUdetails.lua`, `OnUnfocusAction` of CPUdash calls `Close()`. Do not use `!ToggleFade` directly, the script has to know whether the window is visible.
-- The size is `DetailsZoom` in `Variables.inc`. Positions are written for zoom 1, `TransformationMatrix` enlarges every meter. The mouse wheel changes the zoom without a refresh (a refresh would clear graphs and highest values), `CPUdetails.lua` saves it to `Variables.inc` when the window closes.
-- Tooltips and mouse actions of single meters do not follow `TransformationMatrix`. The window therefore only has actions for the whole skin.
+- `CPUdash-8core.ini`, `GPUdash.ini`, `RAMdash.ini`, `NETdash.ini` and both `SSDdash` skins load a skin of their own hidden (`OnRefreshAction`). It keeps running while hidden, so that graphs and highest values are complete when it opens. If it is already loaded, Rainmeter logs a harmless "is already active" warning.
+- Everything the windows have in common is in `@Resources\Details`: `Details.inc` (options of the window, background, styles, footer), `Details.lua` (show, hide, place, zoom, highest values, formats) and `LibreHardwareMonitor.inc` (one download of `data.json`). A window only has its measures, its meters and a script with `show()` and `Update()`.
+- The info button calls `D.toggle()`, `OnUnfocusAction` of the dash calls `D.close()`. Do not use `!ToggleFade` directly, the script has to know whether the window is visible.
+- `NETdash.lua` and `Drives.lua` send their values to the window (`Send.lua` calls `Receive()` there), so the FRITZ!Box is asked and the drives are searched only once. Scripts cannot share variables, every script has its own Lua state.
+- The size is `DetailsZoom` in `Variables.inc` and the same for all windows. Positions are written for zoom 1, `TransformationMatrix` enlarges every meter. The mouse wheel changes the zoom without a refresh (a refresh would clear graphs and highest values) and saves it to `Variables.inc`.
+- Tooltips and mouse actions of single meters do not follow `TransformationMatrix`. The windows therefore only have actions for the whole skin.
+- Graphs of speeds use `AutoScale=1`, their height only shows the course. All other graphs have a fixed range.
 - `Default...` options in `[Rainmeter]` only apply when Rainmeter loads the skin for the first time.
 
 ## GPUdash specifics
