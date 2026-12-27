@@ -11,7 +11,11 @@ DefaultAlwaysOnTop=1
 DefaultDraggable=0
 DefaultSavePosition=0
 DefaultFadeDuration=150
-LeftMouseUpAction=[!CommandMeasure measureDetails "D.close()"]
+;Closes the window, the pin keeps it open. D.click() finds out what was clicked.
+LeftMouseUpAction=[!CommandMeasure measureDetails "D.click($MouseX$, $MouseY$)"]
+OnFocusAction=[!CommandMeasure measureDetails "D.focus(true)"]
+;The delay leaves time for the focus to reach the other window (skin or details window)
+OnUnfocusAction=[!CommandMeasure measureDetails "D.focus(false)"][!Delay 50][!CommandMeasure measureDetails "D.unfocus()"]
 ;The short delay puts several steps of the wheel together
 MouseScrollUpAction=[!CommandMeasure measureDetails "D.zoom(1)"][!Delay 120][!CommandMeasure measureDetails "D.zoomDone()"]
 MouseScrollDownAction=[!CommandMeasure measureDetails "D.zoom(-1)"][!Delay 120][!CommandMeasure measureDetails "D.zoomDone()"]
@@ -57,7 +61,7 @@ Group=Text | Zoom
 TransformationMatrix=#DetailsZoom#;0;0;#DetailsZoom#;0;0
 X=20
 Y=20
-W=(#DetailsWidth# - 70)
+W=(#DetailsWidth# - 100)
 H=25
 
 [styleBar]
@@ -82,6 +86,18 @@ Text=x
 FontSize=12
 X=(#DetailsWidth# - 20)
 Y=30
+
+[PinIcon]
+;Pin of the icon font of Windows 10 and 11, filled while the window is pinned
+Meter=String
+MeterStyle=styleText
+FontFace=Segoe MDL2 Assets
+FontColor=#textColorDark#
+FontSize=11
+StringAlign=CenterCenter
+Text=[\xE840]
+X=(#DetailsWidth# - 48)
+Y=31
 
 [Footer]
 Meter=String

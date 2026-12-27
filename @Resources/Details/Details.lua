@@ -1,14 +1,15 @@
 -- Shared by all details windows: shows, hides, places and zooms the window, remembers the lowest and highest values
--- and writes the texts. Texts are only written while the window is visible.
+-- and writes the texts. A pinned window stays open and can be moved. Texts are only written while the window is visible.
 --
 -- D = dofile(SKIN:GetVariable('@') .. 'Details\\Details.lua')(SKIN)
 -- The window defines D.show() and calls D.update() once per update.
 
 return function(SKIN)
-    local D = { visible = false }
+    local D = { visible = false, pinned = false }
 
     local SKIP = 3                 -- the first values after the start are not valid yet
     local GAP = 10                 -- distance to the skin next to the window
+    local BUTTONS, CLOSE, PIN = 46, 34, 62  -- height of the buttons, distance of their left edges to the right edge
 
     local range, rows, shown = {}, {}, {}
     local updates, since = 0, os.date('%H:%M')
@@ -16,6 +17,7 @@ return function(SKIN)
     local zoom = tonumber(SKIN:GetVariable('DetailsZoom')) or 1
     local wanted, steps = zoom, 0  -- zoom after the last step of the wheel, steps that are not applied yet
     local anchor                   -- position and width of the skin that opened the window
+    local focused, lost = false    -- the window has the focus, time when it was closed because of the focus
 
     ---------------------------------------------------------------- Helpers
 
@@ -142,9 +144,10 @@ return function(SKIN)
 
     ---------------------------------------------------------------- Window
 
-    -- Work area of the monitor the skin is on
+    -- Work area of the monitor the skin is on, or the window if it is pinned
     local function workArea()
         local x, y = anchor and anchor.x + anchor.width / 2 or 0, anchor and anchor.y + 1 or 0
+        if D.pinned then x, y = SKIN:GetX() + width * zoom / 2, SKIN:GetY() + height * zoom / 2 end
         for i = 1, 16 do
             local function area(name) return tonumber(D.var(name .. '@' .. i)) end
             local left = area('SCREENAREAX')
@@ -164,16 +167,22 @@ return function(SKIN)
         return math.max(1, math.min(largest, math.floor(value * 10 + 0.5) / 10))
     end
 
-    -- To the right of the skin or, if there is no room, to the left
+    local function move(x, y) SKIN:Bang('!Move', string.format('%.0f', x), string.format('%.0f', y)) end
+
+    -- To the right of the skin or, if there is no room, to the left.
+    -- A pinned window stays where it is, but never sticks out of the screen after zooming.
     local function place()
         if not anchor then return end
         local left, top, w, h = workArea()
         local ownWidth, ownHeight = width * zoom, height * zoom
+        if D.pinned then
+            return move(math.max(left, math.min(SKIN:GetX(), left + w - ownWidth)), math.max(top, math.min(SKIN:GetY(), top + h - ownHeight)))
+        end
         local x = anchor.x + anchor.width + GAP
         if x + ownWidth > left + w then x = anchor.x - GAP - ownWidth end
         if x < left then x = left + w - ownWidth end
         local y = math.max(top, math.min(anchor.y, top + h - ownHeight))
-        SKIN:Bang('!Move', string.format('%.0f', x), string.format('%.0f', y))
+        move(x, y)
     end
 
     local function resize()
@@ -188,8 +197,9 @@ return function(SKIN)
             if row[4] then D.set(row[1] .. 'Range', 'Text', D.rangeText(row[1], row[4])) end
         end
         D.show()
-        D.set('Footer', 'Text', string.format('Graphs: last %.0f minutes. Lowest and highest values since %s. Click to close, mouse wheel to zoom (%.0f%%).',
-            tonumber(SKIN:GetVariable('DetailsGraphWidth', '300')) * tonumber(D.var('SkinUpdate')) / 60000, since, zoom * 100))
+        D.set('Footer', 'Text', string.format('Graphs: last %.0f minutes. Lowest and highest values since %s. %s, mouse wheel to zoom (%.0f%%).',
+            tonumber(SKIN:GetVariable('DetailsGraphWidth', '300')) * tonumber(D.var('SkinUpdate')) / 60000, since,
+            D.pinned and 'Drag to move' or 'Click to close', zoom * 100))
     end
 
     -- Changes the size without a refresh, so that graphs and highest values are kept.
@@ -212,8 +222,39 @@ return function(SKIN)
         end
     end
 
+    -- A pinned window stays open when something else is clicked
+    function D.pin(on)
+        if on == D.pinned then return end
+        D.pinned = on
+        D.set('PinIcon', 'Text', on and '[\\xE842]' or '[\\xE840]')
+        D.set('PinIcon', 'FontColor', D.var(on and 'textColor' or 'textColorDark'))
+        SKIN:Bang('!Draggable', on and '1' or '0')
+        write()
+        SKIN:Bang('!UpdateMeterGroup', 'Text')
+        SKIN:Bang('!Redraw')
+    end
+
+    -- Actions of single meters do not follow the zoom, so the position decides
+    function D.click(x, y)
+        local right, top = width - x / zoom, y / zoom
+        if top < BUTTONS and right >= CLOSE and right < PIN then return D.pin(not D.pinned) end
+        if not D.pinned or top < BUTTONS and right < CLOSE then D.close() end
+    end
+
+    function D.focus(on) focused = on end
+
+    -- The skin or this window has lost the focus. Closes the window, unless it was clicked itself or is pinned.
+    function D.unfocus()
+        if D.visible and not D.pinned and not focused then
+            D.close()
+            lost = os.clock()
+        end
+    end
+
     function D.toggle(x, y, w)
         if D.visible then return D.close() end
+        -- The click on the info button has just taken the focus and closed the window
+        if lost and os.clock() - lost < 0.5 then lost = nil return end
         anchor = { x = x, y = y, width = w }
         D.visible = true
         wanted = limit(tonumber(D.var('DetailsZoom')) or 1)
@@ -233,6 +274,7 @@ return function(SKIN)
         if D.visible then
             D.visible = false
             SKIN:Bang('!HideFade')
+            D.pin(false)
         end
     end
 

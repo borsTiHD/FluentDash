@@ -10,7 +10,7 @@
 [Rainmeter]
 ;The details window is loaded together with this skin, but hidden. It closes when another window gets the focus.
 OnRefreshAction=[!ActivateConfig "#ROOTCONFIG#\SSDdash\Details" "SSDdetails.ini"][!CommandMeasure measureDrives "Details(true)"]
-OnUnfocusAction=[!CommandMeasure measureDetails "D.close()" "#ROOTCONFIG#\SSDdash\Details"]
+OnUnfocusAction=[!Delay 50][!CommandMeasure measureDetails "D.unfocus()" "#ROOTCONFIG#\SSDdash\Details"]
 
 [Variables]
 ;-- Temperature and life (HWiNFO or LibreHardwareMonitor, see SensorSource in Variables.inc) --
