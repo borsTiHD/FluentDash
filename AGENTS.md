@@ -37,6 +37,8 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 
 - A skin of its own that `CPUdash-8core.ini` loads hidden (`OnRefreshAction`). It keeps running while hidden, so that graphs and highest values are complete when it opens. If it is already loaded, Rainmeter logs a harmless "is already active" warning.
 - The info button calls `Toggle()` in `CPUdetails.lua`, `OnUnfocusAction` of CPUdash calls `Close()`. Do not use `!ToggleFade` directly, the script has to know whether the window is visible.
+- The size is `DetailsZoom` in `Variables.inc`. Positions are written for zoom 1, `TransformationMatrix` enlarges every meter. The mouse wheel changes the zoom without a refresh (a refresh would clear graphs and highest values), `CPUdetails.lua` saves it to `Variables.inc` when the window closes.
+- Tooltips and mouse actions of single meters do not follow `TransformationMatrix`. The window therefore only has actions for the whole skin.
 - `Default...` options in `[Rainmeter]` only apply when Rainmeter loads the skin for the first time.
 
 ## GPUdash specifics

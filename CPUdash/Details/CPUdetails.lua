@@ -10,6 +10,10 @@ local shown = {}               -- last value of every option, so that only chang
 local visible, updates = false, 0
 local since = os.date('%H:%M')
 
+local WIDTH, HEIGHT = 660, 584 -- size of the window at zoom 1
+local zoom, wanted, saved      -- shown zoom, zoom after the last step of the wheel, zoom in Variables.inc
+local steps = 0                -- steps of the wheel that are not applied yet
+
 local function var(name) return SKIN:GetVariable(name, '') end
 local function measure(name) return SKIN:GetMeasure('measure' .. name) end
 
@@ -106,6 +110,7 @@ end
 local function show()
     local text = var('textColor')
     local pTemp, eTemp = highest(now.P, 'temperature'), highest(now.E, 'temperature')
+    local pClock, eClock = highest(now.P, 'clock'), highest(now.E, 'clock')
 
     set('LoadValue', 'Text', format('%.0f%%', measure('CPUavg'):GetValue()))
     set('LoadValue2', 'Text', format('%.0f%%', measure('CPUbusiest'):GetValue()))
@@ -114,8 +119,8 @@ local function show()
     set('TempValue', 'FontColor', level(pTemp, 'CPUTempYellowStarts', 'CPUTempRedStarts', text))
     set('TempValue2', 'Text', format('%.0f\176C', eTemp))
     set('TempMinMax', 'Text', rangeText('temp', '%.0f', true))
-    set('ClockValue', 'Text', format('%.2f', now.pClock and now.pClock / 1000))
-    set('ClockValue2', 'Text', format('%.2f GHz', now.eClock and now.eClock / 1000))
+    set('ClockValue', 'Text', format('%.2f', pClock and pClock / 1000))
+    set('ClockValue2', 'Text', format('%.2f GHz', eClock and eClock / 1000))
     set('ClockMinMax', 'Text', rangeText('clock', '%.2f'))
     set('PowerValue', 'Text', format('%.0f W', now.power))
     set('PowerMinMax', 'Text', rangeText('power', '%.0f', true))
@@ -145,7 +150,8 @@ local function show()
         set(name .. 'Range', 'Text', rangeText(name, item[3]))
     end
     set('UptimeNow', 'Text', measure('Uptime'):GetStringValue())
-    set('Footer', 'Text', string.format('Graphs: last %.0f minutes. Lowest and highest values since %s. Click to close.', 300 * tonumber(var('SkinUpdate')) / 60000, since))
+    set('Footer', 'Text', string.format('Graphs: last %.0f minutes. Lowest and highest values since %s. Click to close, mouse wheel to zoom (%.0f%%).',
+        300 * tonumber(var('SkinUpdate')) / 60000, since, zoom * 100))
 end
 
 function Open()
@@ -160,21 +166,52 @@ function Close()
     if visible then
         visible = false
         SKIN:Bang('!HideFade')
+        if zoom ~= saved then
+            saved = zoom
+            SKIN:Bang('!WriteKeyValue', 'Variables', 'DetailsZoom', tostring(zoom), var('ROOTCONFIGPATH') .. 'Variables.inc')
+        end
     end
+end
+
+-- One step of the mouse wheel. The window never gets higher than the screen.
+function Zoom(step)
+    steps = steps + 1
+    local largest = math.max(1, math.floor(tonumber(var('WORKAREAHEIGHT')) / HEIGHT * 10) / 10)
+    wanted = math.max(1, math.min(largest, math.floor(wanted * 10 + 0.5 + step) / 10))
+end
+
+-- Changes the size without a refresh, so that graphs and highest values are kept. Waits for the last step of the
+-- wheel, because every change adds one point to the graphs.
+function ApplyZoom()
+    steps = steps - 1
+    if steps > 0 or wanted == zoom then return end
+    zoom = wanted
+    SKIN:Bang('!SetOption', 'Background', 'Shape', string.format('Rectangle 0,0,%d,%d | Fill Color 0,0,0,1 | StrokeWidth 0', WIDTH * zoom, HEIGHT * zoom))
+    SKIN:Bang('!SetOptionGroup', 'Zoom', 'TransformationMatrix', string.format('%.1f;0;0;%.1f;0;0', zoom, zoom))
+    show()
+    SKIN:Bang('!UpdateMeter', 'Background')
+    SKIN:Bang('!UpdateMeterGroup', 'Zoom')
+    SKIN:Bang('!ShowMeter', 'Background')     -- makes Rainmeter check the window size
+    SKIN:Bang('!Redraw')
 end
 
 function Toggle()
     if visible then Close() else Open() end
 end
 
+function Initialize()
+    zoom = tonumber(var('DetailsZoom')) or 1
+    wanted, saved = zoom, zoom
+end
+
 function Update()
     updates = updates + 1
     if not SKIN:GetMeasure('measureLHMData') then readHWiNFO() end
-    now.pClock, now.eClock = highest(now.P, 'clock'), highest(now.E, 'clock')
+    local pClock, eClock = highest(now.P, 'clock'), highest(now.E, 'clock')
 
     -- Graphs
     for name, value in pairs({ PTemp = highest(now.P, 'temperature') or 0, ETemp = highest(now.E, 'temperature') or 0,
-                               PClock = now.pClock or 0, EClock = now.eClock or 0, Power = now.power or 0 }) do
+                               PClock = pClock or 0, EClock = eClock or 0, Power = now.power or 0 }) do
         set('measure' .. name, 'Formula', tostring(value))
     end
 
@@ -185,7 +222,7 @@ function Update()
         track('Threads', measure('Threads'):GetValue())
     end
     track('temp', highest(now.P, 'temperature'))
-    track('clock', now.pClock and now.pClock / 1000)
+    track('clock', pClock and pClock / 1000)
     track('power', now.power)
     track('Voltage', now.voltage)
     track('CoresPower', now.coresPower)
