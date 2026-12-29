@@ -25,9 +25,9 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 
 ## Parts that can be hidden
 
-- The variables `<Skin>Show<Part>` in `Variables.inc` (1 or 0) show or hide parts of a skin. The context menu of the skin changes and saves them without a refresh. The details windows always show everything. `MUSICdash` and `NOTESdash` have no such parts.
-- `@Resources\Parts\Parts.lua` reads and saves the variables for all scripts.
-- `GPUdash`, `RAMdash`, `NETdash`, `DATEdash` and `WEATHERdash` only list their parts in `measureParts` (`@Resources\Parts\Stack.lua`): name, upper and lower edge. The name is the variable and the group of the meters. Their `Y` has to be a plain number, in the meter or in its style. A new meter in a part only needs the group.
+- Parts of a skin are shown or hidden with its context menu, without a refresh. They are saved in `Parts.txt` as `<Skin>Show<Part>=0` or `1`, everything that is not in this file is visible. It is the choice of the user and in `.gitignore`, never commit it. The details windows always show everything. `MUSICdash` and `NOTESdash` have no such parts.
+- `@Resources\Parts\Parts.lua` reads and saves this file for all scripts.
+- `GPUdash`, `RAMdash`, `NETdash`, `DATEdash` and `WEATHERdash` only list their parts in `measureParts` (`@Resources\Parts\Stack.lua`): name, upper and lower edge. The name is the one in `Parts.txt` and the group of the meters. Their `Y` has to be a plain number, in the meter or in its style. A new meter in a part only needs the group.
 - `CPUdash`, `COOLINGdash` and `SSDdash` place their meters in their own script (`Toggle()`).
 - Hidden meters keep the skin large, so the scripts move them to the top. This needs `DynamicWindowSize=1`.
 - `SSDdash`: with a hidden activity line a problem of a drive is shown instead of the free space.

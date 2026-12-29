@@ -12,7 +12,7 @@ The sensor IDs in `Variables.inc` depend on your hardware. For LibreHardwareMoni
 
 ## Smaller skins
 
-Parts of most skins can be hidden, e.g. the graph, the top programs or the forecast: right-click the skin and choose `Show or hide ...`, or set the `...Show...` options in `Variables.inc`. The details windows always show everything.
+Parts of most skins can be hidden, e.g. the graph, the top programs or the forecast: right-click the skin and choose `Show or hide ...`. Your choice is saved in `Parts.txt`, delete the file and refresh the skins to show everything again. The details windows always show everything.
 
 ## Size
 

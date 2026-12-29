@@ -5,7 +5,7 @@ local TOP = 164                 -- first row of tiles
 local ROW = 17                  -- distance between two rows
 local LARGE = 16                -- up to this number the P-cores (or the cores of a CPU with only one kind) get large tiles
 local D, C, set, var
-local P                         -- parts that are visible, see CPUShowCores and CPUShowTop in Variables.inc
+local P                         -- parts that are visible, see CPUShowCores and CPUShowTop in Parts.txt
 local width = {}                -- width of the tile of every core, large tiles also show clock and temperature
 local temps                     -- the cores have temperatures of their own
 

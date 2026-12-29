@@ -12,7 +12,7 @@ local sensors = {}             -- Windows disk number (LibreHardwareMonitor) or 
 local shown = {}               -- last value of every option, so that only changes are sent
 local light, colors = {}, {}   -- place -> brightness of the area (0 to 1) and its color
 local counter = 0
-local P                        -- parts that are visible, see SSDShow... in Variables.inc
+local P                        -- parts that are visible, see SSDShow... in Parts.txt
 
 -- Details window, see OnRefreshAction in Drives.inc
 local send

@@ -8,7 +8,7 @@
 ;places and hides the rest. A new drive appears by itself after a few seconds.
 
 [Rainmeter]
-;Shows or hides parts of the skin, saved in Variables.inc
+;Shows or hides parts of the skin, saved in Parts.txt
 ContextTitle=Show or hide names
 ContextAction=[!CommandMeasure measureDrives "Toggle('SSDShowNames')"]
 ContextTitle2=Show or hide temperatures
