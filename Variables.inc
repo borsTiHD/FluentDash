@@ -218,7 +218,7 @@ CoolantTempRedStarts=55
 ;------------------------
 
 ;Where CPUdash (8core), GPUdash, SSDdash, COOLINGdash and RAMdash (temperature only) read their sensors from:
-;  LibreHardwareMonitor = LibreHardwareMonitor + LibreMeter plugin
+;  LibreHardwareMonitor = LibreHardwareMonitor, no plugin needed
 ;                         (web server has to run: Options > Remote Web Server > Run, port 8085)
 ;  HWiNFO               = HWiNFO with shared memory support + HWiNFO plugin
 ;Refresh the skins after changing it.
@@ -235,7 +235,7 @@ GPU0-PowerLimit=320
 
 ;Sensor IDs: http://localhost:8085/data.json ("SensorId")
 
-;Check every n skin updates whether the sensors are available (see @Resources\Sensors\LibreHardwareMonitor\Guard.inc)
+;Read the sensors of RAMdash and SSDdash every n skin updates, they change slowly. The other skins read theirs at every update.
 LHM-CheckRate=5
 
 ; CPU - Power Usage

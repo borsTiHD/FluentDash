@@ -1,24 +1,24 @@
 ;RAMdash - sensor measures for SensorSource=LibreHardwareMonitor.
-;Sensor IDs are set in Variables.inc. The measures start disabled, Guard.inc enables them.
-;Every LibreMeter measure has to be listed in Sensors= below, otherwise it stays disabled.
+;Sensor IDs are set in Variables.inc. Sensors.lua writes the values into the measures (Formula).
+;Every measure has to be listed in Sensors= below, otherwise its value stays 0.
 
 [Variables]
-@IncludeGuard=#@#Sensors\LibreHardwareMonitor\Guard.inc
+;-- Read the sensors every n updates of the skin --
+SensorRate=#LHM-CheckRate#
+@IncludeLHM=#@#Sensors\LibreHardwareMonitor\Sensors.inc
 
-[MeasureLHMGuard]
+[measureLHMSensors]
 Sensors=measureDIMM1Temp|measureDIMM2Temp
 
 [measureDIMM1Temp]
-Measure=Plugin
-Plugin=LibreMeter
+Measure=Calc
+Formula=0
 SensorId=#LHM-DIMM1-Temp#
-Disabled=1
 
 [measureDIMM2Temp]
-Measure=Plugin
-Plugin=LibreMeter
+Measure=Calc
+Formula=0
 SensorId=#LHM-DIMM2-Temp#
-Disabled=1
 
 [measureRAMTemp]
 Measure=Calc

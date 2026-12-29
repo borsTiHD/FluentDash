@@ -26,12 +26,15 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 ## Sensor sources
 
 - `CPUdash-8core.ini`, `GPUdash.ini`, `COOLINGdash.ini` and all `SSDdash` skins (and `RAMdash` for the temperature) support two sources, selected by `SensorSource` in `Variables.inc` (`LibreHardwareMonitor` or `HWiNFO`). The value is a folder name: the skins include `@Resources\Sensors\<SensorSource>\{CPU,GPU,Drives,RAM,Cooling}.inc`.
-- The `.inc` files hold only the source-specific options (plugin, sensor ID, drive status text); Rainmeter merges them with the section of the same name in the skin. Ranges, `IfCondition`s and meters stay in the skin. A new sensor measure must be added to both folders.
+- The `.inc` files hold only the source-specific options (type of the measure, sensor ID, drive status text); Rainmeter merges them with the section of the same name in the skin. Ranges, `IfCondition`s and meters stay in the skin. A new sensor measure must be added to both folders.
 
 ## LibreHardwareMonitor specifics
 
-- Needs LibreHardwareMonitor with its web server running (port 8085, hardcoded in the plugin) and the LibreMeter plugin.
-- LibreMeter requests every sensor synchronously on Rainmeter's main thread. An unknown sensor ID never gets an answer and blocks Rainmeter until the timeout (100 s); a closed port costs seconds per measure. `Guard.inc`/`Guard.lua` prevent this: LibreMeter measures start with `Disabled=1` and are only enabled while LibreHardwareMonitor runs and `data.json` lists their ID. Never add a LibreMeter measure without `Disabled=1` and an entry in the `Sensors=` list of its `.inc` file.
+- Needs LibreHardwareMonitor with its web server running (port 8085), no plugin.
+- `CPUdash-8core`, `GPUdash` and `RAMdash` read all sensors from one asynchronous download of `data.json` (`Sensors.inc`). `Sensors.lua` finds them by the option `SensorId` and writes the values into the measures (`Measure=Calc`, `Formula`). A new measure needs `SensorId` and an entry in the `Sensors=` list of its `.inc` file, otherwise its value stays 0.
+- The download finishes after the update that started it, so the values are shown one update later.
+- Nothing is downloaded while LibreHardwareMonitor does not run. If it stops, all values go to 0 and come back by themselves. An unknown ID has the value 0 and is named once in the log.
+- Do not go back to the LibreMeter plugin: it requests every sensor synchronously on Rainmeter's main thread, an unknown ID blocks Rainmeter for 100 s.
 - Take IDs from `http://localhost:8085/data.json` (`SensorId`); `/metrics` splits them. The number in drive IDs is the Windows disk number and can change when drives are added or removed.
 - There are no drive warning/failure sensors.
 
