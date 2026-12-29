@@ -103,6 +103,11 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 - The icons are shapes, so they are sharp at every zoom. Their color is the option `Look`, the mouse actions change it.
 - After a jump the position stays wrong until the player reports the new one to Windows.
 
+## DATEdash specifics
+
+- `Week.lua` fills the week (Monday to Sunday), the ISO calendar week and the highlight of the current day, only when the day changes. Its value is the part of the day that is over (`DayBar`).
+- Days are calculated at noon (`os.time` with `hour = 12`), otherwise they are wrong when daylight saving time starts or ends.
+
 ## NOTESdash specifics
 
 - `Meter=TextEdit` needs `AccurateText=1`. The note is loaded as `InitialText=[measureNotes]`. Do not use `!TextEdit:SetText` for it, that replaces everything in the note that looks like a variable (`[Background:X]`).
