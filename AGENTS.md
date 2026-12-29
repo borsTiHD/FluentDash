@@ -10,7 +10,7 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 
 ## Do not edit runtime-written files
 
-- `NOTESdash\Notes.txt` is the note of the user. `Notes.lua` writes it when the text field loses the focus. It is private and in `.gitignore`, never commit it.
+- `NOTESdash\Notes.txt`, `Notes2.txt` and `Notes3.txt` are the notes of the user, one file per page. `Notes.lua` writes them when the text field loses the focus. They are private and in `.gitignore`, never commit them.
 
 ## Update rate
 
@@ -110,7 +110,8 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 
 ## NOTESdash specifics
 
-- `Meter=TextEdit` needs `AccurateText=1`. The note is loaded as `InitialText=[measureNotes]`. Do not use `!TextEdit:SetText` for it, that replaces everything in the note that looks like a variable (`[Background:X]`).
+- Every page has its own measure (`measureNote<n>`) and text field (`Note<n>`), only the field of the displayed page is visible (variable `Page`). `NotesHeight` in `Variables.inc` is the height of the skin.
+- `Meter=TextEdit` needs `AccurateText=1`. The note is loaded as `InitialText=[measureNote<n>]`. Do not use `!TextEdit:SetText` for it, that replaces everything in the note that looks like a variable (`[Background:X]`).
 
 ## WEATHERdash specifics
 

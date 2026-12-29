@@ -389,6 +389,11 @@ HWiNFO-SSD950-500GB-Temp=0x1000000
 HWiNFO-SSD950-500GB-Warning=0x8000001
 HWiNFO-SSD950-500GB-Failure=0x8000000
 
+;-- NOTES --
+
+;Height of NOTESdash without zoom
+NotesHeight=256
+
 ;-- WEATHER --
 
 ;The place is chosen in the skin (click its name) and saved in WEATHERdash\Location.txt.
