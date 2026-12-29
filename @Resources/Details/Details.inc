@@ -23,7 +23,7 @@ MouseScrollDownAction=[!CommandMeasure measureDetails "D.zoom(-1)"][!Delay 120][
 [Background]
 ;Sets the size of the window
 Meter=Shape
-Shape=Rectangle 0,0,(#DetailsWidth# * #DetailsZoom#),(#DetailsHeight# * #DetailsZoom#) | Fill Color 0,0,0,1 | StrokeWidth 0
+Shape=Rectangle 0,0,#DetailsWidth#,#DetailsHeight# | Fill Color 0,0,0,1 | StrokeWidth 0
 
 [FrostedGlass]
 Measure=Plugin
@@ -31,8 +31,7 @@ Plugin=FrostedGlass
 Type=Acrylic
 Corner=Round
 
-;All positions and sizes are written for zoom 1. TransformationMatrix enlarges every meter when it is drawn, so a new
-;meter needs it and the group Zoom, too (both are in the styles).
+;All positions and sizes are written for 100 %, Rainmeter enlarges the whole window (zoom of the skin, see Details.lua).
 ;The group Text is updated at once when the window opens. The graphs are not in it, they would get an extra point.
 
 [styleText]
@@ -41,8 +40,7 @@ FontColor=#textColor#
 FontSize=9
 StringAlign=LeftCenter
 Antialias=1
-Group=Text | Zoom
-TransformationMatrix=#DetailsZoom#;0;0;#DetailsZoom#;0;0
+Group=Text
 
 [styleRight]
 StringAlign=RightCenter
@@ -57,8 +55,7 @@ FontColor=#textColorDark#
 FontSize=15
 Antialias=1
 ClipString=1
-Group=Text | Zoom
-TransformationMatrix=#DetailsZoom#;0;0;#DetailsZoom#;0;0
+Group=Text
 X=20
 Y=20
 W=(#DetailsWidth# - 100)
@@ -68,12 +65,9 @@ H=25
 BarOrientation=Horizontal
 BarColor=#GreenColor#
 SolidColor=#barBGColor#
-Group=Text | Zoom
-TransformationMatrix=#DetailsZoom#;0;0;#DetailsZoom#;0;0
+Group=Text
 
 [styleGraph]
-Group=Zoom
-TransformationMatrix=#DetailsZoom#;0;0;#DetailsZoom#;0;0
 SolidColor=#barBGColor#
 AntiAlias=1
 W=300

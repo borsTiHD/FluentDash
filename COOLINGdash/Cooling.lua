@@ -25,8 +25,7 @@ local spinning = {}            -- fans that have been running, so that a stopped
 local light, colors = {}, {}   -- circle -> brightness of its area (0 to 1) and color
 local warm = 0                 -- updates in a row with a yellow or red temperature
 local problem                  -- { name, value or nil for a stopped fan, red, hold }
-local D, set, var, send
-local zoom                     -- SkinZoom, only for meters without styleZoom (background, areas with tooltips)
+local D, P, set, var, send
 
 -- Details window, see OnRefreshAction in COOLINGdash.ini
 local details = false
@@ -35,7 +34,7 @@ function Details(loaded) details = loaded end
 function Initialize()
     D = dofile(SKIN:GetVariable('@') .. 'Details\\Details.lua')(SKIN)
     set, var = D.set, D.var
-    zoom = tonumber(var('SkinZoom'))
+    P = dofile(SKIN:GetVariable('@') .. 'Parts\\Parts.lua')(SKIN)
     send = dofile(SKIN:GetVariable('@') .. 'Details\\Send.lua')(SKIN, 'COOLINGdash\\Details')
     for i = 1, #AREAS do light[i] = 0 end
     if var('iCUELogFolder') ~= '' then
@@ -249,6 +248,15 @@ end
 
 ---------------------------------------------------------------- Skin
 
+-- Context menu, see CoolingShowTemps and CoolingShowFans in Parts.txt
+function Toggle(part)
+    P.toggle(part)
+    circles = nil
+    Update()
+    SKIN:Bang('!UpdateMeter', '*')
+    SKIN:Bang('!Redraw')
+end
+
 -- Share of the way from START to the red limit
 local function share(t) return math.max(0, math.min((t.value - START) / (t.red - START), 1)) end
 
@@ -261,11 +269,15 @@ local function placeAreas()
     circles = count
     local width, place = coolant and 44 or 52, 0
     for i, area in ipairs(AREAS) do
-        local cell, visible = 'Area' .. i, coolant or area ~= 'Coolant'
+        local cell, visible = 'Area' .. i, P.shown('CoolingShowTemps') and (coolant or area ~= 'Coolant')
+        -- Hidden circles go to the top, otherwise they would keep the skin large
+        for meter, y in pairs({ [''] = 54, RingBack = 81, Ring = 81, Value = 81, Label = 114, Max = 127 }) do
+            set(cell .. meter, 'Y', tostring(visible and y or 0))
+        end
         if visible then
             local x = math.floor(20 + place * (320 - width) / (count - 1) + 0.5)
             place = place + 1
-            set(cell, 'X', string.format('%.0f', x * zoom))
+            set(cell, 'X', tostring(x))
             for _, meter in ipairs({ 'RingBack', 'Ring', 'Value', 'Label', 'Max' }) do
                 set(cell .. meter, 'X', tostring(x + width / 2 + (meter == 'Value' and 1 or 0)))
             end
@@ -301,8 +313,8 @@ local function showArea(i, area)
     if hot then colors[i] = tooHot and '235,85,70' or '255,201,14' end
     light[i] = math.max(tooHot and 1 or hot and 0.5 or 0, light[i] * 0.4)
     if light[i] < 0.1 then light[i] = 0 end
-    set(cell, 'Shape', string.format('Rectangle 0.5,0.5,%.0f,%.0f,%.1f | Fill Color %s,%.0f | StrokeWidth 1 | Stroke Color %s,%.0f',
-        (circles == #AREAS and 44 or 52) * zoom - 1, 84 * zoom - 1, 6 * zoom, colors[i] or '0,0,0', light[i] > 0 and 70 * light[i] or 1, colors[i] or '0,0,0', 220 * light[i]))
+    set(cell, 'Shape', not P.shown('CoolingShowTemps') and 'Rectangle 0,0,0,0 | StrokeWidth 0' or string.format('Rectangle 0.5,0.5,%d,83,6 | Fill Color %s,%.0f | StrokeWidth 1 | Stroke Color %s,%.0f',
+        circles == #AREAS and 43 or 51, colors[i] or '0,0,0', light[i] > 0 and 70 * light[i] or 1, colors[i] or '0,0,0', 220 * light[i]))
     set(cell .. 'Label', 'FontColor', var(light[i] > 0 and 'textColor' or 'textColorDark'))
     set(cell, 'ToolTipText', table.concat(tip, '#CRLF#'))
 end
@@ -328,19 +340,19 @@ local function groupedFans()
 end
 
 local function showFans()
-    local lines = groupedFans()
+    local lines, top = P.shown('CoolingShowFans') and groupedFans() or {}, P.shown('CoolingShowTemps') and 158 or 66
     for i = 1, FANS do
         local fan, place = lines[i], 'Fan' .. i
         -- Hidden fans stay in the corner, otherwise they would enlarge the window
-        local x, y = fan and (i % 2 == 1 and 20 or 185) or 0, fan and 158 + math.floor((i - 1) / 2) * 24 or 0
+        local x, y = fan and (i % 2 == 1 and 20 or 185) or 0, fan and top + math.floor((i - 1) / 2) * 24 or 0
         set(place .. 'Name', 'X', tostring(x))
         set(place .. 'Name', 'Y', tostring(y))
         set(place .. 'Name', 'Text', fan and fan.name or '')
         local tip = fan and table.concat(fan.tip, '#CRLF#') or ''
         set(place .. 'Area', 'ToolTipText', tip)
-        set(place .. 'Area', 'X', string.format('%.0f', x * zoom))
-        set(place .. 'Area', 'Y', string.format('%.0f', fan and (y - 8) * zoom or 0))
-        set(place .. 'Area', 'Shape', string.format('Rectangle 0,0,%.0f,%.0f | Fill Color 0,0,0,1 | StrokeWidth 0', fan and 155 * zoom or 0, fan and 20 * zoom or 0))
+        set(place .. 'Area', 'X', tostring(x))
+        set(place .. 'Area', 'Y', tostring(fan and y - 8 or 0))
+        set(place .. 'Area', 'Shape', string.format('Rectangle 0,0,%d,%d | Fill Color 0,0,0,1 | StrokeWidth 0', fan and 155 or 0, fan and 20 or 0))
         set(place .. 'Value', 'X', tostring(fan and x + 155 or 0))
         set(place .. 'Value', 'Y', tostring(y))
         set(place .. 'Value', 'Text', fan and (fan.stopped and 'stopped' or fan.off and 'off' or string.format('%.0f rpm', fan.rpm)) or '')
@@ -350,7 +362,9 @@ local function showFans()
         set(place .. 'Bar', 'Shape', string.format('Rectangle 0,0,%d,3 | Fill Color #barBGColor# | StrokeWidth 0', fan and 155 or 0))
         set(place .. 'Bar', 'Shape2', string.format('Rectangle 0,0,%.0f,3 | Fill Color #highlightColor# | StrokeWidth 0', fan and 1.55 * fan.percent or 0))
     end
-    set('Background', 'H', tostring(math.ceil((152 + math.max(1, math.ceil(math.min(#lines, FANS) / 2)) * 24 + 10) * zoom)))
+    local height = top - 6 + math.max(1, math.ceil(math.min(#lines, FANS) / 2)) * 24 + 10
+    if not P.shown('CoolingShowFans') then height = P.shown('CoolingShowTemps') and 152 or 60 end
+    set('Background', 'H', tostring(height))
 end
 
 -- The biggest problem of all sensors is shown in the title. A yellow temperature has to last, the CPU has short peaks.

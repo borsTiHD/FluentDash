@@ -1,6 +1,6 @@
 ;Sensor values of the details windows for SensorSource=LibreHardwareMonitor.
-;The script of the window reads all values from one download of data.json and finds the sensors by their name, no
-;LibreMeter plugin needed. The download is asynchronous and does not block Rainmeter.
+;The script of the window reads all values from one download of data.json and finds the sensors by their name.
+;The download is asynchronous and does not block Rainmeter.
 
 [measureLHMProcess]
 Measure=Process
