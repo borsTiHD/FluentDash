@@ -128,6 +128,7 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 - Steam Controller (2026, USB `28DE:1302`-`1305`): it cannot be asked for its battery, it sends HID report `0x43` every 3.5 seconds, also while Steam is running. The script therefore waits up to 4.5 seconds, but only 1.5 seconds for a place of the puck that sends nothing. The format comes from `SDL_hidapi_steam_triton.c` of SDL. Only the puck (`1304`) was tested, not cable and Bluetooth.
 - Xbox controller: XInput, only four steps instead of percent. Not tested with a real controller.
 - Controllers are only shown while they are connected. There are 8 places in the skin (`PLACES`).
+- A place always has the same size, the skin gets narrower or wider with the number of devices (four per row). Nothing may stick out to the right of a skin with one device (120), also no hidden meter.
 - To test other states, let `Battery.ps1` print made-up lines and choose `Update now` in the context menu.
 
 ## MUSICdash specifics

@@ -1,7 +1,8 @@
 -- Starts Battery.ps1 every BatteryCheckRate updates and shows one ring per device.
 
 local PLACES = 8               -- places for devices in BATTERYdash.ini
-local ROW, HEIGHT = 4, 100     -- places in a row, height of a row
+local ROW = 4                  -- places in a row
+local WIDTH, HEIGHT = 80, 100  -- size of a place
 local NAME = 12                -- letters that fit below a ring
 local TIMEOUT = 25             -- seconds until a check without an answer counts as failed
 
@@ -15,6 +16,7 @@ local STEPS = { E = { 5, 'Empty' }, L = { 33, 'Low' }, M = { 66, 'Medium' }, F =
 -- { source, key, kind, name, percent = nil if unknown, text, state, hours }
 local devices = {}
 local shown = {}
+local message = ''             -- shown without devices
 local updates, started = 0, nil
 local rate, yellow, red
 
@@ -80,8 +82,7 @@ local function show()
         local d, name = devices[i], 'Place' .. i
         if i <= count then
             local row = math.floor((i - 1) / ROW)
-            local inRow = math.min(count - row * ROW, ROW)
-            local x, y = 20 + 320 * ((i - 1) % ROW + 0.5) / inRow, 85 + row * HEIGHT
+            local x, y = 20 + WIDTH * ((i - 1) % ROW + 0.5), 85 + row * HEIGHT
             local off, plugged = d.state == 'off', d.state == 'charging' or d.state == 'full'
             place(name, x, y)
 
@@ -107,7 +108,10 @@ local function show()
         end
         SKIN:Bang(i <= count and '!ShowMeterGroup' or '!HideMeterGroup', name)
     end
-    SKIN:Bang(count == 0 and '!ShowMeter' or '!HideMeter', 'Message')
+    -- The width follows the number of devices. The hidden message would keep the skin wide, so it is moved and empty then.
+    set('Message', 'Text', count == 0 and message or '')
+    set('Message', 'X', count == 0 and '180' or '60')
+    set('Background', 'W', string.format('%.0f', 40 + WIDTH * (count == 0 and ROW or math.min(count, ROW))))
     set('Background', 'H', string.format('%.0f', 160 + HEIGHT * math.max(0, math.ceil(count / ROW) - 1)))
     SKIN:Bang('!UpdateMeasureGroup', 'Places')
     SKIN:Bang('!UpdateMeter', '*')
@@ -153,6 +157,6 @@ function Read()
         found = kept
     end
     devices = found
-    set('Message', 'Text', logitech == 'ok' and 'No wireless devices found' or 'No devices found, G HUB is not running')
+    message = logitech == 'ok' and 'No wireless devices found' or 'No devices found, G HUB is not running'
     show()
 end
