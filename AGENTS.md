@@ -5,7 +5,7 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 ## Layout & wiring
 
 - Root `Variables.inc` is the central config; every dash includes it with `@include=../Variables.inc`. It holds the font, Material color palette (`<name>500`/`<name>900`), user options, the drives to show (`DriveLetters`), network adapter + ping target, weather `WeatherCode`/`Unit`, the sensor source `SensorSource`, and all sensor IDs (`LHM-*` and `HWiNFO-*`). When a measure needs a new value, add a variable here and reference it with `#VarName#`.
-- `#@#` is Rainmeter's built-in path for the skin's `@Resources\` folder (used for `WXDataWeatherVars.inc`, images, etc.).
+- `#@#` is Rainmeter's built-in path for the skin's `@Resources\` folder (used for `WXDataWeatherVars.inc`, fonts, sensors, etc.).
 - Dash panels: `CPUdash` has one `.ini` per core count (2/4/6/8) — `CPUdash-8core.ini` is the active one; `MUSICdash` shows and controls what Windows is playing, no add-on needed (see below); `WEATHERdash` is a WebParser feed from wxdata.weather.com (config in `@Resources\WXDataWeatherVars.inc`); `NETWORKdash` (asks the FRITZ!Box, see below), `NOTESdash`, `DATEdash`, `iCUEdash` are self-contained. `RAMdash` reads everything from Windows except the module temperature.
 
 ## Do not edit runtime-written files
@@ -98,9 +98,10 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 ## MUSICdash specifics
 
 - `Measure=NowPlaying` with `PlayerName=Windows` reads the media controls of Windows (Spotify, browsers and others). Windows selects the program if several are playing. Which buttons work depends on the player.
-- Windows does not tell the volume of a player, so the buttons and the bar change the volume of the PC (`Measure=Audio`).
+- It is a small widget on purpose: cover, title, artist, three buttons and progress. No volume, shuffle, repeat or address field.
+- `measureLook` decides what is visible (nothing, playing, paused). Position and progress are hidden if the player has no duration (live streams).
+- The icons are shapes, so they are sharp at every zoom. Their color is the option `Look`, the mouse actions change it.
 - After a jump the position stays wrong until the player reports the new one to Windows.
-- `Address.lua` opens the address of the text field in the default browser, only `http` and `https`.
 
 ## NOTESdash specifics
 
