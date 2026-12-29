@@ -9,7 +9,7 @@ return function(SKIN)
     local names, shown = {}, {}    -- names = order in the file, shown = false for a hidden part
 
     -- All skins use the same file
-    local function read()
+    function P.read()
         names, shown = {}, {}
         local source = io.open(file, 'r')
         if not source then return end
@@ -28,15 +28,17 @@ return function(SKIN)
     -- Changes a part and saves it. The skin has to place its meters afterwards.
     function P.toggle(part)
         local visible = not P.shown(part)
-        read()
+        P.read()
         if shown[part] == nil then names[#names + 1] = part end
         shown[part] = visible
         local target, message = io.open(file, 'w')
         if not target then return print('The hidden parts could not be saved: ' .. message) end
         for _, name in ipairs(names) do target:write(name, '=', shown[name] and '1' or '0', '\n') end
         target:close()
+        -- The skins below follow as soon as the skin has its new height
+        SKIN:Bang('[!Delay 100][!CommandMeasure measureSnap "Resized()"]')
     end
 
-    read()
+    P.read()
     return P
 end

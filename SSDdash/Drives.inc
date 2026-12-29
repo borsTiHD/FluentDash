@@ -15,6 +15,8 @@ ContextTitle2=Show or hide temperatures
 ContextAction2=[!CommandMeasure measureDrives "Toggle('SSDShowTemps')"]
 ContextTitle3=Show or hide activity
 ContextAction3=[!CommandMeasure measureDrives "Toggle('SSDShowActivity')"]
+ContextTitle4=#SnapTitle#
+ContextAction4=[!CommandMeasure measureSnap "Toggle()"]
 ;The details window is loaded together with this skin, but hidden. It closes when another window gets the focus.
 OnRefreshAction=[!ActivateConfig "#ROOTCONFIG#\SSDdash\Details" "SSDdetails.ini"][!CommandMeasure measureDrives "Details(true)"]
 OnUnfocusAction=[!Delay 50][!CommandMeasure measureDetails "D.unfocus()" "#ROOTCONFIG#\SSDdash\Details"]
@@ -25,6 +27,8 @@ OnUnfocusAction=[!Delay 50][!CommandMeasure measureDetails "D.unfocus()" "#ROOTC
 @IncludeSensors=#@#Sensors\#SensorSource#\Drives.inc
 ;-- Space and activity of the drives --
 @IncludeMeasures=#ROOTCONFIGPATH#SSDdash\DriveMeasures.inc
+;-- Fixed distance to the other skins --
+@IncludeSnap=#@#Snap\Snap.inc
 
 [Background]
 ;This is only used to get the same border width around the entire widget, it does not have any other visual purpose except this.

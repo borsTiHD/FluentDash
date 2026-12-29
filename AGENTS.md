@@ -32,6 +32,16 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 - Hidden meters keep the skin large, so the scripts move them to the top. This needs `DynamicWindowSize=1`.
 - `SSDdash`: with a hidden activity line a problem of a drive is shown instead of the free space.
 
+## Snapping with a fixed distance
+
+- `@Resources\Snap\Snap.inc` and `Snap.lua` keep the distance `SnapGap` (`Variables.inc`) between all skins and to the screen edges. A new skin includes `Snap.inc` at the end of `[Variables]` and adds `#SnapTitle#` as the last entry of its context menu. The details windows do not take part.
+- A skin that was dropped within 40 pixels of a matching place moves there. If its height changes, the skins below that are at most `SnapGap` away follow.
+- The switch in the context menu applies to all skins, it is saved as `Snap=0` or `1` in `Parts.txt`. Without it snapping is on.
+- Rainmeter has no action for the end of a move. It writes the position to `Rainmeter.ini` when the mouse button is released, `Snap.lua` waits for that. Do not move a skin while its position is not saved, the user may still hold it.
+- `SKIN:MoveWindow()` does not save the position and is changed by "Snap to edges" of Rainmeter, even next to hidden windows. Always use `move()` in `Snap.lua`.
+- `[Rainmeter]` of `Snap.inc` sets `Group`, `MouseOverAction` and `MouseLeaveAction` of the skin, do not set them in a skin.
+- Rainmeter 5 does not draw skins that are completely covered by another window. Their size only changes when they become visible, keep that in mind for tests.
+
 ## Sensor sources
 
 - `CPUdash.ini`, `GPUdash.ini`, `COOLINGdash.ini` and all `SSDdash` skins (and `RAMdash` for the temperature) support two sources, selected by `SensorSource` in `Variables.inc` (`LibreHardwareMonitor` or `HWiNFO`). The value is a folder name: the skins include `@Resources\Sensors\<SensorSource>\{CPU,GPU,Drives,RAM,Cooling}.inc`.

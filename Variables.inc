@@ -85,6 +85,10 @@ yellow900=245,127,23
 ;UpdateDivider/UpdateRate in the skins count these updates (UpdateDivider=5 -> every 10 seconds).
 SkinUpdate=2000
 
+;Distance in pixels between the skins and to the edges of the screen when a skin is moved.
+;The context menu of the skins turns the snapping on or off.
+SnapGap=16
+
 textColor=255,255,255
 textColorDark=#grey50BrightAlpha#
 barBGColor=#grey50DarkAlpha#

@@ -14,6 +14,10 @@ The sensor IDs in `Variables.inc` depend on your hardware. For LibreHardwareMoni
 
 Parts of most skins can be hidden, e.g. the graph, the top programs or the forecast: right-click the skin and choose `Show or hide ...`. Your choice is saved in `Parts.txt`, delete the file and refresh the skins to show everything again. The details windows always show everything.
 
+## Arranging
+
+Skins keep a fixed distance: drop a skin near another one or near the edge of the screen and it moves to the right place. If a skin gets smaller or larger, the skins right below it follow. Set the distance with `SnapGap` in `Variables.inc` (pixels, refresh the skins afterwards). To place the skins freely, right-click any of them and choose `Turn snapping off`.
+
 ## Size
 
 The skins use the zoom of Rainmeter 5: hold Ctrl+Alt, click the skin and drag an edge, or use its context menu (Settings > Zoom). The mouse wheel changes the size of all details windows.
