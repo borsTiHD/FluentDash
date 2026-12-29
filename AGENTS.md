@@ -23,6 +23,15 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 - Bar, Histogram and Image meters must not have `AntiAlias=1`. Without it Rainmeter puts their edges on whole pixels at every zoom, with it they get blurry.
 - `Fan<n>Area` in `COOLINGdash` is invisible and only carries the tooltip for the name, value and bar of a fan.
 
+## Parts that can be hidden
+
+- The variables `<Skin>Show<Part>` in `Variables.inc` (1 or 0) show or hide parts of a skin. The context menu of the skin changes and saves them without a refresh. The details windows always show everything. `MUSICdash` and `NOTESdash` have no such parts.
+- `@Resources\Parts\Parts.lua` reads and saves the variables for all scripts.
+- `GPUdash`, `RAMdash`, `NETdash`, `DATEdash` and `WEATHERdash` only list their parts in `measureParts` (`@Resources\Parts\Stack.lua`): name, upper and lower edge. The name is the variable and the group of the meters. Their `Y` has to be a plain number, in the meter or in its style. A new meter in a part only needs the group.
+- `CPUdash`, `COOLINGdash` and `SSDdash` place their meters in their own script (`Toggle()`).
+- Hidden meters keep the skin large, so the scripts move them to the top. This needs `DynamicWindowSize=1`.
+- `SSDdash`: with a hidden activity line a problem of a drive is shown instead of the free space.
+
 ## Sensor sources
 
 - `CPUdash.ini`, `GPUdash.ini`, `COOLINGdash.ini` and all `SSDdash` skins (and `RAMdash` for the temperature) support two sources, selected by `SensorSource` in `Variables.inc` (`LibreHardwareMonitor` or `HWiNFO`). The value is a folder name: the skins include `@Resources\Sensors\<SensorSource>\{CPU,GPU,Drives,RAM,Cooling}.inc`.
@@ -45,7 +54,6 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 - `Cores.lua` and `CoreMeasures.inc` are shared by the skin and its details window: assignment of the threads, sensor values by name (Intel: `P-Core #1`, `E-Core #1`, `CPU Core #1`, AMD: `Core #1`). `CPUdash.lua` and `CPUdetails.lua` place the cores and set the height.
 - There are 32 places for cores, hidden if not used. For more extend `CoreMeasures.inc`, `CoreTiles.inc`, `CPUdetails.ini`, `CPU.inc` of HWiNFO and `PLACES` in `Cores.lua`. Hidden meters must not stick out to the right, they would enlarge the skin.
 - P-cores (`P1`) or the cores of a CPU with only one kind (`C1`) get large tiles, if there are more than 16 small ones. E-cores (`E1`) always get small tiles.
-- `CPUShowCores` and `CPUShowTop` in `Variables.inc` show or hide the cores and the top programs. The context menu of the skin (`Toggle()` in `CPUdash.lua`) changes and saves them without a refresh. The details window always shows everything.
 - Without a temperature per core (many AMD CPUs) the skin shows the one of the whole CPU instead.
 - The load comes from Rainmeter's built-in `Measure=CPU` (`Processor` = number of the thread, starts with 1). A core shows its busier thread. Only clock, temperature, power, voltage and fans come from the sensor source.
 - The mainboard counts twice the speed of the pump (4610 instead of 2305 rpm in iCUE). `PumpRpmFactor` in `Variables.inc` corrects it for the skin and the details window.

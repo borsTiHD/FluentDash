@@ -33,6 +33,7 @@ local nextDownload = 0
 local lastSuccess              -- time of the displayed values
 local feelsLike = ''
 local searching = false
+local showPage                 -- function, see below
 local started = false
 
 local function set(meter, option, value)
@@ -189,8 +190,7 @@ function ReadForecast()
     lastSuccess = os.time()
     nextDownload = lastSuccess + INTERVAL
     showState()
-    if not searching then show('Forecast', true) end
-    redraw()
+    showPage()
 end
 
 -- The old values stay visible, showState() marks them after a while
@@ -213,7 +213,11 @@ local function showRows()
     for i = 1, ROWS do
         local found = places[i]
         local visible = found and searching
-        for _, name in ipairs({ 'Row', 'RowName', 'RowRegion' }) do SKIN:Bang(visible and '!ShowMeter' or '!HideMeter', name .. i) end
+        for _, name in ipairs({ 'Row', 'RowName', 'RowRegion' }) do
+            SKIN:Bang(visible and '!ShowMeter' or '!HideMeter', name .. i)
+            -- Hidden rows go to the top, otherwise they would keep the skin large
+            set(name .. i, 'Y', visible and 60 + i * 30 + (name == 'Row' and 0 or 13) or 0)
+        end
         if found then
             set('RowName' .. i, 'Text', found.name)
             set('RowRegion' .. i, 'Text', found.region)
@@ -221,14 +225,24 @@ local function showRows()
     end
 end
 
-local function showPage()
+-- The hidden parts are in the group Forecast, too. The search needs the full height.
+local function arrange()
+    SKIN:Bang('!CommandMeasure', 'measureParts', searching and 'Full(true)' or 'Full(false)')
+end
+
+function showPage()
     show('Weather', not searching)
     show('Forecast', not searching and lastSuccess ~= nil)
     show('Search', searching)
+    set('SearchState', 'Y', searching and 94 or 0)
     if not place then SKIN:Bang('!HideMeter', 'SearchBack') end
     showRows()
+    arrange()
     redraw()
 end
+
+-- A part of the skin was shown or hidden, see OnToggle
+function ShowPage() showPage() end
 
 -- focus: start writing at once, not when Rainmeter starts because that would take the focus from another window
 function OpenSearch(focus)

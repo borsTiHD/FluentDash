@@ -93,6 +93,28 @@ dataColor=#lightgreen900#
 bgColor=#grey900#
 circleColor=#grey300#
 
+;-- Parts of the skins that can be hidden: 1 = show, 0 = hide --
+;A right-click on the skin changes them, too. The details windows always show everything.
+CPUShowCores=0
+CPUShowTop=0
+GPUShowTemps=0
+GPUShowEngines=0
+GPUShowGraph=0
+GPUShowTop=0
+RAMShowGraph=0
+RAMShowTop=0
+NETShowStatus=1
+NETShowAddresses=1
+NETShowGraph=1
+CoolingShowTemps=1
+CoolingShowFans=1
+SSDShowNames=0
+SSDShowTemps=1
+SSDShowActivity=1
+WeatherShowHours=1
+WeatherShowDays=1
+DateShowWeek=1
+
 ;-- iOS SEMANTIC COLORS (Monterey Style) --
 ;Threshold colors for the round load rings: <75% green, 75-90% yellow, >=90% red.
 GreenColor=2dd255
@@ -107,10 +129,6 @@ CPUTempRedStarts=95
 
 ;-- Highest power of the CPU in watts = top of the power graph in the details window (i7-13700K: 253) --
 CPU-PowerLimit=253
-
-;-- Parts of CPUdash: 1 = show, 0 = hide. Also in the context menu of the skin, the details window always shows everything --
-CPUShowCores=1
-CPUShowTop=1
 
 ;-- GPU temperatures: GPU core / hot spot and VRAM (these two may get hotter) --
 GPUTempYellowStarts=80

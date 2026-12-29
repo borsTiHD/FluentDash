@@ -12,6 +12,7 @@ local sensors = {}             -- Windows disk number (LibreHardwareMonitor) or 
 local shown = {}               -- last value of every option, so that only changes are sent
 local light, colors = {}, {}   -- place -> brightness of the area (0 to 1) and its color
 local counter = 0
+local P                        -- parts that are visible, see SSDShow... in Variables.inc
 
 -- Details window, see OnRefreshAction in Drives.inc
 local send
@@ -20,6 +21,7 @@ function Details(loaded) details = loaded end
 
 function Initialize()
     send = dofile(SKIN:GetVariable('@') .. 'Details\\Send.lua')(SKIN, 'SSDdash\\Details')
+    P = dofile(SKIN:GetVariable('@') .. 'Parts\\Parts.lua')(SKIN)
 end
 
 local function var(name) return SKIN:GetVariable(name, '') end
@@ -48,13 +50,32 @@ local function findLetters()
     return letters
 end
 
+-- Hidden texts: height of a drive and positions of the other texts, relative to the previous meter (Letter, Percent, Label,
+-- Temp, Free, State). An empty position is the one of the style in Circles.inc and Tiles.inc.
+local function arrangement()
+    local names, activity = P.shown('SSDShowNames'), P.shown('SSDShowActivity')
+    local height, y = tonumber(var('DriveHeight')), { Percent = '', Label = '', Temp = '', Free = '', State = '' }
+    if var('DriveLayout') == 'Circles' then
+        if not names then height, y.Free = height - 28, '77r' end
+        if not activity then height = height - 16 end
+    elseif names and not activity then y.Percent = '8r'
+    elseif activity and not names then y.Percent, y.Label, y.Temp, y.Free = '-8r', '0r', '17r', '-17r'
+    elseif not names and P.shown('SSDShowTemps') then y.Percent, y.Label, y.Temp, y.Free = '-8r', '0r', '17r', '-9r'
+    elseif not names then y.Percent, y.Label, y.Temp, y.Free = '0r', '0r', '0r', '0r' end
+    return height, y
+end
+
 local function assign()
     local letters = findLetters()
     if #letters > SLOTS then print('Only the first ' .. SLOTS .. ' of ' .. #letters .. ' drives are shown') end
 
     local columns, changed = tonumber(var('Columns')), false
+    local height, positions = arrangement()
+    local row = tonumber(var('DriveRow')) - tonumber(var('DriveHeight')) + height
     for i = 1, SLOTS do
         local letter = letters[i]
+        -- Also in the places without a drive, they would keep the skin large
+        for text, position in pairs(positions) do set('Drive' .. i .. text, 'Y', position) end
         if places[i] ~= letter then
             changed = true
             places[i], light[i] = letter, 0
@@ -71,22 +92,34 @@ local function assign()
             if letter then set('Drive' .. i .. 'Letter', 'Text', letter .. ':') end
             -- Hidden drives stay in the corner, otherwise they would enlarge the window
             local x = letter and 20 + (i - 1) % columns * (tonumber(var('DriveWidth')) + tonumber(var('DriveGap'))) or 0
-            local y = letter and 14 + math.floor((i - 1) / columns) * tonumber(var('DriveRow')) or 0
+            local y = letter and 14 + math.floor((i - 1) / columns) * row or 0
             set('Drive' .. i, 'X', tostring(x))
             set('Drive' .. i, 'Y', tostring(y))
             SKIN:Bang(letter and '!ShowMeterGroup' or '!HideMeterGroup', 'Drive' .. i)
+            for text, part in pairs({ Label = 'SSDShowNames', Temp = 'SSDShowTemps', State = 'SSDShowActivity' }) do
+                if not P.shown(part) then SKIN:Bang('!HideMeter', 'Drive' .. i .. text) end
+            end
         end
     end
 
     if changed then
         local count = math.max(1, math.min(#letters, SLOTS))
-        local used, row = math.min(count, columns), tonumber(var('DriveRow'))
+        local used = math.min(count, columns)
         local width = 40 + used * tonumber(var('DriveWidth')) + (used - 1) * tonumber(var('DriveGap'))
         set('Background', 'W', tostring(width))
-        set('Background', 'H', tostring(28 + math.ceil(count / columns) * row - (row - tonumber(var('DriveHeight')))))
+        set('Background', 'H', tostring(28 + math.ceil(count / columns) * row - (row - height)))
         set('InfoButton', 'X', tostring(width - 20))
         set('InfoText', 'X', tostring(width - 11))
     end
+end
+
+-- Context menu
+function Toggle(part)
+    P.toggle(part)
+    places, counter = {}, 0
+    Update()
+    SKIN:Bang('!UpdateMeter', '*')
+    SKIN:Bang('!Redraw')
 end
 
 -- "3 C: E:" -> C and E are on disk 3. A disk that is 100 % busy has no name at that moment, it keeps its number.
@@ -185,8 +218,8 @@ local function show(i, letter)
     light[i] = math.max(busy and 0.4 + 0.6 * math.sqrt(active / 100) or 0, light[i] * 0.4)
     if light[i] < 0.1 then light[i] = 0 end
     local lit, color = light[i] > 0, colors[i] or READ
-    set(meter, 'Shape', string.format('Rectangle 0.5,0.5,(#DriveWidth# - 1),(#DriveHeight# - 1),6 | Fill Color %s,%.0f | StrokeWidth 1 | Stroke Color %s,%.0f',
-        color, lit and 70 * light[i] or 1, color, 220 * light[i]))
+    set(meter, 'Shape', string.format('Rectangle 0.5,0.5,(#DriveWidth# - 1),%d,6 | Fill Color %s,%.0f | StrokeWidth 1 | Stroke Color %s,%.0f',
+        (arrangement()) - 1, color, lit and 70 * light[i] or 1, color, 220 * light[i]))
     set(meter .. 'Activity', 'LineColor', color .. (busy and '' or active >= 0.2 and ',120' or ',1'))
     set(meter .. 'Label', 'FontColor', lit and text or dark)
 
@@ -215,6 +248,12 @@ local function show(i, letter)
     elseif sensor.warning and not busy then state, stateColor = 'Warning', var('YellowColor')
     elseif sensor.life and sensor.life <= LIFE_YELLOW and not busy then
         state, stateColor = string.format('Life %.0f%%', sensor.life), var(sensor.life <= LIFE_RED and 'RedColor' or 'YellowColor')
+    end
+    -- A problem is never hidden
+    if not P.shown('SSDShowActivity') then
+        local bad = stateColor == var('RedColor') or stateColor == var('YellowColor')
+        if bad then set(meter .. 'Free', 'Text', state) end
+        set(meter .. 'Free', 'FontColor', bad and stateColor or text)
     end
     set(meter .. 'State', 'Text', state)
     set(meter .. 'State', 'FontColor', stateColor)

@@ -2,6 +2,8 @@
 ;Positions are relative to the previous meter (r), the order is: Area, RingBack, Ring, ActivityBack, Activity, Letter, Percent, Label, Temp, Free, State
 
 [Variables]
+;-- Name of the layout for Drives.lua, which moves the texts together if some of them are hidden --
+DriveLayout=Circles
 ;-- Height of the highlighted area and distance between two rows --
 DriveHeight=144
 DriveRow=150
