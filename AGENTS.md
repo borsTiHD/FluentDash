@@ -4,9 +4,9 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 
 ## Layout & wiring
 
-- Root `Variables.inc` is the central config; every dash includes it with `@include=../Variables.inc`. It holds the font, Material color palette (`<name>500`/`<name>900`), user options, the drives to show (`DriveLetters`), network adapter + ping target, weather `WeatherCode`/`Unit`, the sensor source `SensorSource`, and all sensor IDs (`LHM-*` and `HWiNFO-*`). When a measure needs a new value, add a variable here and reference it with `#VarName#`.
-- `#@#` is Rainmeter's built-in path for the skin's `@Resources\` folder (used for `WXDataWeatherVars.inc`, fonts, sensors, etc.).
-- Dash panels: `CPUdash` has one `.ini` per core count (2/4/6/8) — `CPUdash-8core.ini` is the active one; `MUSICdash` shows and controls what Windows is playing, no add-on needed (see below); `WEATHERdash` is a WebParser feed from wxdata.weather.com (config in `@Resources\WXDataWeatherVars.inc`); `NETWORKdash` (asks the FRITZ!Box, see below), `NOTESdash`, `DATEdash`, `iCUEdash` are self-contained. `RAMdash` reads everything from Windows except the module temperature.
+- Root `Variables.inc` is the central config; every dash includes it with `@include=../Variables.inc`. It holds the font, Material color palette (`<name>500`/`<name>900`), user options, the drives to show (`DriveLetters`), network adapter + ping target, weather `WeatherUnit`, the sensor source `SensorSource`, and all sensor IDs (`LHM-*` and `HWiNFO-*`). When a measure needs a new value, add a variable here and reference it with `#VarName#`.
+- `#@#` is Rainmeter's built-in path for the skin's `@Resources\` folder (used for fonts, sensors, etc.).
+- Dash panels: `CPUdash` has one `.ini` per core count (2/4/6/8) — `CPUdash-8core.ini` is the active one; `MUSICdash` shows and controls what Windows is playing, no add-on needed (see below); `WEATHERdash` shows the weather from Open-Meteo.com (see below); `NETWORKdash` (asks the FRITZ!Box, see below), `NOTESdash`, `DATEdash`, `iCUEdash` are self-contained. `RAMdash` reads everything from Windows except the module temperature.
 
 ## Do not edit runtime-written files
 
@@ -112,6 +112,13 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 
 - `Meter=TextEdit` needs `AccurateText=1`. The note is loaded as `InitialText=[measureNotes]`. Do not use `!TextEdit:SetText` for it, that replaces everything in the note that looks like a variable (`[Background:X]`).
 
+## WEATHERdash specifics
+
+- Data comes from Open-Meteo.com (no key, private use only, CC BY 4.0, so keep the name of the source in the skin). The old feed wxdata.weather.com was switched off in 2020.
+- `Weather.lua` controls everything: it sets the addresses, starts the downloads (every 15 minutes, after an error every minute), reads the JSON text and fills the meters. The WebParser measures never download by themselves (`UpdateDivider=-1`, `Disabled=1`).
+- The place is chosen in the skin with a click on its name and saved in `WEATHERdash\Location.txt`. It is private and in `.gitignore`, never commit it. Use Berlin for tests.
+- Weather codes are WMO codes, `CODES` in `Weather.lua` assigns text and icon. The icons are SVG files in `WEATHERdash\Icons`, `Meter=SVG` supports only simple shapes (no text, filters or masks).
+
 ## HWiNFO specifics
 
 - Sensor IDs / instances are bound to this machine's hardware; after a hardware change they must be re-read from HWiNFO (see commits "New GPU installed with new sensor id's"). HWiNFO must be running with shared memory enabled or those measures return nothing.
@@ -121,7 +128,7 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 
 - All text files are UTF-8 without BOM with CRLF line endings. This needs Rainmeter 5, version 4.5 shows a `°` in such a file as `Â°`. `!WriteKeyValue` keeps the encoding.
 - The Lua scripts are plain ASCII and are no Unicode scripts, they write the degree sign as `\176`. A `°` in a script would be shown wrong.
-- Exception: `NOTESdash\Notes.lua` has a UTF-8 BOM. Only then Rainmeter treats a script as Unicode, without it umlauts and emojis in the note get lost.
+- Exception: `NOTESdash\Notes.lua` and `WEATHERdash\Weather.lua` have a UTF-8 BOM. Only then Rainmeter treats a script as Unicode, without it umlauts and emojis in the note or in the name of the place get lost.
 
 ## Conventions
 

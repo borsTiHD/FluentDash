@@ -390,12 +390,9 @@ HWiNFO-SSD950-500GB-Warning=0x8000001
 HWiNFO-SSD950-500GB-Failure=0x8000000
 
 ;-- WEATHER --
-;Edit these variables to show your weather Correctly. Don't forget PostfixUnit!
-WeatherCode=GMXX5719
-;'m' for Celcius, 'f' for Fahrenheit.
-Unit=m
-;Please make PostFixUnit a CAPITAL, so that it shows up correctly. C or F.
-PostFixUnit=C
 
-Substitute="tornado":"Tornado","Tornado":"Tornado","tropical":"tropischer","Tropical":"tropischer","storm":"Sturm","Storm":"Sturm","severe":"heftiges","Severe":"heftiges","thunderstorms":"Gewitter","Thunderstorms":"Gewitter","mixed":"gemischter","Mixed":"gemischter","rain":"Regen","Rain":"Regen","and":"und","And":"und","snow":"Schnee","Snow":"Schnee","sleet":"Graupel","Sleet":"Graupel","freezing":"gefrierender","Freezing":"gefrierender","drizzle":"Nieselregen","Drizzle":"Nieselregen","snow showers":"Schneeschauer","Snow showers":"Schneeschauer","shower":"Schauer","Shower":"Schauer"," flurries":"wirbel","light":"leichter","Light":"leichter","blowing":"stürmischer","Blowing":"stürmischer","hail":"Hagel","Hail":"Hagel","dust":"Staub","Dust":"Staub","foggy":"Nebel","Foggy":"Nebel","haze":"Dunst","Haze":"Dunst","smoky":"Rauch","Smoky":"Rauch","blustery":"Toben","Blustery":"Toben","windy":"Wind","Windy":"Wind","cold":"kalt","Cold":"kalt","Cloudy":"bewölkt","cloudy":"bewölkt","mostly":"meist","Mostly":"meist","(night)":"nachts","(day)":"(tags)","clear":"klar","Clear":"klar","sunny":"sonnig","Sunny":"sonnig","fair":"angenehm","Fair":"Angenehm","hot":"heiss","Hot":"Heiss","isolated":"vereinzelt","Isolated":"Vereinzelt","scatterd":"häufige","Scatterd":"Häufige","heavy":"heftiger","Heavy":"Heftiger","partly":"teilweise","Partly":"Teilweise","thundershowers":"Gewitterregen","Thundershowers":"Gewitterregen","in the p.m.":"am Abend","in the a.m.":"am Morgen","with a few":"mit ein paar","A little":"Ein wenig","mainly early":"vorwiegend früh","mainly later":"vorwiegend spät","A bit of morning":"Ein wenig Morgen-","chilly":"frostig","with a little":"mit ein wenig","Remaining":"Es bleibt","very":"sehr","Chilly":"Frostig"
-SubstituteDay="Monday":"Montag","Tuesday":"Dienstag","Wednesday":"Mittwoch","Thursday":"Donnerstag","Friday":"Freitag","Saturday":"Samstag","Sunday":"Sonntag"
+;The place is chosen in the skin (click its name) and saved in WEATHERdash\Location.txt.
+;C = Celsius and km/h, F = Fahrenheit and mph
+WeatherUnit=C
+;Language of the names of the places: en, de, fr, es, it, pt, ru, tr, hi
+WeatherPlaceLanguage=de
