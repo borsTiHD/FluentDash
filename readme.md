@@ -10,6 +10,16 @@ CPUdash, GPUdash, SSDdash, COOLINGdash and RAMdash (temperature only) can read t
 
 The sensor IDs in `Variables.inc` depend on your hardware. For LibreHardwareMonitor you find them at http://localhost:8085/data.json (`SensorId`). If an ID does not exist, its value stays 0 and the Rainmeter log names it. CPUdash, SSDdash and COOLINGdash find their sensors by themselves with LibreHardwareMonitor. CPUdash adapts to the number and kind of cores of the CPU, SSDdash and COOLINGdash show new drives and fans.
 
+## Batteries
+
+BATTERYdash shows the charge of wireless devices once a minute (`BatteryCheckRate` in `Variables.inc`), new devices appear by themselves:
+
+- Logitech: G HUB has to run.
+- Steam Controller: connected with its puck.
+- Xbox controller: Windows only knows four steps (empty, low, medium, full).
+
+A gray ring is a device that is switched off or asleep, with its last known value.
+
 ## Smaller skins
 
 Parts of most skins can be hidden, e.g. the graph, the top programs or the forecast: right-click the skin and choose `Show or hide ...`. Your choice is saved in `Parts.txt`, delete the file and refresh the skins to show everything again. The details windows always show everything.
