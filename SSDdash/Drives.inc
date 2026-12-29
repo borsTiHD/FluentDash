@@ -16,6 +16,8 @@ OnUnfocusAction=[!Delay 50][!CommandMeasure measureDetails "D.unfocus()" "#ROOTC
 ;-- Temperature and life (HWiNFO or LibreHardwareMonitor, see SensorSource in Variables.inc) --
 ;Everything else comes from Windows.
 @IncludeSensors=#@#Sensors\#SensorSource#\Drives.inc
+;-- Space and activity of the drives --
+@IncludeMeasures=#ROOTCONFIGPATH#SSDdash\DriveMeasures.inc
 
 [Background]
 ;This is only used to get the same border width around the entire widget, it does not have any other visual purpose except this.
@@ -49,766 +51,81 @@ UpdateDivider=-1
 
 ;-- Names of the physical disks, e.g. "3 C: E:" = Windows disk 3 with the drives C: and E: --
 
+[diskName]
+Category=PhysicalDisk
+Counter=% Idle Time
+
 [measureDisk1]
 Measure=Plugin
 Plugin=UsageMonitor
-Category=PhysicalDisk
-Counter=% Idle Time
+@Inherit=diskName
 Index=1
 
 [measureDisk2]
 Measure=Plugin
 Plugin=UsageMonitor
-Category=PhysicalDisk
-Counter=% Idle Time
+@Inherit=diskName
 Index=2
 
 [measureDisk3]
 Measure=Plugin
 Plugin=UsageMonitor
-Category=PhysicalDisk
-Counter=% Idle Time
+@Inherit=diskName
 Index=3
 
 [measureDisk4]
 Measure=Plugin
 Plugin=UsageMonitor
-Category=PhysicalDisk
-Counter=% Idle Time
+@Inherit=diskName
 Index=4
 
 [measureDisk5]
 Measure=Plugin
 Plugin=UsageMonitor
-Category=PhysicalDisk
-Counter=% Idle Time
+@Inherit=diskName
 Index=5
 
 [measureDisk6]
 Measure=Plugin
 Plugin=UsageMonitor
-Category=PhysicalDisk
-Counter=% Idle Time
+@Inherit=diskName
 Index=6
 
 [measureDisk7]
 Measure=Plugin
 Plugin=UsageMonitor
-Category=PhysicalDisk
-Counter=% Idle Time
+@Inherit=diskName
 Index=7
 
 [measureDisk8]
 Measure=Plugin
 Plugin=UsageMonitor
-Category=PhysicalDisk
-Counter=% Idle Time
+@Inherit=diskName
 Index=8
 
 [measureDisk9]
 Measure=Plugin
 Plugin=UsageMonitor
-Category=PhysicalDisk
-Counter=% Idle Time
+@Inherit=diskName
 Index=9
 
 [measureDisk10]
 Measure=Plugin
 Plugin=UsageMonitor
-Category=PhysicalDisk
-Counter=% Idle Time
+@Inherit=diskName
 Index=10
 
 [measureDisk11]
 Measure=Plugin
 Plugin=UsageMonitor
-Category=PhysicalDisk
-Counter=% Idle Time
+@Inherit=diskName
 Index=11
 
 [measureDisk12]
 Measure=Plugin
 Plugin=UsageMonitor
-Category=PhysicalDisk
-Counter=% Idle Time
+@Inherit=diskName
 Index=12
-
-;-- One set per place. Drives.lua fills in the drive letter and enables them. --
-;Read, write and activity are measured per drive letter, also if two letters are on the same disk.
-
-;-- Place 1 --
-
-[measureDrive1Used]
-Measure=FreeDiskSpace
-Drive=C:
-InvertMeasure=1
-Label=1
-IgnoreRemovable=0
-UpdateDivider=5
-Disabled=1
-
-[measureDrive1Free]
-Measure=FreeDiskSpace
-Drive=C:
-IgnoreRemovable=0
-UpdateDivider=5
-Disabled=1
-
-[measureDrive1Idle]
-Measure=Plugin
-Plugin=UsageMonitor
-Category=LogicalDisk
-Counter=% Idle Time
-Name=C:
-Disabled=1
-
-[measureDrive1Read]
-Measure=Plugin
-Plugin=UsageMonitor
-Category=LogicalDisk
-Counter=Disk Read Bytes/sec
-Name=C:
-Disabled=1
-
-[measureDrive1Write]
-Measure=Plugin
-Plugin=UsageMonitor
-Category=LogicalDisk
-Counter=Disk Write Bytes/sec
-Name=C:
-Disabled=1
-
-;Idle, read and write are all 0 as long as there is no data yet
-[measureDrive1Active]
-Measure=Calc
-Formula=((measureDrive1Idle + measureDrive1Read + measureDrive1Write) = 0 ? 0 : Clamp(100 - measureDrive1Idle, 0, 100))
-MinValue=0
-MaxValue=100
-Disabled=1
-
-;Square root scale (1 % -> 10, 25 % -> 50, 100 % -> 100), otherwise the usual few percent would be invisible
-[measureDrive1Graph]
-Measure=Calc
-Formula=(10 * Sqrt(measureDrive1Active))
-MinValue=0
-MaxValue=100
-Disabled=1
-
-;-- Place 2 --
-
-[measureDrive2Used]
-Measure=FreeDiskSpace
-Drive=C:
-InvertMeasure=1
-Label=1
-IgnoreRemovable=0
-UpdateDivider=5
-Disabled=1
-
-[measureDrive2Free]
-Measure=FreeDiskSpace
-Drive=C:
-IgnoreRemovable=0
-UpdateDivider=5
-Disabled=1
-
-[measureDrive2Idle]
-Measure=Plugin
-Plugin=UsageMonitor
-Category=LogicalDisk
-Counter=% Idle Time
-Name=C:
-Disabled=1
-
-[measureDrive2Read]
-Measure=Plugin
-Plugin=UsageMonitor
-Category=LogicalDisk
-Counter=Disk Read Bytes/sec
-Name=C:
-Disabled=1
-
-[measureDrive2Write]
-Measure=Plugin
-Plugin=UsageMonitor
-Category=LogicalDisk
-Counter=Disk Write Bytes/sec
-Name=C:
-Disabled=1
-
-[measureDrive2Active]
-Measure=Calc
-Formula=((measureDrive2Idle + measureDrive2Read + measureDrive2Write) = 0 ? 0 : Clamp(100 - measureDrive2Idle, 0, 100))
-MinValue=0
-MaxValue=100
-Disabled=1
-
-[measureDrive2Graph]
-Measure=Calc
-Formula=(10 * Sqrt(measureDrive2Active))
-MinValue=0
-MaxValue=100
-Disabled=1
-
-;-- Place 3 --
-
-[measureDrive3Used]
-Measure=FreeDiskSpace
-Drive=C:
-InvertMeasure=1
-Label=1
-IgnoreRemovable=0
-UpdateDivider=5
-Disabled=1
-
-[measureDrive3Free]
-Measure=FreeDiskSpace
-Drive=C:
-IgnoreRemovable=0
-UpdateDivider=5
-Disabled=1
-
-[measureDrive3Idle]
-Measure=Plugin
-Plugin=UsageMonitor
-Category=LogicalDisk
-Counter=% Idle Time
-Name=C:
-Disabled=1
-
-[measureDrive3Read]
-Measure=Plugin
-Plugin=UsageMonitor
-Category=LogicalDisk
-Counter=Disk Read Bytes/sec
-Name=C:
-Disabled=1
-
-[measureDrive3Write]
-Measure=Plugin
-Plugin=UsageMonitor
-Category=LogicalDisk
-Counter=Disk Write Bytes/sec
-Name=C:
-Disabled=1
-
-[measureDrive3Active]
-Measure=Calc
-Formula=((measureDrive3Idle + measureDrive3Read + measureDrive3Write) = 0 ? 0 : Clamp(100 - measureDrive3Idle, 0, 100))
-MinValue=0
-MaxValue=100
-Disabled=1
-
-[measureDrive3Graph]
-Measure=Calc
-Formula=(10 * Sqrt(measureDrive3Active))
-MinValue=0
-MaxValue=100
-Disabled=1
-
-;-- Place 4 --
-
-[measureDrive4Used]
-Measure=FreeDiskSpace
-Drive=C:
-InvertMeasure=1
-Label=1
-IgnoreRemovable=0
-UpdateDivider=5
-Disabled=1
-
-[measureDrive4Free]
-Measure=FreeDiskSpace
-Drive=C:
-IgnoreRemovable=0
-UpdateDivider=5
-Disabled=1
-
-[measureDrive4Idle]
-Measure=Plugin
-Plugin=UsageMonitor
-Category=LogicalDisk
-Counter=% Idle Time
-Name=C:
-Disabled=1
-
-[measureDrive4Read]
-Measure=Plugin
-Plugin=UsageMonitor
-Category=LogicalDisk
-Counter=Disk Read Bytes/sec
-Name=C:
-Disabled=1
-
-[measureDrive4Write]
-Measure=Plugin
-Plugin=UsageMonitor
-Category=LogicalDisk
-Counter=Disk Write Bytes/sec
-Name=C:
-Disabled=1
-
-[measureDrive4Active]
-Measure=Calc
-Formula=((measureDrive4Idle + measureDrive4Read + measureDrive4Write) = 0 ? 0 : Clamp(100 - measureDrive4Idle, 0, 100))
-MinValue=0
-MaxValue=100
-Disabled=1
-
-[measureDrive4Graph]
-Measure=Calc
-Formula=(10 * Sqrt(measureDrive4Active))
-MinValue=0
-MaxValue=100
-Disabled=1
-
-;-- Place 5 --
-
-[measureDrive5Used]
-Measure=FreeDiskSpace
-Drive=C:
-InvertMeasure=1
-Label=1
-IgnoreRemovable=0
-UpdateDivider=5
-Disabled=1
-
-[measureDrive5Free]
-Measure=FreeDiskSpace
-Drive=C:
-IgnoreRemovable=0
-UpdateDivider=5
-Disabled=1
-
-[measureDrive5Idle]
-Measure=Plugin
-Plugin=UsageMonitor
-Category=LogicalDisk
-Counter=% Idle Time
-Name=C:
-Disabled=1
-
-[measureDrive5Read]
-Measure=Plugin
-Plugin=UsageMonitor
-Category=LogicalDisk
-Counter=Disk Read Bytes/sec
-Name=C:
-Disabled=1
-
-[measureDrive5Write]
-Measure=Plugin
-Plugin=UsageMonitor
-Category=LogicalDisk
-Counter=Disk Write Bytes/sec
-Name=C:
-Disabled=1
-
-[measureDrive5Active]
-Measure=Calc
-Formula=((measureDrive5Idle + measureDrive5Read + measureDrive5Write) = 0 ? 0 : Clamp(100 - measureDrive5Idle, 0, 100))
-MinValue=0
-MaxValue=100
-Disabled=1
-
-[measureDrive5Graph]
-Measure=Calc
-Formula=(10 * Sqrt(measureDrive5Active))
-MinValue=0
-MaxValue=100
-Disabled=1
-
-;-- Place 6 --
-
-[measureDrive6Used]
-Measure=FreeDiskSpace
-Drive=C:
-InvertMeasure=1
-Label=1
-IgnoreRemovable=0
-UpdateDivider=5
-Disabled=1
-
-[measureDrive6Free]
-Measure=FreeDiskSpace
-Drive=C:
-IgnoreRemovable=0
-UpdateDivider=5
-Disabled=1
-
-[measureDrive6Idle]
-Measure=Plugin
-Plugin=UsageMonitor
-Category=LogicalDisk
-Counter=% Idle Time
-Name=C:
-Disabled=1
-
-[measureDrive6Read]
-Measure=Plugin
-Plugin=UsageMonitor
-Category=LogicalDisk
-Counter=Disk Read Bytes/sec
-Name=C:
-Disabled=1
-
-[measureDrive6Write]
-Measure=Plugin
-Plugin=UsageMonitor
-Category=LogicalDisk
-Counter=Disk Write Bytes/sec
-Name=C:
-Disabled=1
-
-[measureDrive6Active]
-Measure=Calc
-Formula=((measureDrive6Idle + measureDrive6Read + measureDrive6Write) = 0 ? 0 : Clamp(100 - measureDrive6Idle, 0, 100))
-MinValue=0
-MaxValue=100
-Disabled=1
-
-[measureDrive6Graph]
-Measure=Calc
-Formula=(10 * Sqrt(measureDrive6Active))
-MinValue=0
-MaxValue=100
-Disabled=1
-
-;-- Place 7 --
-
-[measureDrive7Used]
-Measure=FreeDiskSpace
-Drive=C:
-InvertMeasure=1
-Label=1
-IgnoreRemovable=0
-UpdateDivider=5
-Disabled=1
-
-[measureDrive7Free]
-Measure=FreeDiskSpace
-Drive=C:
-IgnoreRemovable=0
-UpdateDivider=5
-Disabled=1
-
-[measureDrive7Idle]
-Measure=Plugin
-Plugin=UsageMonitor
-Category=LogicalDisk
-Counter=% Idle Time
-Name=C:
-Disabled=1
-
-[measureDrive7Read]
-Measure=Plugin
-Plugin=UsageMonitor
-Category=LogicalDisk
-Counter=Disk Read Bytes/sec
-Name=C:
-Disabled=1
-
-[measureDrive7Write]
-Measure=Plugin
-Plugin=UsageMonitor
-Category=LogicalDisk
-Counter=Disk Write Bytes/sec
-Name=C:
-Disabled=1
-
-[measureDrive7Active]
-Measure=Calc
-Formula=((measureDrive7Idle + measureDrive7Read + measureDrive7Write) = 0 ? 0 : Clamp(100 - measureDrive7Idle, 0, 100))
-MinValue=0
-MaxValue=100
-Disabled=1
-
-[measureDrive7Graph]
-Measure=Calc
-Formula=(10 * Sqrt(measureDrive7Active))
-MinValue=0
-MaxValue=100
-Disabled=1
-
-;-- Place 8 --
-
-[measureDrive8Used]
-Measure=FreeDiskSpace
-Drive=C:
-InvertMeasure=1
-Label=1
-IgnoreRemovable=0
-UpdateDivider=5
-Disabled=1
-
-[measureDrive8Free]
-Measure=FreeDiskSpace
-Drive=C:
-IgnoreRemovable=0
-UpdateDivider=5
-Disabled=1
-
-[measureDrive8Idle]
-Measure=Plugin
-Plugin=UsageMonitor
-Category=LogicalDisk
-Counter=% Idle Time
-Name=C:
-Disabled=1
-
-[measureDrive8Read]
-Measure=Plugin
-Plugin=UsageMonitor
-Category=LogicalDisk
-Counter=Disk Read Bytes/sec
-Name=C:
-Disabled=1
-
-[measureDrive8Write]
-Measure=Plugin
-Plugin=UsageMonitor
-Category=LogicalDisk
-Counter=Disk Write Bytes/sec
-Name=C:
-Disabled=1
-
-[measureDrive8Active]
-Measure=Calc
-Formula=((measureDrive8Idle + measureDrive8Read + measureDrive8Write) = 0 ? 0 : Clamp(100 - measureDrive8Idle, 0, 100))
-MinValue=0
-MaxValue=100
-Disabled=1
-
-[measureDrive8Graph]
-Measure=Calc
-Formula=(10 * Sqrt(measureDrive8Active))
-MinValue=0
-MaxValue=100
-Disabled=1
-
-;-- Place 9 --
-
-[measureDrive9Used]
-Measure=FreeDiskSpace
-Drive=C:
-InvertMeasure=1
-Label=1
-IgnoreRemovable=0
-UpdateDivider=5
-Disabled=1
-
-[measureDrive9Free]
-Measure=FreeDiskSpace
-Drive=C:
-IgnoreRemovable=0
-UpdateDivider=5
-Disabled=1
-
-[measureDrive9Idle]
-Measure=Plugin
-Plugin=UsageMonitor
-Category=LogicalDisk
-Counter=% Idle Time
-Name=C:
-Disabled=1
-
-[measureDrive9Read]
-Measure=Plugin
-Plugin=UsageMonitor
-Category=LogicalDisk
-Counter=Disk Read Bytes/sec
-Name=C:
-Disabled=1
-
-[measureDrive9Write]
-Measure=Plugin
-Plugin=UsageMonitor
-Category=LogicalDisk
-Counter=Disk Write Bytes/sec
-Name=C:
-Disabled=1
-
-[measureDrive9Active]
-Measure=Calc
-Formula=((measureDrive9Idle + measureDrive9Read + measureDrive9Write) = 0 ? 0 : Clamp(100 - measureDrive9Idle, 0, 100))
-MinValue=0
-MaxValue=100
-Disabled=1
-
-[measureDrive9Graph]
-Measure=Calc
-Formula=(10 * Sqrt(measureDrive9Active))
-MinValue=0
-MaxValue=100
-Disabled=1
-
-;-- Place 10 --
-
-[measureDrive10Used]
-Measure=FreeDiskSpace
-Drive=C:
-InvertMeasure=1
-Label=1
-IgnoreRemovable=0
-UpdateDivider=5
-Disabled=1
-
-[measureDrive10Free]
-Measure=FreeDiskSpace
-Drive=C:
-IgnoreRemovable=0
-UpdateDivider=5
-Disabled=1
-
-[measureDrive10Idle]
-Measure=Plugin
-Plugin=UsageMonitor
-Category=LogicalDisk
-Counter=% Idle Time
-Name=C:
-Disabled=1
-
-[measureDrive10Read]
-Measure=Plugin
-Plugin=UsageMonitor
-Category=LogicalDisk
-Counter=Disk Read Bytes/sec
-Name=C:
-Disabled=1
-
-[measureDrive10Write]
-Measure=Plugin
-Plugin=UsageMonitor
-Category=LogicalDisk
-Counter=Disk Write Bytes/sec
-Name=C:
-Disabled=1
-
-[measureDrive10Active]
-Measure=Calc
-Formula=((measureDrive10Idle + measureDrive10Read + measureDrive10Write) = 0 ? 0 : Clamp(100 - measureDrive10Idle, 0, 100))
-MinValue=0
-MaxValue=100
-Disabled=1
-
-[measureDrive10Graph]
-Measure=Calc
-Formula=(10 * Sqrt(measureDrive10Active))
-MinValue=0
-MaxValue=100
-Disabled=1
-
-;-- Place 11 --
-
-[measureDrive11Used]
-Measure=FreeDiskSpace
-Drive=C:
-InvertMeasure=1
-Label=1
-IgnoreRemovable=0
-UpdateDivider=5
-Disabled=1
-
-[measureDrive11Free]
-Measure=FreeDiskSpace
-Drive=C:
-IgnoreRemovable=0
-UpdateDivider=5
-Disabled=1
-
-[measureDrive11Idle]
-Measure=Plugin
-Plugin=UsageMonitor
-Category=LogicalDisk
-Counter=% Idle Time
-Name=C:
-Disabled=1
-
-[measureDrive11Read]
-Measure=Plugin
-Plugin=UsageMonitor
-Category=LogicalDisk
-Counter=Disk Read Bytes/sec
-Name=C:
-Disabled=1
-
-[measureDrive11Write]
-Measure=Plugin
-Plugin=UsageMonitor
-Category=LogicalDisk
-Counter=Disk Write Bytes/sec
-Name=C:
-Disabled=1
-
-[measureDrive11Active]
-Measure=Calc
-Formula=((measureDrive11Idle + measureDrive11Read + measureDrive11Write) = 0 ? 0 : Clamp(100 - measureDrive11Idle, 0, 100))
-MinValue=0
-MaxValue=100
-Disabled=1
-
-[measureDrive11Graph]
-Measure=Calc
-Formula=(10 * Sqrt(measureDrive11Active))
-MinValue=0
-MaxValue=100
-Disabled=1
-
-;-- Place 12 --
-
-[measureDrive12Used]
-Measure=FreeDiskSpace
-Drive=C:
-InvertMeasure=1
-Label=1
-IgnoreRemovable=0
-UpdateDivider=5
-Disabled=1
-
-[measureDrive12Free]
-Measure=FreeDiskSpace
-Drive=C:
-IgnoreRemovable=0
-UpdateDivider=5
-Disabled=1
-
-[measureDrive12Idle]
-Measure=Plugin
-Plugin=UsageMonitor
-Category=LogicalDisk
-Counter=% Idle Time
-Name=C:
-Disabled=1
-
-[measureDrive12Read]
-Measure=Plugin
-Plugin=UsageMonitor
-Category=LogicalDisk
-Counter=Disk Read Bytes/sec
-Name=C:
-Disabled=1
-
-[measureDrive12Write]
-Measure=Plugin
-Plugin=UsageMonitor
-Category=LogicalDisk
-Counter=Disk Write Bytes/sec
-Name=C:
-Disabled=1
-
-[measureDrive12Active]
-Measure=Calc
-Formula=((measureDrive12Idle + measureDrive12Read + measureDrive12Write) = 0 ? 0 : Clamp(100 - measureDrive12Idle, 0, 100))
-MinValue=0
-MaxValue=100
-Disabled=1
-
-[measureDrive12Graph]
-Measure=Calc
-Formula=(10 * Sqrt(measureDrive12Active))
-MinValue=0
-MaxValue=100
-Disabled=1
 
 ;Has to be the last measure, so that it sees the current values
 [measureDrives]
