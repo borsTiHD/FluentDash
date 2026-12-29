@@ -10,6 +10,10 @@ CPUdash, GPUdash, SSDdash, COOLINGdash and RAMdash (temperature only) can read t
 
 The sensor IDs in `Variables.inc` depend on your hardware. For LibreHardwareMonitor you find them at http://localhost:8085/data.json (`SensorId`). If an ID does not exist, its value stays 0 and the Rainmeter log names it. CPUdash, SSDdash and COOLINGdash find their sensors by themselves with LibreHardwareMonitor. CPUdash adapts to the number and kind of cores of the CPU, SSDdash and COOLINGdash show new drives and fans.
 
+## CPUdash
+
+The cores and the top programs can be hidden: right-click the skin and choose `Show or hide cores` or `Show or hide top programs`, or set `CPUShowCores` and `CPUShowTop` in `Variables.inc`. The details window always shows everything.
+
 ## Size
 
 The skins use the zoom of Rainmeter 5: hold Ctrl+Alt, click the skin and drag an edge, or use its context menu (Settings > Zoom). The mouse wheel changes the size of all details windows.

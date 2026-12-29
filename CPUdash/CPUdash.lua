@@ -5,6 +5,7 @@ local TOP = 164                 -- first row of tiles
 local ROW = 17                  -- distance between two rows
 local LARGE = 16                -- up to this number the P-cores (or the cores of a CPU with only one kind) get large tiles
 local D, C, set, var
+local shown = {}                -- parts that are visible, see CPUShowCores and CPUShowTop in Variables.inc
 local width = {}                -- width of the tile of every core, large tiles also show clock and temperature
 local temps                     -- the cores have temperatures of their own
 
@@ -32,8 +33,20 @@ local function tile(i, x, y, w)
     end
 end
 
--- Large tiles in two columns from top to bottom, below them small tiles in four columns from left to right
-local function layout()
+-- Hidden meters go to the top left corner, otherwise they would keep the skin large
+local function hide(group, names)
+    SKIN:Bang('!HideMeterGroup', group)
+    for _, name in ipairs(names) do
+        if SKIN:GetMeter(name) then
+            set(name, 'X', 0)
+            set(name, 'Y', 0)
+        end
+    end
+end
+
+-- Large tiles in two columns from top to bottom, below them small tiles in four columns from left to right.
+-- Returns the lower edge of the tiles.
+local function placeCores()
     local count = #C.list
     local large = C.fast <= LARGE and C.fast or 0
     local rows, y = math.ceil(large / 2), TOP
@@ -46,15 +59,45 @@ local function layout()
         local n = i - large - 1
         tile(i, 20 + n % 4 * 81, y + math.floor(n / 4) * ROW, SMALL_W)
     end
-    y = y + math.ceil((count - large) / 4) * ROW + 5
-    for i = count + 1, C.places do SKIN:Bang('!HideMeterGroup', 'Core' .. i) end
+    return y + math.ceil((count - large) / 4) * ROW - 2
+end
 
-    for i = 1, 3 do
-        set('Top' .. i .. 'Bar', 'Y', y + (i - 1) * 18)
-        set('Top' .. i .. 'Name', 'Y', y + (i - 1) * 18 + 8)
-        set('Top' .. i .. '%', 'Y', y + (i - 1) * 18 + 8)
+local function layout()
+    local bottom = TOP - 11     -- lower edge of the fan bar
+    local cores = shown.CPUShowCores and #C.list or 0
+    if cores > 0 then bottom = placeCores() end
+    for i = cores + 1, C.places do
+        local name = 'Core' .. i
+        hide(name, { name .. 'Graph', name .. 'Name', name .. 'Load', name .. 'Clock', name .. 'Temp' })
     end
-    set('Background', 'Shape', 'Rectangle 0,0,360,' .. y + 66 .. ' | Fill Color 0,0,0,0 | StrokeWidth 0')
+
+    local top = cores > 0 and bottom + 7 or TOP
+    for i = 1, 3 do
+        local name, y = 'Top' .. i, top + (i - 1) * 18
+        if shown.CPUShowTop then
+            set(name .. 'Bar', 'X', 20)
+            set(name .. 'Bar', 'Y', y)
+            set(name .. 'Name', 'X', 26)
+            set(name .. 'Name', 'Y', y + 8)
+            set(name .. '%', 'X', 334)
+            set(name .. '%', 'Y', y + 8)
+            bottom = y + 16
+        else
+            hide('Top', { name .. 'Bar', name .. 'Name', name .. '%' })
+        end
+    end
+    if shown.CPUShowTop then SKIN:Bang('!ShowMeterGroup', 'Top') end
+    set('Background', 'Shape', 'Rectangle 0,0,360,' .. bottom + 14 .. ' | Fill Color 0,0,0,0 | StrokeWidth 0')
+end
+
+-- Context menu: shows or hides a part (CPUShowCores or CPUShowTop) and remembers it. Without a refresh, so the history is kept.
+function Toggle(part)
+    shown[part] = not shown[part]
+    SKIN:Bang('!WriteKeyValue', 'Variables', part, shown[part] and '1' or '0', SKIN:GetVariable('ROOTCONFIGPATH') .. 'Variables.inc')
+    layout()
+    Update()
+    SKIN:Bang('!UpdateMeter', '*')
+    SKIN:Bang('!Redraw')
 end
 
 local function loadColor(value) return D.level(value, var('YellowStarts'), var('RedStarts'), var('GreenColor')) end
@@ -68,6 +111,7 @@ function Initialize()
     D = dofile(SKIN:GetVariable('@') .. 'Details\\Details.lua')(SKIN)
     C = dofile(SKIN:GetVariable('ROOTCONFIGPATH') .. 'CPUdash\\Cores.lua')(SKIN, D)
     set, var = D.set, D.var
+    for _, part in ipairs({ 'CPUShowCores', 'CPUShowTop' }) do shown[part] = var(part) ~= '0' end
 end
 
 function Update()
@@ -82,7 +126,7 @@ function Update()
     -- CPUs without a temperature per core (many of AMD): the tiles show the clock in its place
     if next(now.clock) then temps = hottest ~= nil end
 
-    for i, core in ipairs(C.list) do
+    for i = 1, shown.CPUShowCores and #C.list or 0 do
         local name = 'Core' .. i
         set(name .. 'Graph', 'PrimaryColor', loadColor(D.value(name)) .. '48')
         if width[i] == LARGE_W then

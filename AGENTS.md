@@ -45,6 +45,7 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 - `Cores.lua` and `CoreMeasures.inc` are shared by the skin and its details window: assignment of the threads, sensor values by name (Intel: `P-Core #1`, `E-Core #1`, `CPU Core #1`, AMD: `Core #1`). `CPUdash.lua` and `CPUdetails.lua` place the cores and set the height.
 - There are 32 places for cores, hidden if not used. For more extend `CoreMeasures.inc`, `CoreTiles.inc`, `CPUdetails.ini`, `CPU.inc` of HWiNFO and `PLACES` in `Cores.lua`. Hidden meters must not stick out to the right, they would enlarge the skin.
 - P-cores (`P1`) or the cores of a CPU with only one kind (`C1`) get large tiles, if there are more than 16 small ones. E-cores (`E1`) always get small tiles.
+- `CPUShowCores` and `CPUShowTop` in `Variables.inc` show or hide the cores and the top programs. The context menu of the skin (`Toggle()` in `CPUdash.lua`) changes and saves them without a refresh. The details window always shows everything.
 - Without a temperature per core (many AMD CPUs) the skin shows the one of the whole CPU instead.
 - The load comes from Rainmeter's built-in `Measure=CPU` (`Processor` = number of the thread, starts with 1). A core shows its busier thread. Only clock, temperature, power, voltage and fans come from the sensor source.
 - The mainboard counts twice the speed of the pump (4610 instead of 2305 rpm in iCUE). `PumpRpmFactor` in `Variables.inc` corrects it for the skin and the details window.
