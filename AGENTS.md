@@ -18,7 +18,7 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 
 ## Size of the skins
 
-- `RAMdash` uses the zoom of Rainmeter 5 (context menu > Settings > Zoom, saved in `Rainmeter.ini`). Its numbers are plain values for 100 %, `#CURRENTCONFIGWIDTH#` is the width without zoom, `[$SkinZoomedW]` the real one. Bars must not have `AntiAlias=1`, without it Rainmeter puts their edges on whole pixels at every zoom. The other skins are to follow, until then the zoom of Rainmeter has to stay at 100 % for them.
+- `RAMdash` and all details windows use the zoom of Rainmeter 5 (context menu > Settings > Zoom, saved in `Rainmeter.ini`). Its numbers are plain values for 100 %, `#CURRENTCONFIGWIDTH#` is the width without zoom, `[$SkinZoomedW]` the real one. Bars must not have `AntiAlias=1`, without it Rainmeter puts their edges on whole pixels at every zoom. The other skins are to follow, until then the zoom of Rainmeter has to stay at 100 % for them.
 - `SkinZoom` in `Variables.inc` enlarges `CPUdash-8core`, `GPUdash`, `NETdash`, `COOLINGdash` and all `SSDdash` skins. Positions are written for zoom 1. The other skins ignore it.
 - String, Roundline and Shape meters use `styleZoom` (`@Resources\Zoom.inc`, a `TransformationMatrix`). Tooltips and mouse actions do not follow it. Meters that have them, and Bar, Histogram, Line and Image meters, do not use the style, their numbers are multiplied: `X=(Round(20 * #SkinZoom#))`. Scripts do the same for these meters (`zoom` in `Cooling.lua` and `Drives.lua`).
 - `Drive<n>Area` and `Fan<n>Area` are invisible and only carry tooltip and mouse action.
@@ -47,9 +47,9 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 - Everything the windows have in common is in `@Resources\Details`: `Details.inc` (options of the window, background, styles, footer), `Details.lua` (show, hide, place, zoom, highest values, formats) and `LibreHardwareMonitor.inc` (one download of `data.json`). A window only has its measures, its meters and a script with `show()` and `Update()`.
 - The info button calls `D.toggle()`, `OnUnfocusAction` of the dash and of the window call `D.unfocus()` after a short delay, because a click on the window takes the focus from the dash before the click arrives. Do not use `!ToggleFade` directly, the script has to know whether the window is visible.
 - `NETdash.lua`, `Drives.lua` and `Cooling.lua` send their values to the window (`Send.lua` calls `Receive()` there), so the FRITZ!Box is asked and the drives are searched only once. Scripts cannot share variables, every script has its own Lua state.
-- The size is `DetailsZoom` in `Variables.inc` and the same for all windows. Positions are written for zoom 1, `TransformationMatrix` enlarges every meter. The mouse wheel changes the zoom without a refresh (a refresh would clear graphs and highest values) and saves it to `Variables.inc`.
+- The size is the zoom of Rainmeter, the mouse wheel changes it for all windows (group `FluentDetails`) without a refresh (a refresh would clear graphs and highest values). A window that does not fit on the screen opens smaller and gets its size back on a larger one. `$MouseX$`, `SKIN:GetW()` and all positions in the skin are without zoom, only the size on the screen has to be multiplied.
 - The pin (`D.pin()`) keeps a window open and makes it draggable. Closing the window removes the pin.
-- Tooltips and mouse actions of single meters do not follow `TransformationMatrix`. The windows therefore only have actions for the whole skin, `D.click()` finds the buttons by position.
+- The windows only have mouse actions for the whole skin, `D.click()` finds the buttons by position.
 - Graphs of speeds use `AutoScale=1`, their height only shows the course. All other graphs have a fixed range.
 - `Default...` options in `[Rainmeter]` only apply when Rainmeter loads the skin for the first time.
 

@@ -9,13 +9,15 @@ return function(SKIN)
 
     local SKIP = 3                 -- the first values after the start are not valid yet
     local GAP = 10                 -- distance to the skin next to the window
+    local MIN_ZOOM = 0.5           -- smallest zoom of the mouse wheel
     local BUTTONS, CLOSE, PIN = 46, 34, 62  -- height of the buttons, distance of their left edges to the right edge
 
     local range, rows, shown = {}, {}, {}
     local updates, since = 0, os.date('%H:%M')
     local width, height = tonumber(SKIN:GetVariable('DetailsWidth')), tonumber(SKIN:GetVariable('DetailsHeight'))
-    local zoom = tonumber(SKIN:GetVariable('DetailsZoom')) or 1
+    local zoom = 1                 -- zoom of Rainmeter for this window (1.5 = 150 %), saved in Rainmeter.ini
     local wanted, steps = zoom, 0  -- zoom after the last step of the wheel, steps that are not applied yet
+    local preferred, limited       -- zoom the user has chosen, smaller zoom that was set because the screen is too small
     local anchor                   -- position and width of the skin that opened the window
     local focused, lost = false    -- the window has the focus, time when it was closed because of the focus
 
@@ -144,6 +146,13 @@ return function(SKIN)
 
     ---------------------------------------------------------------- Window
 
+    -- The zoom can also be changed with the mouse or the menu of Rainmeter. True if it is another one than before.
+    local function readZoom()
+        local before = zoom
+        zoom = tonumber(SKIN:ReplaceVariables('[$SkinZoomFactor]')) or zoom
+        return math.abs(zoom - before) > 0.001
+    end
+
     -- Work area of the monitor the skin is on, or the window if it is pinned
     local function workArea()
         local x, y = anchor and anchor.x + anchor.width / 2 or 0, anchor and anchor.y + 1 or 0
@@ -161,10 +170,9 @@ return function(SKIN)
     end
 
     -- The window never gets larger than the screen
-    local function limit(value)
+    local function largest()
         local _, _, w, h = workArea()
-        local largest = math.max(1, math.floor(math.min(w / width, h / height) * 10) / 10)
-        return math.max(1, math.min(largest, math.floor(value * 10 + 0.5) / 10))
+        return math.max(MIN_ZOOM, math.floor(math.min(w / width, h / height) * 10) / 10)
     end
 
     local function move(x, y) SKIN:Bang('!Move', string.format('%.0f', x), string.format('%.0f', y)) end
@@ -186,7 +194,7 @@ return function(SKIN)
     end
 
     local function resize()
-        D.set('Background', 'Shape', string.format('Rectangle 0,0,%.0f,%.0f | Fill Color 0,0,0,1 | StrokeWidth 0', width * zoom, height * zoom))
+        D.set('Background', 'Shape', string.format('Rectangle 0,0,%.0f,%.0f | Fill Color 0,0,0,1 | StrokeWidth 0', width, height))
         SKIN:Bang('!UpdateMeter', 'Background')
         SKIN:Bang('!ShowMeter', 'Background')     -- makes Rainmeter check the window size
     end
@@ -202,16 +210,10 @@ return function(SKIN)
             D.pinned and 'Drag to move' or 'Click to close', zoom * 100))
     end
 
-    -- Changes the size without a refresh, so that graphs and highest values are kept.
-    -- Every change adds one point to the graphs.
-    local function applyZoom(value)
-        zoom = value
-        SKIN:Bang('!SetOptionGroup', 'Zoom', 'TransformationMatrix', string.format('%.1f;0;0;%.1f;0;0', zoom, zoom))
+    local function refresh()
         write()
-        resize()
-        SKIN:Bang('!UpdateMeterGroup', 'Zoom')
+        SKIN:Bang('!UpdateMeterGroup', 'Text')
         SKIN:Bang('!Redraw')
-        place()
     end
 
     -- For windows whose height depends on their content
@@ -229,14 +231,12 @@ return function(SKIN)
         D.set('PinIcon', 'Text', on and '[\\xE842]' or '[\\xE840]')
         D.set('PinIcon', 'FontColor', D.var(on and 'textColor' or 'textColorDark'))
         SKIN:Bang('!Draggable', on and '1' or '0')
-        write()
-        SKIN:Bang('!UpdateMeterGroup', 'Text')
-        SKIN:Bang('!Redraw')
+        refresh()
     end
 
-    -- Actions of single meters do not follow the zoom, so the position decides
+    -- $MouseX$ and $MouseY$ are positions without zoom
     function D.click(x, y)
-        local right, top = width - x / zoom, y / zoom
+        local right, top = width - x, y
         if top < BUTTONS and right >= CLOSE and right < PIN then return D.pin(not D.pinned) end
         if not D.pinned or top < BUTTONS and right < CLOSE then D.close() end
     end
@@ -257,15 +257,15 @@ return function(SKIN)
         if lost and os.clock() - lost < 0.5 then lost = nil return end
         anchor = { x = x, y = y, width = w }
         D.visible = true
-        wanted = limit(tonumber(D.var('DetailsZoom')) or 1)
-        if wanted ~= zoom then
-            applyZoom(wanted)
-        else
-            write()
-            SKIN:Bang('!UpdateMeterGroup', 'Text')
-            SKIN:Bang('!Redraw')
-            place()
+        readZoom()
+        if not limited or math.abs(zoom - limited) > 0.001 then preferred = zoom end
+        limited = math.min(preferred, largest())
+        if math.abs(zoom - limited) > 0.001 then
+            zoom = limited
+            SKIN:Bang('!SetZoomFactor', tostring(zoom))
         end
+        refresh()
+        place()
         steps = 0
         SKIN:Bang('!ShowFade')
     end
@@ -280,17 +280,23 @@ return function(SKIN)
 
     -- One step of the mouse wheel
     function D.zoom(step)
+        if steps == 0 then
+            readZoom()
+            wanted = zoom
+        end
         steps = steps + 1
-        wanted = limit(wanted + step / 10)
+        wanted = math.max(MIN_ZOOM, math.min(largest(), (math.floor(wanted * 10 + 0.5) + step) / 10))
     end
 
     -- Called shortly after every step, only the last one changes the size. The zoom is the same for all details windows.
+    -- Rainmeter changes it without a refresh, so that graphs and highest values are kept.
     function D.zoomDone()
         steps = steps - 1
-        if steps > 0 or wanted == zoom or not D.visible then return end
-        applyZoom(wanted)
-        SKIN:Bang('!SetVariableGroup', 'DetailsZoom', tostring(zoom), 'FluentDetails')
-        SKIN:Bang('!WriteKeyValue', 'Variables', 'DetailsZoom', tostring(zoom), D.var('ROOTCONFIGPATH') .. 'Variables.inc')
+        if steps > 0 or math.abs(wanted - zoom) < 0.001 or not D.visible then return end
+        zoom, limited = wanted, nil
+        SKIN:Bang('!Skin:SetZoomFactor', 'Group=FluentDetails', tostring(zoom))
+        refresh()
+        place()
     end
 
     function D.update()
@@ -298,7 +304,10 @@ return function(SKIN)
         for _, row in ipairs(rows) do
             if row[4] then D.track(row[1], row[2]()) end
         end
-        if D.visible then write() end
+        if D.visible then
+            if readZoom() and D.pinned then place() end
+            write()
+        end
         return D.visible and 1 or 0
     end
 
