@@ -29,6 +29,7 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 - `@Resources\Parts\Parts.lua` reads and saves this file for all scripts.
 - `GPUdash`, `RAMdash`, `NETdash`, `DATEdash` and `WEATHERdash` only list their parts in `measureParts` (`@Resources\Parts\Stack.lua`): name, upper and lower edge. The name is the one in `Parts.txt` and the group of the meters. Their `Y` has to be a plain number, in the meter or in its style. A new meter in a part only needs the group.
 - `CPUdash`, `COOLINGdash` and `SSDdash` place their meters in their own script (`Toggle()`).
+- `[Background]` needs an alpha of at least 1 (`0,0,0,1`). With 0 clicks go through the skin and it has no context menu there.
 - Hidden meters keep the skin large, so the scripts move them to the top. This needs `DynamicWindowSize=1`.
 - `SSDdash`: with a hidden activity line a problem of a drive is shown instead of the free space.
 
