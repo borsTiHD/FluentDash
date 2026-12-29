@@ -6,7 +6,7 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 
 - Root `Variables.inc` is the central config; every dash includes it with `@include=../Variables.inc`. It holds the font, Material color palette (`<name>500`/`<name>900`), user options, the drives to show (`DriveLetters`), network adapter + ping target, weather `WeatherUnit`, the sensor source `SensorSource`, and all sensor IDs (`LHM-*` and `HWiNFO-*`). When a measure needs a new value, add a variable here and reference it with `#VarName#`.
 - `#@#` is Rainmeter's built-in path for the skin's `@Resources\` folder (used for fonts, sensors, etc.).
-- Dash panels: `CPUdash` has one `.ini` per core count (2/4/6/8) — `CPUdash-8core.ini` is the active one; `MUSICdash` shows and controls what Windows is playing, no add-on needed (see below); `WEATHERdash` shows the weather from Open-Meteo.com (see below); `NETWORKdash` (asks the FRITZ!Box, see below), `NOTESdash`, `DATEdash`, `iCUEdash` are self-contained. `RAMdash` reads everything from Windows except the module temperature.
+- Dash panels: `CPUdash-8core.ini` is the only CPU skin; `MUSICdash` shows and controls what Windows is playing, no add-on needed (see below); `WEATHERdash` shows the weather from Open-Meteo.com (see below); `NETWORKdash` (asks the FRITZ!Box, see below), `NOTESdash`, `DATEdash` are self-contained. `RAMdash` reads everything from Windows except the module temperature.
 
 ## Do not edit runtime-written files
 
@@ -129,6 +129,10 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 - All text files are UTF-8 without BOM with CRLF line endings. This needs Rainmeter 5, version 4.5 shows a `°` in such a file as `Â°`. `!WriteKeyValue` keeps the encoding.
 - The Lua scripts are plain ASCII and are no Unicode scripts, they write the degree sign as `\176`. A `°` in a script would be shown wrong.
 - Exception: `NOTESdash\Notes.lua` and `WEATHERdash\Weather.lua` have a UTF-8 BOM. Only then Rainmeter treats a script as Unicode, without it umlauts and emojis in the note or in the name of the place get lost.
+
+## Removing skins
+
+- Rainmeter saves the active skin of a folder as its position in the folder (`Active=4`). After an `.ini` was added or removed, unload and load the skin again (`!DeactivateConfig`, `!ActivateConfig`), otherwise it may not start with Rainmeter.
 
 ## Conventions
 
