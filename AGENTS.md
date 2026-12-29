@@ -18,7 +18,8 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 
 ## Size of the skins
 
-- `SkinZoom` in `Variables.inc` enlarges `CPUdash-8core`, `GPUdash`, `RAMdash`, `NETdash`, `COOLINGdash` and all `SSDdash` skins. Positions are written for zoom 1. The other skins ignore it.
+- `RAMdash` uses the zoom of Rainmeter 5 (context menu > Settings > Zoom, saved in `Rainmeter.ini`). Its numbers are plain values for 100 %, `#CURRENTCONFIGWIDTH#` is the width without zoom, `[$SkinZoomedW]` the real one. Bars must not have `AntiAlias=1`, without it Rainmeter puts their edges on whole pixels at every zoom. The other skins are to follow, until then the zoom of Rainmeter has to stay at 100 % for them.
+- `SkinZoom` in `Variables.inc` enlarges `CPUdash-8core`, `GPUdash`, `NETdash`, `COOLINGdash` and all `SSDdash` skins. Positions are written for zoom 1. The other skins ignore it.
 - String, Roundline and Shape meters use `styleZoom` (`@Resources\Zoom.inc`, a `TransformationMatrix`). Tooltips and mouse actions do not follow it. Meters that have them, and Bar, Histogram, Line and Image meters, do not use the style, their numbers are multiplied: `X=(Round(20 * #SkinZoom#))`. Scripts do the same for these meters (`zoom` in `Cooling.lua` and `Drives.lua`).
 - `Drive<n>Area` and `Fan<n>Area` are invisible and only carry tooltip and mouse action.
 
