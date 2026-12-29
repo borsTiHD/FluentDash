@@ -6,7 +6,7 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 
 - Root `Variables.inc` is the central config; every dash includes it with `@include=../Variables.inc`. It holds the font, Material color palette (`<name>500`/`<name>900`), user options, the drives to show (`DriveLetters`), network adapter + ping target, weather `WeatherUnit`, the sensor source `SensorSource`, and all sensor IDs (`LHM-*` and `HWiNFO-*`). When a measure needs a new value, add a variable here and reference it with `#VarName#`.
 - `#@#` is Rainmeter's built-in path for the skin's `@Resources\` folder (used for fonts, sensors, etc.).
-- Dash panels: `CPUdash` adapts to the cores of the CPU (see below); `MUSICdash` shows and controls what Windows is playing, no add-on needed (see below); `WEATHERdash` shows the weather from Open-Meteo.com (see below); `NETWORKdash` (asks the FRITZ!Box, see below), `NOTESdash`, `DATEdash` are self-contained. `RAMdash` reads everything from Windows except the module temperature.
+- Dash panels: `CPUdash` adapts to the cores of the CPU (see below); `MUSICdash` shows and controls what Windows is playing, no add-on needed (see below); `WEATHERdash` shows the weather from Open-Meteo.com (see below); `NETWORKdash` (asks the FRITZ!Box, see below); `BATTERYdash` shows the charge of wireless devices (see below); `NOTESdash`, `DATEdash` are self-contained. `RAMdash` reads everything from Windows except the module temperature.
 
 ## Do not edit runtime-written files
 
@@ -25,7 +25,7 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 
 ## Parts that can be hidden
 
-- Parts of a skin are shown or hidden with its context menu, without a refresh. They are saved in `Parts.txt` as `<Skin>Show<Part>=0` or `1`, everything that is not in this file is visible. It is the choice of the user and in `.gitignore`, never commit it. The details windows always show everything. `MUSICdash` and `NOTESdash` have no such parts.
+- Parts of a skin are shown or hidden with its context menu, without a refresh. They are saved in `Parts.txt` as `<Skin>Show<Part>=0` or `1`, everything that is not in this file is visible. It is the choice of the user and in `.gitignore`, never commit it. The details windows always show everything. `MUSICdash`, `NOTESdash` and `BATTERYdash` have no such parts.
 - `@Resources\Parts\Parts.lua` reads and saves this file for all scripts.
 - `GPUdash`, `RAMdash`, `NETdash`, `DATEdash` and `WEATHERdash` only list their parts in `measureParts` (`@Resources\Parts\Stack.lua`): name, upper and lower edge. The name is the one in `Parts.txt` and the group of the meters. Their `Y` has to be a plain number, in the meter or in its style. A new meter in a part only needs the group.
 - `CPUdash`, `COOLINGdash` and `SSDdash` place their meters in their own script (`Toggle()`).
@@ -120,6 +120,15 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 - Mainboard fans appear once they have been running. Pump and `LHM-MOBO-SYS1-Fan` are always shown. A mainboard fan at 0 rpm counts as stopped (red), GPU fans are allowed to stop.
 - LibreHardwareMonitor cannot read the Corsair H150i (radiator fans, coolant temperature), only iCUE can. `Cooling.lua` takes them from the end of the newest sensor log of iCUE (`iCUELogFolder`, FileView finds it). Logging has to be started in iCUE. A log that does not grow is ignored. Column names are in the language of iCUE, so the unit (`RPM`, `C`) decides, the pump column is skipped.
 - Fans with the same `group` (radiator, GPU) share one line in the skin, the details window shows each of them.
+
+## BATTERYdash specifics
+
+- `Battery.lua` starts `Battery.ps1` (RunCommand) every `BatteryCheckRate` updates and fills the skin. The script prints one line per device, the format is described at its top. A new source only has to print such lines, a new kind of device needs a sign in `ICONS`.
+- Logitech: the local WebSocket of G HUB (`ws://127.0.0.1:9010`, sub-protocol `json`, header `Origin: file://`, `GET /devices/list` and `/battery/<id>/state`). It is not documented and may change with an update of G HUB. If G HUB does not answer, its devices stay in the skin in gray with their last values.
+- Steam Controller (2026, USB `28DE:1302`-`1305`): it cannot be asked for its battery, it sends HID report `0x43` every 3.5 seconds, also while Steam is running. The script therefore waits up to 4.5 seconds, but only 1.5 seconds for a place of the puck that sends nothing. The format comes from `SDL_hidapi_steam_triton.c` of SDL. Only the puck (`1304`) was tested, not cable and Bluetooth.
+- Xbox controller: XInput, only four steps instead of percent. Not tested with a real controller.
+- Controllers are only shown while they are connected. There are 8 places in the skin (`PLACES`).
+- To test other states, let `Battery.ps1` print made-up lines and choose `Update now` in the context menu.
 
 ## MUSICdash specifics
 

@@ -192,6 +192,17 @@ CoolantTempYellowStarts=45
 CoolantTempRedStarts=55
 
 ;------------------------
+;----- BATTERYdash ------
+;------------------------
+
+;-- Charge in percent at which the ring turns yellow or red --
+BatteryYellowStarts=30
+BatteryRedStarts=15
+
+;-- Ask the devices every n skin updates (30 = once a minute). The context menu of the skin asks them at once. --
+BatteryCheckRate=30
+
+;------------------------
 ;---- SENSOR SOURCE -----
 ;------------------------
 
