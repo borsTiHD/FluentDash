@@ -10,7 +10,7 @@ Kind=CPU
 Label=Core
 HWiNFOSensorId=#HWiNFO-CPU-SensorId-DTS#
 HWiNFOSensorInstance=#HWiNFO-CPU-SensorInstance#
-HWiNFOEntryId=#HWiNFO-CPU-Core0Temp#
+HWiNFOEntryId=#HWiNFO-CPU-CoreTemp#00
 HWiNFOType=CurrentValue
 
 [measureCooling2]
@@ -20,7 +20,7 @@ Kind=CPU
 Label=Core
 HWiNFOSensorId=#HWiNFO-CPU-SensorId-DTS#
 HWiNFOSensorInstance=#HWiNFO-CPU-SensorInstance#
-HWiNFOEntryId=#HWiNFO-CPU-Core1Temp#
+HWiNFOEntryId=#HWiNFO-CPU-CoreTemp#01
 HWiNFOType=CurrentValue
 
 [measureCooling3]
@@ -30,7 +30,7 @@ Kind=CPU
 Label=Core
 HWiNFOSensorId=#HWiNFO-CPU-SensorId-DTS#
 HWiNFOSensorInstance=#HWiNFO-CPU-SensorInstance#
-HWiNFOEntryId=#HWiNFO-CPU-Core2Temp#
+HWiNFOEntryId=#HWiNFO-CPU-CoreTemp#02
 HWiNFOType=CurrentValue
 
 [measureCooling4]
@@ -40,7 +40,7 @@ Kind=CPU
 Label=Core
 HWiNFOSensorId=#HWiNFO-CPU-SensorId-DTS#
 HWiNFOSensorInstance=#HWiNFO-CPU-SensorInstance#
-HWiNFOEntryId=#HWiNFO-CPU-Core3Temp#
+HWiNFOEntryId=#HWiNFO-CPU-CoreTemp#03
 HWiNFOType=CurrentValue
 
 [measureCooling5]
@@ -50,7 +50,7 @@ Kind=CPU
 Label=Core
 HWiNFOSensorId=#HWiNFO-CPU-SensorId-DTS#
 HWiNFOSensorInstance=#HWiNFO-CPU-SensorInstance#
-HWiNFOEntryId=#HWiNFO-CPU-Core4Temp#
+HWiNFOEntryId=#HWiNFO-CPU-CoreTemp#04
 HWiNFOType=CurrentValue
 
 [measureCooling6]
@@ -60,7 +60,7 @@ Kind=CPU
 Label=Core
 HWiNFOSensorId=#HWiNFO-CPU-SensorId-DTS#
 HWiNFOSensorInstance=#HWiNFO-CPU-SensorInstance#
-HWiNFOEntryId=#HWiNFO-CPU-Core5Temp#
+HWiNFOEntryId=#HWiNFO-CPU-CoreTemp#05
 HWiNFOType=CurrentValue
 
 [measureCooling7]
@@ -70,7 +70,7 @@ Kind=CPU
 Label=Core
 HWiNFOSensorId=#HWiNFO-CPU-SensorId-DTS#
 HWiNFOSensorInstance=#HWiNFO-CPU-SensorInstance#
-HWiNFOEntryId=#HWiNFO-CPU-Core6Temp#
+HWiNFOEntryId=#HWiNFO-CPU-CoreTemp#06
 HWiNFOType=CurrentValue
 
 [measureCooling8]
@@ -80,7 +80,7 @@ Kind=CPU
 Label=Core
 HWiNFOSensorId=#HWiNFO-CPU-SensorId-DTS#
 HWiNFOSensorInstance=#HWiNFO-CPU-SensorInstance#
-HWiNFOEntryId=#HWiNFO-CPU-Core7Temp#
+HWiNFOEntryId=#HWiNFO-CPU-CoreTemp#07
 HWiNFOType=CurrentValue
 
 [measureCooling9]

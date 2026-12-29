@@ -1,3 +1,5 @@
 # The notes of the user and the place for the weather
 NOTESdash/Notes*.txt
 WEATHERdash/Location.txt
+# The cores of the CPU, found by CPUdash
+CPUdash/Cores.txt

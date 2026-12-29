@@ -6,7 +6,7 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 
 - Root `Variables.inc` is the central config; every dash includes it with `@include=../Variables.inc`. It holds the font, Material color palette (`<name>500`/`<name>900`), user options, the drives to show (`DriveLetters`), network adapter + ping target, weather `WeatherUnit`, the sensor source `SensorSource`, and all sensor IDs (`LHM-*` and `HWiNFO-*`). When a measure needs a new value, add a variable here and reference it with `#VarName#`.
 - `#@#` is Rainmeter's built-in path for the skin's `@Resources\` folder (used for fonts, sensors, etc.).
-- Dash panels: `CPUdash-8core.ini` is the only CPU skin; `MUSICdash` shows and controls what Windows is playing, no add-on needed (see below); `WEATHERdash` shows the weather from Open-Meteo.com (see below); `NETWORKdash` (asks the FRITZ!Box, see below), `NOTESdash`, `DATEdash` are self-contained. `RAMdash` reads everything from Windows except the module temperature.
+- Dash panels: `CPUdash` adapts to the cores of the CPU (see below); `MUSICdash` shows and controls what Windows is playing, no add-on needed (see below); `WEATHERdash` shows the weather from Open-Meteo.com (see below); `NETWORKdash` (asks the FRITZ!Box, see below), `NOTESdash`, `DATEdash` are self-contained. `RAMdash` reads everything from Windows except the module temperature.
 
 ## Do not edit runtime-written files
 
@@ -25,28 +25,34 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 
 ## Sensor sources
 
-- `CPUdash-8core.ini`, `GPUdash.ini`, `COOLINGdash.ini` and all `SSDdash` skins (and `RAMdash` for the temperature) support two sources, selected by `SensorSource` in `Variables.inc` (`LibreHardwareMonitor` or `HWiNFO`). The value is a folder name: the skins include `@Resources\Sensors\<SensorSource>\{CPU,GPU,Drives,RAM,Cooling}.inc`.
+- `CPUdash.ini`, `GPUdash.ini`, `COOLINGdash.ini` and all `SSDdash` skins (and `RAMdash` for the temperature) support two sources, selected by `SensorSource` in `Variables.inc` (`LibreHardwareMonitor` or `HWiNFO`). The value is a folder name: the skins include `@Resources\Sensors\<SensorSource>\{CPU,GPU,Drives,RAM,Cooling}.inc`.
 - The `.inc` files hold only the source-specific options (type of the measure, sensor ID, drive status text); Rainmeter merges them with the section of the same name in the skin. Ranges, `IfCondition`s and meters stay in the skin. A new sensor measure must be added to both folders.
 
 ## LibreHardwareMonitor specifics
 
 - Needs LibreHardwareMonitor with its web server running (port 8085), no plugin.
-- `CPUdash-8core`, `GPUdash` and `RAMdash` read all sensors from one asynchronous download of `data.json` (`Sensors.inc`). `Sensors.lua` finds them by the option `SensorId` and writes the values into the measures (`Measure=Calc`, `Formula`). A new measure needs `SensorId` and an entry in the `Sensors=` list of its `.inc` file, otherwise its value stays 0.
+- `GPUdash` and `RAMdash` read all sensors from one asynchronous download of `data.json` (`Sensors.inc`). `Sensors.lua` finds them by the option `SensorId` and writes the values into the measures (`Measure=Calc`, `Formula`). A new measure needs `SensorId` and an entry in the `Sensors=` list of its `.inc` file, otherwise its value stays 0.
+- `CPUdash`, `SSDdash`, `COOLINGdash` and the details windows find their sensors by name in their own download (`D.hardware()` in `Details.lua`).
 - The download finishes after the update that started it, so the values are shown one update later.
 - Nothing is downloaded while LibreHardwareMonitor does not run. If it stops, all values go to 0 and come back by themselves. An unknown ID has the value 0 and is named once in the log.
 - Do not go back to the LibreMeter plugin: it requests every sensor synchronously on Rainmeter's main thread, an unknown ID blocks Rainmeter for 100 s.
 - Take IDs from `http://localhost:8085/data.json` (`SensorId`); `/metrics` splits them. The number in drive IDs is the Windows disk number and can change when drives are added or removed.
 - There are no drive warning/failure sensors.
 
-## CPUdash-8core specifics
+## CPUdash specifics
 
-- The load comes from Rainmeter's built-in `Measure=CPU` (`Processor=1..16` = threads of the 8 P-cores, `17..24` = E-cores). A P-core shows its busier thread. Only clock, temperature, power, voltage and fans come from the sensor source.
+- One skin for every CPU. `Topology.ps1` asks Windows for the cores, their threads and their efficiency class (P- or E-core). It runs once, the result is saved in `CPUdash\Cores.txt` (in `.gitignore`) and read again after a change of the CPU or the number of threads. To simulate another CPU, edit this file and refresh the skin. If PowerShell is blocked, every thread is shown as a core.
+- `Cores.lua` and `CoreMeasures.inc` are shared by the skin and its details window: assignment of the threads, sensor values by name (Intel: `P-Core #1`, `E-Core #1`, `CPU Core #1`, AMD: `Core #1`). `CPUdash.lua` and `CPUdetails.lua` place the cores and set the height.
+- There are 32 places for cores, hidden if not used. For more extend `CoreMeasures.inc`, `CoreTiles.inc`, `CPUdetails.ini`, `CPU.inc` of HWiNFO and `PLACES` in `Cores.lua`. Hidden meters must not stick out to the right, they would enlarge the skin.
+- P-cores (`P1`) or the cores of a CPU with only one kind (`C1`) get large tiles, if there are more than 16 small ones. E-cores (`E1`) always get small tiles.
+- Without a temperature per core (many AMD CPUs) the skin shows the one of the whole CPU instead.
+- The load comes from Rainmeter's built-in `Measure=CPU` (`Processor` = number of the thread, starts with 1). A core shows its busier thread. Only clock, temperature, power, voltage and fans come from the sensor source.
 - The mainboard counts twice the speed of the pump (4610 instead of 2305 rpm in iCUE). `PumpRpmFactor` in `Variables.inc` corrects it for the skin and the details window.
-- Written for an i7-13700K. Another CPU needs other `Processor` numbers and sensor IDs.
+- `CPU-PowerLimit` in `Variables.inc` has to be adjusted for another CPU.
 
 ## Details windows (`<dash>\Details`)
 
-- `CPUdash-8core.ini`, `GPUdash.ini`, `RAMdash.ini`, `NETdash.ini`, `COOLINGdash.ini` and all `SSDdash` skins load a skin of their own hidden (`OnRefreshAction`). It keeps running while hidden, so that graphs and highest values are complete when it opens. If it is already loaded, Rainmeter logs a harmless "is already active" warning.
+- `CPUdash.ini`, `GPUdash.ini`, `RAMdash.ini`, `NETdash.ini`, `COOLINGdash.ini` and all `SSDdash` skins load a skin of their own hidden (`OnRefreshAction`). It keeps running while hidden, so that graphs and highest values are complete when it opens. If it is already loaded, Rainmeter logs a harmless "is already active" warning.
 - Everything the windows have in common is in `@Resources\Details`: `Details.inc` (options of the window, background, styles, footer), `Details.lua` (show, hide, place, zoom, highest values, formats) and `LibreHardwareMonitor.inc` (one download of `data.json`). A window only has its measures, its meters and a script with `show()` and `Update()`.
 - The info button calls `D.toggle()`, `OnUnfocusAction` of the dash and of the window call `D.unfocus()` after a short delay, because a click on the window takes the focus from the dash before the click arrives. Do not use `!ToggleFade` directly, the script has to know whether the window is visible.
 - `NETdash.lua`, `Drives.lua` and `Cooling.lua` send their values to the window (`Send.lua` calls `Receive()` there), so the FRITZ!Box is asked and the drives are searched only once. Scripts cannot share variables, every script has its own Lua state.

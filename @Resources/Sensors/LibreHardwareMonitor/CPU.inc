@@ -1,111 +1,20 @@
-;CPUdash - sensor measures for SensorSource=LibreHardwareMonitor.
-;Sensor IDs are set in Variables.inc. Sensors.lua writes the values into the measures (Formula).
-;Every measure has to be listed in Sensors= below, otherwise its value stays 0.
+;CPUdash - sensor values for SensorSource=LibreHardwareMonitor.
+;Cores.lua reads all values from one download of data.json and finds the sensors by their name.
+;Only pump and fan need a sensor ID (Variables.inc). The download is asynchronous and does not block Rainmeter.
 
-[Variables]
-;-- Read the sensors every n updates of the skin --
-SensorRate=1
-@IncludeLHM=#@#Sensors\LibreHardwareMonitor\Sensors.inc
+[measureLHMProcess]
+Measure=Process
+ProcessName=LibreHardwareMonitor.exe
+IfConditionMode=1
+IfCondition=measureLHMProcess > 0
+IfTrueAction=[!EnableMeasure measureLHMData]
+IfFalseAction=[!DisableMeasure measureLHMData][!CommandMeasure measureCPUscript "Offline()"]
 
-[measureLHMSensors]
-Sensors=measureCPUPowerUsage|measureCPUVoltage|measureCPU0speed|measureCPU1speed|measureCPU2speed|measureCPU3speed|measureCPU4speed|measureCPU5speed|measureCPU6speed|measureCPU7speed|measureCPU0Temp|measureCPU1Temp|measureCPU2Temp|measureCPU3Temp|measureCPU4Temp|measureCPU5Temp|measureCPU6Temp|measureCPU7Temp|measurePUMPfan|measureSYS1fan
-
-[measureCPUPowerUsage]
-Measure=Calc
-Formula=0
-SensorId=#LHM-CPU-PowerUsage#
-
-[measureCPUVoltage]
-Measure=Calc
-Formula=0
-SensorId=#LHM-CPU-Voltage#
-
-[measureCPU0speed]
-Measure=Calc
-Formula=0
-SensorId=#LHM-CPU-Core0Clock#
-
-[measureCPU1speed]
-Measure=Calc
-Formula=0
-SensorId=#LHM-CPU-Core1Clock#
-
-[measureCPU2speed]
-Measure=Calc
-Formula=0
-SensorId=#LHM-CPU-Core2Clock#
-
-[measureCPU3speed]
-Measure=Calc
-Formula=0
-SensorId=#LHM-CPU-Core3Clock#
-
-[measureCPU4speed]
-Measure=Calc
-Formula=0
-SensorId=#LHM-CPU-Core4Clock#
-
-[measureCPU5speed]
-Measure=Calc
-Formula=0
-SensorId=#LHM-CPU-Core5Clock#
-
-[measureCPU6speed]
-Measure=Calc
-Formula=0
-SensorId=#LHM-CPU-Core6Clock#
-
-[measureCPU7speed]
-Measure=Calc
-Formula=0
-SensorId=#LHM-CPU-Core7Clock#
-
-[measureCPU0Temp]
-Measure=Calc
-Formula=0
-SensorId=#LHM-CPU-Core0Temp#
-
-[measureCPU1Temp]
-Measure=Calc
-Formula=0
-SensorId=#LHM-CPU-Core1Temp#
-
-[measureCPU2Temp]
-Measure=Calc
-Formula=0
-SensorId=#LHM-CPU-Core2Temp#
-
-[measureCPU3Temp]
-Measure=Calc
-Formula=0
-SensorId=#LHM-CPU-Core3Temp#
-
-[measureCPU4Temp]
-Measure=Calc
-Formula=0
-SensorId=#LHM-CPU-Core4Temp#
-
-[measureCPU5Temp]
-Measure=Calc
-Formula=0
-SensorId=#LHM-CPU-Core5Temp#
-
-[measureCPU6Temp]
-Measure=Calc
-Formula=0
-SensorId=#LHM-CPU-Core6Temp#
-
-[measureCPU7Temp]
-Measure=Calc
-Formula=0
-SensorId=#LHM-CPU-Core7Temp#
-
-[measurePUMPfan]
-Measure=Calc
-Formula=0
-SensorId=#LHM-MOBO-PUMP-Fan#
-
-[measureSYS1fan]
-Measure=Calc
-Formula=0
-SensorId=#LHM-MOBO-SYS1-Fan#
+[measureLHMData]
+Measure=WebParser
+URL=http://localhost:8085/data.json
+RegExp=(?s)^(.*)$
+StringIndex=1
+UpdateRate=1
+FinishAction=[!CommandMeasure measureCPUscript "ReadSensors()"]
+OnConnectErrorAction=[!CommandMeasure measureCPUscript "Offline()"]

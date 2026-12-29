@@ -115,32 +115,6 @@ GPUHotTempYellowStarts=95
 GPUHotTempRedStarts=105
 
 ;-- Load ring default colors (set dynamically by IfConditions) --
-CPUavgColor=#GreenColor#
-CPU1Color=#GreenColor#
-CPU2Color=#GreenColor#
-CPU3Color=#GreenColor#
-CPU4Color=#GreenColor#
-CPU5Color=#GreenColor#
-CPU6Color=#GreenColor#
-CPU7Color=#GreenColor#
-CPU8Color=#GreenColor#
-ECPU1Color=#GreenColor#
-ECPU2Color=#GreenColor#
-ECPU3Color=#GreenColor#
-ECPU4Color=#GreenColor#
-ECPU5Color=#GreenColor#
-ECPU6Color=#GreenColor#
-ECPU7Color=#GreenColor#
-ECPU8Color=#GreenColor#
-CPUTempColor=#textColor#
-CPU1TempColor=#textColor#
-CPU2TempColor=#textColor#
-CPU3TempColor=#textColor#
-CPU4TempColor=#textColor#
-CPU5TempColor=#textColor#
-CPU6TempColor=#textColor#
-CPU7TempColor=#textColor#
-CPU8TempColor=#textColor#
 GPUloadColor=#GreenColor#
 VRAMColor=#GreenColor#
 FanSpeedColor=#GreenColor#
@@ -217,7 +191,7 @@ CoolantTempRedStarts=55
 ;---- SENSOR SOURCE -----
 ;------------------------
 
-;Where CPUdash (8core), GPUdash, SSDdash, COOLINGdash and RAMdash (temperature only) read their sensors from:
+;Where CPUdash, GPUdash, SSDdash, COOLINGdash and RAMdash (temperature only) read their sensors from:
 ;  LibreHardwareMonitor = LibreHardwareMonitor, no plugin needed
 ;                         (web server has to run: Options > Remote Web Server > Run, port 8085)
 ;  HWiNFO               = HWiNFO with shared memory support + HWiNFO plugin
@@ -238,29 +212,7 @@ GPU0-PowerLimit=320
 ;Read the sensors of RAMdash and SSDdash every n skin updates, they change slowly. The other skins read theirs at every update.
 LHM-CheckRate=5
 
-; CPU - Power Usage
-LHM-CPU-PowerUsage=/intelcpu/0/power/0
-
-; CPU - Core voltage
-LHM-CPU-Voltage=/intelcpu/0/voltage/0
-
-; CPU - Clock/Temp of the P-Cores (the load comes from Windows)
-LHM-CPU-Core0Clock=/intelcpu/0/clock/1
-LHM-CPU-Core0Temp=/intelcpu/0/temperature/2
-LHM-CPU-Core1Clock=/intelcpu/0/clock/2
-LHM-CPU-Core1Temp=/intelcpu/0/temperature/3
-LHM-CPU-Core2Clock=/intelcpu/0/clock/3
-LHM-CPU-Core2Temp=/intelcpu/0/temperature/4
-LHM-CPU-Core3Clock=/intelcpu/0/clock/4
-LHM-CPU-Core3Temp=/intelcpu/0/temperature/5
-LHM-CPU-Core4Clock=/intelcpu/0/clock/5
-LHM-CPU-Core4Temp=/intelcpu/0/temperature/6
-LHM-CPU-Core5Clock=/intelcpu/0/clock/6
-LHM-CPU-Core5Temp=/intelcpu/0/temperature/7
-LHM-CPU-Core6Clock=/intelcpu/0/clock/7
-LHM-CPU-Core6Temp=/intelcpu/0/temperature/8
-LHM-CPU-Core7Clock=/intelcpu/0/clock/8
-LHM-CPU-Core7Temp=/intelcpu/0/temperature/9
+; The CPU needs no IDs, CPUdash finds its sensors by their name
 
 ; The mainboard shows twice the speed of the pump (Corsair H150i, compared with iCUE). 1 = show the value as it is
 PumpRpmFactor=0.5
@@ -301,28 +253,14 @@ HWiNFO-CPU-SensorId-Power=0xf0002a00
 HWiNFO-CPU-SensorInstance=0x0
 HWiNFO-CPU-PowerUsage=0x5000000
 
-
 ; CPU - Clock (the load comes from Windows)
 HWiNFO-CPU-SensorId=0xf0000300
-HWiNFO-CPU-Core0Clock=0x6000000
-HWiNFO-CPU-Core1Clock=0x6000001
-HWiNFO-CPU-Core2Clock=0x6000002
-HWiNFO-CPU-Core3Clock=0x6000003
-HWiNFO-CPU-Core4Clock=0x6000004
-HWiNFO-CPU-Core5Clock=0x6000005
-HWiNFO-CPU-Core6Clock=0x6000006
-HWiNFO-CPU-Core7Clock=0x6000007
+;Without the last two digits, they are the number of the core (00, 01, ...)
+HWiNFO-CPU-CoreClock=0x60000
 
 ; CPU - DTS / Temp
 HWiNFO-CPU-SensorId-DTS=0xf0000400
-HWiNFO-CPU-Core0Temp=0x1000000
-HWiNFO-CPU-Core1Temp=0x1000001
-HWiNFO-CPU-Core2Temp=0x1000002
-HWiNFO-CPU-Core3Temp=0x1000003
-HWiNFO-CPU-Core4Temp=0x1000004
-HWiNFO-CPU-Core5Temp=0x1000005
-HWiNFO-CPU-Core6Temp=0x1000006
-HWiNFO-CPU-Core7Temp=0x1000007
+HWiNFO-CPU-CoreTemp=0x10000
 
 ; Motherboard
 HWiNFO-MOBO-SensorId=0xf0008689
