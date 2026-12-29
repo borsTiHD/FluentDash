@@ -12,4 +12,4 @@ The sensor IDs in `Variables.inc` depend on your hardware. For LibreHardwareMoni
 
 ## Size
 
-RAMdash and the details windows use the zoom of Rainmeter 5: hold Ctrl+Alt, click the skin and drag an edge, or use its context menu (Settings > Zoom). The mouse wheel changes the size of all details windows. `SkinZoom` in `Variables.inc` sets the size of the other skins (and NETdash), refresh them after a change.
+The skins use the zoom of Rainmeter 5: hold Ctrl+Alt, click the skin and drag an edge, or use its context menu (Settings > Zoom). The mouse wheel changes the size of all details windows.

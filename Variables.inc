@@ -108,10 +108,6 @@ CPUTempRedStarts=95
 ;-- Highest power of the CPU in watts = top of the power graph in the details window (i7-13700K: 253) --
 CPU-PowerLimit=253
 
-;-- Size of CPUdash (8core), GPUdash, NETdash, SSDdash and COOLINGdash: 1 = original size, 1.5 = one and a half times as large --
-;Refresh the skins after a change. Values below 1 do not work.
-SkinZoom=1.25
-
 ;-- GPU temperatures: GPU core / hot spot and VRAM (these two may get hotter) --
 GPUTempYellowStarts=80
 GPUTempRedStarts=88

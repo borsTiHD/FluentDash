@@ -26,7 +26,6 @@ local light, colors = {}, {}   -- circle -> brightness of its area (0 to 1) and 
 local warm = 0                 -- updates in a row with a yellow or red temperature
 local problem                  -- { name, value or nil for a stopped fan, red, hold }
 local D, set, var, send
-local zoom                     -- SkinZoom, only for meters without styleZoom (background, areas with tooltips)
 
 -- Details window, see OnRefreshAction in COOLINGdash.ini
 local details = false
@@ -35,7 +34,6 @@ function Details(loaded) details = loaded end
 function Initialize()
     D = dofile(SKIN:GetVariable('@') .. 'Details\\Details.lua')(SKIN)
     set, var = D.set, D.var
-    zoom = tonumber(var('SkinZoom'))
     send = dofile(SKIN:GetVariable('@') .. 'Details\\Send.lua')(SKIN, 'COOLINGdash\\Details')
     for i = 1, #AREAS do light[i] = 0 end
     if var('iCUELogFolder') ~= '' then
@@ -265,7 +263,7 @@ local function placeAreas()
         if visible then
             local x = math.floor(20 + place * (320 - width) / (count - 1) + 0.5)
             place = place + 1
-            set(cell, 'X', string.format('%.0f', x * zoom))
+            set(cell, 'X', tostring(x))
             for _, meter in ipairs({ 'RingBack', 'Ring', 'Value', 'Label', 'Max' }) do
                 set(cell .. meter, 'X', tostring(x + width / 2 + (meter == 'Value' and 1 or 0)))
             end
@@ -301,8 +299,8 @@ local function showArea(i, area)
     if hot then colors[i] = tooHot and '235,85,70' or '255,201,14' end
     light[i] = math.max(tooHot and 1 or hot and 0.5 or 0, light[i] * 0.4)
     if light[i] < 0.1 then light[i] = 0 end
-    set(cell, 'Shape', string.format('Rectangle 0.5,0.5,%.0f,%.0f,%.1f | Fill Color %s,%.0f | StrokeWidth 1 | Stroke Color %s,%.0f',
-        (circles == #AREAS and 44 or 52) * zoom - 1, 84 * zoom - 1, 6 * zoom, colors[i] or '0,0,0', light[i] > 0 and 70 * light[i] or 1, colors[i] or '0,0,0', 220 * light[i]))
+    set(cell, 'Shape', string.format('Rectangle 0.5,0.5,%d,83,6 | Fill Color %s,%.0f | StrokeWidth 1 | Stroke Color %s,%.0f',
+        circles == #AREAS and 43 or 51, colors[i] or '0,0,0', light[i] > 0 and 70 * light[i] or 1, colors[i] or '0,0,0', 220 * light[i]))
     set(cell .. 'Label', 'FontColor', var(light[i] > 0 and 'textColor' or 'textColorDark'))
     set(cell, 'ToolTipText', table.concat(tip, '#CRLF#'))
 end
@@ -338,9 +336,9 @@ local function showFans()
         set(place .. 'Name', 'Text', fan and fan.name or '')
         local tip = fan and table.concat(fan.tip, '#CRLF#') or ''
         set(place .. 'Area', 'ToolTipText', tip)
-        set(place .. 'Area', 'X', string.format('%.0f', x * zoom))
-        set(place .. 'Area', 'Y', string.format('%.0f', fan and (y - 8) * zoom or 0))
-        set(place .. 'Area', 'Shape', string.format('Rectangle 0,0,%.0f,%.0f | Fill Color 0,0,0,1 | StrokeWidth 0', fan and 155 * zoom or 0, fan and 20 * zoom or 0))
+        set(place .. 'Area', 'X', tostring(x))
+        set(place .. 'Area', 'Y', tostring(fan and y - 8 or 0))
+        set(place .. 'Area', 'Shape', string.format('Rectangle 0,0,%d,%d | Fill Color 0,0,0,1 | StrokeWidth 0', fan and 155 or 0, fan and 20 or 0))
         set(place .. 'Value', 'X', tostring(fan and x + 155 or 0))
         set(place .. 'Value', 'Y', tostring(y))
         set(place .. 'Value', 'Text', fan and (fan.stopped and 'stopped' or fan.off and 'off' or string.format('%.0f rpm', fan.rpm)) or '')
@@ -350,7 +348,7 @@ local function showFans()
         set(place .. 'Bar', 'Shape', string.format('Rectangle 0,0,%d,3 | Fill Color #barBGColor# | StrokeWidth 0', fan and 155 or 0))
         set(place .. 'Bar', 'Shape2', string.format('Rectangle 0,0,%.0f,3 | Fill Color #highlightColor# | StrokeWidth 0', fan and 1.55 * fan.percent or 0))
     end
-    set('Background', 'H', tostring(math.ceil((152 + math.max(1, math.ceil(math.min(#lines, FANS) / 2)) * 24 + 10) * zoom)))
+    set('Background', 'H', tostring(152 + math.max(1, math.ceil(math.min(#lines, FANS) / 2)) * 24 + 10))
 end
 
 -- The biggest problem of all sensors is shown in the title. A yellow temperature has to last, the CPU has short peaks.

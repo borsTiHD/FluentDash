@@ -12,7 +12,6 @@ local sensors = {}             -- Windows disk number (LibreHardwareMonitor) or 
 local shown = {}               -- last value of every option, so that only changes are sent
 local light, colors = {}, {}   -- place -> brightness of the area (0 to 1) and its color
 local counter = 0
-local zoom                     -- SkinZoom, only for meters without styleZoom (background, info button, Drive<n>Area)
 
 -- Details window, see OnRefreshAction in Drives.inc
 local send
@@ -20,7 +19,6 @@ local details = false
 function Details(loaded) details = loaded end
 
 function Initialize()
-    zoom = tonumber(SKIN:GetVariable('SkinZoom'))
     send = dofile(SKIN:GetVariable('@') .. 'Details\\Send.lua')(SKIN, 'SSDdash\\Details')
 end
 
@@ -76,8 +74,6 @@ local function assign()
             local y = letter and 14 + math.floor((i - 1) / columns) * tonumber(var('DriveRow')) or 0
             set('Drive' .. i, 'X', tostring(x))
             set('Drive' .. i, 'Y', tostring(y))
-            set('Drive' .. i .. 'Area', 'X', string.format('%.0f', x * zoom))
-            set('Drive' .. i .. 'Area', 'Y', string.format('%.0f', y * zoom))
             SKIN:Bang(letter and '!ShowMeterGroup' or '!HideMeterGroup', 'Drive' .. i)
         end
     end
@@ -86,9 +82,9 @@ local function assign()
         local count = math.max(1, math.min(#letters, SLOTS))
         local used, row = math.min(count, columns), tonumber(var('DriveRow'))
         local width = 40 + used * tonumber(var('DriveWidth')) + (used - 1) * tonumber(var('DriveGap'))
-        set('Background', 'W', tostring(math.ceil(width * zoom)))
-        set('Background', 'H', tostring(math.ceil((28 + math.ceil(count / columns) * row - (row - tonumber(var('DriveHeight')))) * zoom)))
-        set('InfoButton', 'X', string.format('%.0f', (width - 20) * zoom))
+        set('Background', 'W', tostring(width))
+        set('Background', 'H', tostring(28 + math.ceil(count / columns) * row - (row - tonumber(var('DriveHeight')))))
+        set('InfoButton', 'X', tostring(width - 20))
         set('InfoText', 'X', tostring(width - 11))
     end
 end
@@ -234,7 +230,7 @@ local function show(i, letter)
     if sensor.hours then tip[#tip + 1] = string.format('%.0f hours in use (%.0f days)', sensor.hours, sensor.hours / 24) end
     if sensor.spare then tip[#tip + 1] = string.format('%.0f%% spare blocks', sensor.spare) end
     if sensor.tempMax then tip[#tip + 1] = string.format('Temperature limit %.0f\176C', sensor.tempMax) end
-    set(meter .. 'Area', 'ToolTipText', table.concat(tip, '#CRLF#'))
+    set(meter, 'ToolTipText', table.concat(tip, '#CRLF#'))
 end
 
 function Open(i)
