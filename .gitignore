@@ -4,3 +4,5 @@ NOTESdash/Notes*.txt
 UserSettings.inc
 # The cores of the CPU, found by CPUdash
 CPUdash/Cores.txt
+# Font of Apple, may not be passed on
+@Resources/Fonts/SF-Pro*

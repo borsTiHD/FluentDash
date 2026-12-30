@@ -43,3 +43,20 @@ Skins keep a fixed distance: drop a skin near another one or near the edge of th
 ## Size
 
 The skins use the zoom of Rainmeter 5: hold Ctrl+Alt, click the skin and drag an edge, or use its context menu (Settings > Zoom). The mouse wheel changes the size of all details windows.
+
+## Font
+
+The skins use SF Pro Display. Apple does not allow passing it on, so it is not included. Set another installed font as `Font` in `Variables.inc`, e.g. `Segoe UI Variable Display` of Windows 11, and refresh all skins. Font files in `@Resources/Fonts` are loaded without installing them.
+
+## License
+
+The changes and new skins of this repository are licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (see `LICENSE`): you may use, change and share them if you name the authors, do not use them commercially and share your changes under the same license.
+
+They are based on [FluentDash](https://github.com/maze404/FluentDash) by maze404 (formerly Mazeby), Copyright (c) 2018 Matthias Binner. The original has an MIT license (see `licenses/FluentDash-original-MIT.txt`), its skins name CC BY-NC-SA 3.0.
+
+Not covered by this license:
+
+- `HWiNFO.dll` in `@Resources/RedistrutablePlugin`: Rainmeter plugin for HWiNFO, (c) 2012 Nick Connors
+- `@Resources/HWiNFOSharedMemoryViewer.exe`: helper for the sensor IDs of HWiNFO, belongs to its author
+- Weather data: [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0), free for private use
+- Postal codes: [zippopotam.us](https://api.zippopotam.us/), data of [GeoNames](https://www.geonames.org/) (CC BY 4.0)

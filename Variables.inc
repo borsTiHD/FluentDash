@@ -32,8 +32,8 @@ Font=SF Pro Display
 fontSize=12
 fontSizeSmaller=10
 
-;SF Pro Display (iOS-Schrift) liegt in #@#Fonts und wird von Rainmeter
-;dort automatisch geladen (wie bei Monterey). Hinweis in #Font# oben.
+;Font files in @Resources\Fonts are loaded without installing them. SF Pro Display is not included,
+;because Apple does not allow passing it on. Without it choose another font, e.g. Segoe UI Variable Display.
 
 ;-- COLORS --
 
