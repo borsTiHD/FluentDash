@@ -2,8 +2,7 @@
 ;Only the first 16 places can be large tiles, those have a clock and a temperature.
 
 [styleCoreGraph]
-SolidColor=#barBGColor#
-PrimaryColor=#GreenColor#48
+GraphLimits=#YellowStarts# | #RedStarts#
 W=77
 H=15
 
@@ -27,9 +26,9 @@ FontColor=255,255,255,160
 ;-- Place 1 --
 
 [Core1Graph]
-Meter=Histogram
+Meter=Shape
 MeterStyle=styleCoreGraph
-MeasureName=measureCore1
+Graph=measureCore1
 Group=Cores | Core1
 
 [Core1Name]
@@ -57,9 +56,9 @@ Group=Cores | Core1
 ;-- Place 2 --
 
 [Core2Graph]
-Meter=Histogram
+Meter=Shape
 MeterStyle=styleCoreGraph
-MeasureName=measureCore2
+Graph=measureCore2
 Group=Cores | Core2
 
 [Core2Name]
@@ -87,9 +86,9 @@ Group=Cores | Core2
 ;-- Place 3 --
 
 [Core3Graph]
-Meter=Histogram
+Meter=Shape
 MeterStyle=styleCoreGraph
-MeasureName=measureCore3
+Graph=measureCore3
 Group=Cores | Core3
 
 [Core3Name]
@@ -117,9 +116,9 @@ Group=Cores | Core3
 ;-- Place 4 --
 
 [Core4Graph]
-Meter=Histogram
+Meter=Shape
 MeterStyle=styleCoreGraph
-MeasureName=measureCore4
+Graph=measureCore4
 Group=Cores | Core4
 
 [Core4Name]
@@ -147,9 +146,9 @@ Group=Cores | Core4
 ;-- Place 5 --
 
 [Core5Graph]
-Meter=Histogram
+Meter=Shape
 MeterStyle=styleCoreGraph
-MeasureName=measureCore5
+Graph=measureCore5
 Group=Cores | Core5
 
 [Core5Name]
@@ -177,9 +176,9 @@ Group=Cores | Core5
 ;-- Place 6 --
 
 [Core6Graph]
-Meter=Histogram
+Meter=Shape
 MeterStyle=styleCoreGraph
-MeasureName=measureCore6
+Graph=measureCore6
 Group=Cores | Core6
 
 [Core6Name]
@@ -207,9 +206,9 @@ Group=Cores | Core6
 ;-- Place 7 --
 
 [Core7Graph]
-Meter=Histogram
+Meter=Shape
 MeterStyle=styleCoreGraph
-MeasureName=measureCore7
+Graph=measureCore7
 Group=Cores | Core7
 
 [Core7Name]
@@ -237,9 +236,9 @@ Group=Cores | Core7
 ;-- Place 8 --
 
 [Core8Graph]
-Meter=Histogram
+Meter=Shape
 MeterStyle=styleCoreGraph
-MeasureName=measureCore8
+Graph=measureCore8
 Group=Cores | Core8
 
 [Core8Name]
@@ -267,9 +266,9 @@ Group=Cores | Core8
 ;-- Place 9 --
 
 [Core9Graph]
-Meter=Histogram
+Meter=Shape
 MeterStyle=styleCoreGraph
-MeasureName=measureCore9
+Graph=measureCore9
 Group=Cores | Core9
 
 [Core9Name]
@@ -297,9 +296,9 @@ Group=Cores | Core9
 ;-- Place 10 --
 
 [Core10Graph]
-Meter=Histogram
+Meter=Shape
 MeterStyle=styleCoreGraph
-MeasureName=measureCore10
+Graph=measureCore10
 Group=Cores | Core10
 
 [Core10Name]
@@ -327,9 +326,9 @@ Group=Cores | Core10
 ;-- Place 11 --
 
 [Core11Graph]
-Meter=Histogram
+Meter=Shape
 MeterStyle=styleCoreGraph
-MeasureName=measureCore11
+Graph=measureCore11
 Group=Cores | Core11
 
 [Core11Name]
@@ -357,9 +356,9 @@ Group=Cores | Core11
 ;-- Place 12 --
 
 [Core12Graph]
-Meter=Histogram
+Meter=Shape
 MeterStyle=styleCoreGraph
-MeasureName=measureCore12
+Graph=measureCore12
 Group=Cores | Core12
 
 [Core12Name]
@@ -387,9 +386,9 @@ Group=Cores | Core12
 ;-- Place 13 --
 
 [Core13Graph]
-Meter=Histogram
+Meter=Shape
 MeterStyle=styleCoreGraph
-MeasureName=measureCore13
+Graph=measureCore13
 Group=Cores | Core13
 
 [Core13Name]
@@ -417,9 +416,9 @@ Group=Cores | Core13
 ;-- Place 14 --
 
 [Core14Graph]
-Meter=Histogram
+Meter=Shape
 MeterStyle=styleCoreGraph
-MeasureName=measureCore14
+Graph=measureCore14
 Group=Cores | Core14
 
 [Core14Name]
@@ -447,9 +446,9 @@ Group=Cores | Core14
 ;-- Place 15 --
 
 [Core15Graph]
-Meter=Histogram
+Meter=Shape
 MeterStyle=styleCoreGraph
-MeasureName=measureCore15
+Graph=measureCore15
 Group=Cores | Core15
 
 [Core15Name]
@@ -477,9 +476,9 @@ Group=Cores | Core15
 ;-- Place 16 --
 
 [Core16Graph]
-Meter=Histogram
+Meter=Shape
 MeterStyle=styleCoreGraph
-MeasureName=measureCore16
+Graph=measureCore16
 Group=Cores | Core16
 
 [Core16Name]
@@ -507,9 +506,9 @@ Group=Cores | Core16
 ;-- Place 17 --
 
 [Core17Graph]
-Meter=Histogram
+Meter=Shape
 MeterStyle=styleCoreGraph
-MeasureName=measureCore17
+Graph=measureCore17
 Group=Cores | Core17
 
 [Core17Name]
@@ -527,9 +526,9 @@ Group=Cores | Core17
 ;-- Place 18 --
 
 [Core18Graph]
-Meter=Histogram
+Meter=Shape
 MeterStyle=styleCoreGraph
-MeasureName=measureCore18
+Graph=measureCore18
 Group=Cores | Core18
 
 [Core18Name]
@@ -547,9 +546,9 @@ Group=Cores | Core18
 ;-- Place 19 --
 
 [Core19Graph]
-Meter=Histogram
+Meter=Shape
 MeterStyle=styleCoreGraph
-MeasureName=measureCore19
+Graph=measureCore19
 Group=Cores | Core19
 
 [Core19Name]
@@ -567,9 +566,9 @@ Group=Cores | Core19
 ;-- Place 20 --
 
 [Core20Graph]
-Meter=Histogram
+Meter=Shape
 MeterStyle=styleCoreGraph
-MeasureName=measureCore20
+Graph=measureCore20
 Group=Cores | Core20
 
 [Core20Name]
@@ -587,9 +586,9 @@ Group=Cores | Core20
 ;-- Place 21 --
 
 [Core21Graph]
-Meter=Histogram
+Meter=Shape
 MeterStyle=styleCoreGraph
-MeasureName=measureCore21
+Graph=measureCore21
 Group=Cores | Core21
 
 [Core21Name]
@@ -607,9 +606,9 @@ Group=Cores | Core21
 ;-- Place 22 --
 
 [Core22Graph]
-Meter=Histogram
+Meter=Shape
 MeterStyle=styleCoreGraph
-MeasureName=measureCore22
+Graph=measureCore22
 Group=Cores | Core22
 
 [Core22Name]
@@ -627,9 +626,9 @@ Group=Cores | Core22
 ;-- Place 23 --
 
 [Core23Graph]
-Meter=Histogram
+Meter=Shape
 MeterStyle=styleCoreGraph
-MeasureName=measureCore23
+Graph=measureCore23
 Group=Cores | Core23
 
 [Core23Name]
@@ -647,9 +646,9 @@ Group=Cores | Core23
 ;-- Place 24 --
 
 [Core24Graph]
-Meter=Histogram
+Meter=Shape
 MeterStyle=styleCoreGraph
-MeasureName=measureCore24
+Graph=measureCore24
 Group=Cores | Core24
 
 [Core24Name]
@@ -667,9 +666,9 @@ Group=Cores | Core24
 ;-- Place 25 --
 
 [Core25Graph]
-Meter=Histogram
+Meter=Shape
 MeterStyle=styleCoreGraph
-MeasureName=measureCore25
+Graph=measureCore25
 Group=Cores | Core25
 
 [Core25Name]
@@ -687,9 +686,9 @@ Group=Cores | Core25
 ;-- Place 26 --
 
 [Core26Graph]
-Meter=Histogram
+Meter=Shape
 MeterStyle=styleCoreGraph
-MeasureName=measureCore26
+Graph=measureCore26
 Group=Cores | Core26
 
 [Core26Name]
@@ -707,9 +706,9 @@ Group=Cores | Core26
 ;-- Place 27 --
 
 [Core27Graph]
-Meter=Histogram
+Meter=Shape
 MeterStyle=styleCoreGraph
-MeasureName=measureCore27
+Graph=measureCore27
 Group=Cores | Core27
 
 [Core27Name]
@@ -727,9 +726,9 @@ Group=Cores | Core27
 ;-- Place 28 --
 
 [Core28Graph]
-Meter=Histogram
+Meter=Shape
 MeterStyle=styleCoreGraph
-MeasureName=measureCore28
+Graph=measureCore28
 Group=Cores | Core28
 
 [Core28Name]
@@ -747,9 +746,9 @@ Group=Cores | Core28
 ;-- Place 29 --
 
 [Core29Graph]
-Meter=Histogram
+Meter=Shape
 MeterStyle=styleCoreGraph
-MeasureName=measureCore29
+Graph=measureCore29
 Group=Cores | Core29
 
 [Core29Name]
@@ -767,9 +766,9 @@ Group=Cores | Core29
 ;-- Place 30 --
 
 [Core30Graph]
-Meter=Histogram
+Meter=Shape
 MeterStyle=styleCoreGraph
-MeasureName=measureCore30
+Graph=measureCore30
 Group=Cores | Core30
 
 [Core30Name]
@@ -787,9 +786,9 @@ Group=Cores | Core30
 ;-- Place 31 --
 
 [Core31Graph]
-Meter=Histogram
+Meter=Shape
 MeterStyle=styleCoreGraph
-MeasureName=measureCore31
+Graph=measureCore31
 Group=Cores | Core31
 
 [Core31Name]
@@ -807,9 +806,9 @@ Group=Cores | Core31
 ;-- Place 32 --
 
 [Core32Graph]
-Meter=Histogram
+Meter=Shape
 MeterStyle=styleCoreGraph
-MeasureName=measureCore32
+Graph=measureCore32
 Group=Cores | Core32
 
 [Core32Name]

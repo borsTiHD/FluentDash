@@ -52,7 +52,7 @@ Y=0r
 [styleActivity]
 LineStart=13
 LineLength=16
-LineColor=149,255,242
+LineColor=#GraphColor1#
 X=0r
 Y=0r
 

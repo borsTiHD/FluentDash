@@ -4,7 +4,7 @@ local SLOTS = 12
 local DETECT_EVERY = 10        -- updates between two searches for new drives
 local LIFE_YELLOW, LIFE_RED = 20, 10
 local BUSY_PERCENT, BUSY_RATE = 3, 3145728 -- a drive lights up from this activity in % or bytes per second
-local READ, WRITE = '149,255,242', '172,109,248'
+local READ, WRITE              -- colors of reading and writing, the ones of the graphs
 
 local places = {}              -- place -> drive letter
 local diskOf = {}              -- drive letter -> Windows disk number
@@ -20,6 +20,7 @@ local details = false
 function Details(loaded) details = loaded end
 
 function Initialize()
+    READ, WRITE = SKIN:GetVariable('GraphColor1'), SKIN:GetVariable('GraphColor2')
     send = dofile(SKIN:GetVariable('@') .. 'Details\\Send.lua')(SKIN, 'SSDdash\\Details')
     P = dofile(SKIN:GetVariable('@') .. 'Parts\\Parts.lua')(SKIN)
 end

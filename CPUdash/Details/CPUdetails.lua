@@ -39,9 +39,7 @@ local function layout()
     set('HeadE', 'Text', (hybrid and 'E-Cores' or 'Cores') .. (last and #last.threads > 1 and ': both threads' or ''))
     set('TempLabel', 'Text', hybrid and 'P temp' or 'Temp')
     set('ClockLabel', 'Text', hybrid and 'P clock' or 'Clock')
-    for graph, color in pairs({ TempGraph = '172,109,248', ClockGraph = '172,109,248' }) do
-        set(graph, 'LineColor2', hybrid and color or '0,0,0,0')
-    end
+    for _, graph in ipairs({ 'TempGraph', 'ClockGraph' }) do D.graphs.line(graph, 2, hybrid) end
     SKIN:Bang(hybrid and '!ShowMeterGroup' or '!HideMeterGroup', 'SecondKind')
 
     local bottom = TOP + (rows - 1) * ROW

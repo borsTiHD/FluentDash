@@ -72,7 +72,7 @@ local function showCard(i, letter)
     set(card .. 'Model', 'Text', (sensor.name or '') .. (disk and (sensor.name and ', disk ' or 'Disk ') .. disk or ''))
 
     -- Activity: SSDdash decides how bright the card of a busy drive is and in which color
-    local light, color = (drives.light or {})[i] or 0, (drives.colors or {})[i] or '149,255,242'
+    local light, color = (drives.light or {})[i] or 0, (drives.colors or {})[i] or var('GraphColor1')
     local active, read, write = get('Active'), get('Read'), get('Write')
     local lit, working = light > 0, active >= 0.5 or read + write > 0
     set(card, 'Shape', string.format('Rectangle 0.5,0.5,%d,%d,6 | Fill Color %s,%.0f | StrokeWidth 1 | Stroke Color %s,%.0f',
