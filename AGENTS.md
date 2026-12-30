@@ -190,6 +190,11 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 
 - Rainmeter saves the active skin of a folder as its position in the folder (`Active=4`). After an `.ini` was added or removed, unload and load the skin again (`!DeactivateConfig`, `!ActivateConfig`), otherwise it may not start with Rainmeter.
 
+## License
+
+- Own work is CC BY-NC-SA 4.0 (`LICENSE`), a new skin gets `License= CC BY-NC-SA 4.0` in `[Metadata]`. The MIT notice of the original in `licenses` has to stay. Name parts of others in the section `License` of `readme.md`.
+- `SF-Pro*` in `@Resources\Fonts` belongs to Apple and is in `.gitignore`, never commit it. Only add fonts with a license that allows passing them on.
+
 ## Conventions
 
 - Options that several measures share go into a section of their own (`@Inherit`), those of meters into a style (`MeterStyle`). A meter with `@Inherit` ignores its `MeterStyle`, so do not mix them.
