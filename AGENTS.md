@@ -11,6 +11,17 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 ## Do not edit runtime-written files
 
 - `NOTESdash\Notes.txt`, `Notes2.txt` and `Notes3.txt` are the notes of the user, one file per page. `Notes.lua` writes them when the text field loses the focus. They are private and in `.gitignore`, never commit them.
+- `UserSettings.inc` has the values the user has changed in the settings window. It is in `.gitignore`, never commit it. `Snap.lua` creates it empty, because a missing include is logged as an error by every skin.
+
+## Settings window
+
+- `Settings\Settings.ini` opens with the context menu of every skin (`ContextTitle` in `Snap.inc`). Options for the user belong there, not into the context menu. Only actions such as `Update now` stay in the menu of a skin, beginning with `ContextTitle2`.
+- `Settings.lua` saves changed values of `Variables.inc` in `UserSettings.inc`, which `Variables.inc` includes in its last line, so they win. A value that is the same as in `Variables.inc` is removed from the file. To change a default, edit `Variables.inc`.
+- A new setting is a line in `GENERAL` or `LIMITS`, a new skin or part a line in `SKINS` (`Settings.lua`). `skins` are the folders that are refreshed 0.9 seconds after the last click, only these, because a refresh clears the graphs.
+- `DetailsBackgroundStyle` is always written after `BackgroundStyle`, because `#BackgroundStyle#` was already replaced in `Variables.inc`.
+- The meters are a pool (`Pool.inc`, `BOXES` and `TEXTS` in `Settings.lua`), every page takes as many as it needs. Clicks and the mouse wheel are found by the name of the box.
+- Which skins are loaded is read from `Rainmeter.ini` (`Active=` is the number of the `.ini` file in its folder, so the order of `layouts` matters).
+- After the folder was added, Rainmeter needs `!RefreshApp` (tray icon > Refresh all) before the window can open.
 
 ## Update rate
 
@@ -32,7 +43,7 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 
 ## Parts that can be hidden
 
-- Parts of a skin are shown or hidden with its context menu, without a refresh. They are saved in `Parts.txt` as `<Skin>Show<Part>=0` or `1`, everything that is not in this file is visible. It is the choice of the user and in `.gitignore`, never commit it. The details windows always show everything. `MUSICdash`, `NOTESdash` and `BATTERYdash` have no such parts.
+- Parts of a skin are shown or hidden in the settings window, without a refresh. They are saved in `Parts.txt` as `<Skin>Show<Part>=0` or `1`, everything that is not in this file is visible. It is the choice of the user and in `.gitignore`, never commit it. The details windows always show everything. `MUSICdash`, `NOTESdash` and `BATTERYdash` have no such parts.
 - `@Resources\Parts\Parts.lua` reads and saves this file for all scripts.
 - `GPUdash`, `RAMdash`, `NETdash`, `DATEdash` and `WEATHERdash` only list their parts in `measureParts` (`@Resources\Parts\Stack.lua`): name, upper and lower edge. The name is the one in `Parts.txt` and the group of the meters. Their `Y` has to be a plain number, in the meter or in its style. A new meter in a part only needs the group.
 - `CPUdash`, `COOLINGdash` and `SSDdash` place their meters in their own script (`Toggle()`).
@@ -42,9 +53,9 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 
 ## Snapping with a fixed distance
 
-- `@Resources\Snap\Snap.inc` and `Snap.lua` keep the distance `SnapGap` (`Variables.inc`) between all skins and to the screen edges. A new skin includes `Snap.inc` at the end of `[Variables]` and adds `#SnapTitle#` as the last entry of its context menu. The details windows do not take part.
+- `@Resources\Snap\Snap.inc` and `Snap.lua` keep the distance `SnapGap` (`Variables.inc`) between all skins and to the screen edges. A new skin includes `Snap.inc` at the end of `[Variables]`. The details windows do not take part.
 - A skin that was dropped within 40 pixels of a matching place moves there. If its height changes, the skins below that are at most `SnapGap` away follow.
-- The switch in the context menu applies to all skins, it is saved as `Snap=0` or `1` in `Parts.txt`. Without it snapping is on.
+- The switch in the settings window applies to all skins, it is saved as `Snap=0` or `1` in `Parts.txt`. Without it snapping is on.
 - Rainmeter has no action for the end of a move. It writes the position to `Rainmeter.ini` when the mouse button is released, `Snap.lua` waits for that. Do not move a skin while its position is not saved, the user may still hold it.
 - `SKIN:MoveWindow()` does not save the position and is changed by "Snap to edges" of Rainmeter, even next to hidden windows. Always use `move()` in `Snap.lua`.
 - `[Rainmeter]` of `Snap.inc` sets `Group`, `MouseOverAction` and `MouseLeaveAction` of the skin, do not set them in a skin.

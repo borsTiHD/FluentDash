@@ -1,7 +1,7 @@
 -- Keeps a fixed distance (SnapGap) between the skins:
 --   A skin that was moved with the mouse goes to the right distance from the skins and screen edges near it.
 --   If the height of a skin changes, the skins right below follow.
--- The context menu turns this on or off for all skins (Snap in Parts.txt).
+-- The settings window turns this on or off for all skins (Snap in Parts.txt) and changes the distance.
 --
 -- Rainmeter has no action for the end of a move. It saves the position in Rainmeter.ini when the mouse button is released,
 -- so a skin has been dropped when its saved position changes.
@@ -14,7 +14,7 @@ local PATIENCE = 120           -- checks until a position that was not changed w
 local START = 3                -- updates until the height of the skin is valid
 
 local P
-local me, gap
+local me, gap                  -- gap = SnapGap, can change at any time
 local rects = {}               -- config -> position and size of the other skins, filled by ask()
 local settled                  -- last position and size that was dealt with
 local saved                    -- position in Rainmeter.ini at that time
@@ -171,6 +171,7 @@ end
 
 local function enabled()
     P.read()
+    gap = tonumber(SKIN:GetVariable('SnapGap')) or 16
     return P.shown('Snap')
 end
 
@@ -220,23 +221,14 @@ function Resized()
     if settled then check() end
 end
 
----------------------------------------------------------------- Context menu
-
-local function title()
-    return P.shown('Snap') and 'Turn snapping off' or 'Turn snapping on'
-end
-
-function Toggle()
-    P.read()
-    P.toggle('Snap')
-    SKIN:Bang('!SetVariableGroup', 'SnapTitle', title(), 'FluentDash')
-end
+---------------------------------------------------------------- Start
 
 function Initialize()
     P = dofile(SKIN:GetVariable('@') .. 'Parts\\Parts.lua')(SKIN)
     me = SKIN:GetVariable('CURRENTCONFIG')
-    gap = tonumber(SKIN:GetVariable('SnapGap')) or 16
-    SKIN:Bang('!SetVariable', 'SnapTitle', title())
+    -- Variables.inc includes this file. It is empty until the settings window is used, without it every skin logs an error.
+    local file = io.open(SKIN:GetVariable('ROOTCONFIGPATH') .. 'UserSettings.inc', 'a')
+    if file then file:close() end
 end
 
 function Update()

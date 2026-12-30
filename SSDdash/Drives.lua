@@ -113,7 +113,7 @@ local function assign()
     end
 end
 
--- Context menu
+-- Called by the settings window
 function Toggle(part)
     P.toggle(part)
     places, counter = {}, 0

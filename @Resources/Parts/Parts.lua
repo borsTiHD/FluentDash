@@ -1,4 +1,4 @@
--- Parts of a skin that can be hidden, e.g. CPUShowTop. Everything is visible until it is hidden with the context menu.
+-- Parts of a skin that can be hidden, e.g. CPUShowTop. Everything is visible until it is hidden in the settings window.
 -- Saved in Parts.txt in the folder of all skins (CPUShowTop=0), which is not part of the repository (.gitignore).
 --
 -- P = dofile(SKIN:GetVariable('@') .. 'Parts\\Parts.lua')(SKIN)
@@ -36,7 +36,7 @@ return function(SKIN)
         for _, name in ipairs(names) do target:write(name, '=', shown[name] and '1' or '0', '\n') end
         target:close()
         -- The skins below follow as soon as the skin has its new height
-        SKIN:Bang('[!Delay 100][!CommandMeasure measureSnap "Resized()"]')
+        if SKIN:GetMeasure('measureSnap') then SKIN:Bang('[!Delay 100][!CommandMeasure measureSnap "Resized()"]') end
     end
 
     P.read()

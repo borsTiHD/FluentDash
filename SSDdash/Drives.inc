@@ -8,15 +8,6 @@
 ;places and hides the rest. A new drive appears by itself after a few seconds.
 
 [Rainmeter]
-;Shows or hides parts of the skin, saved in Parts.txt
-ContextTitle=Show or hide names
-ContextAction=[!CommandMeasure measureDrives "Toggle('SSDShowNames')"]
-ContextTitle2=Show or hide temperatures
-ContextAction2=[!CommandMeasure measureDrives "Toggle('SSDShowTemps')"]
-ContextTitle3=Show or hide activity
-ContextAction3=[!CommandMeasure measureDrives "Toggle('SSDShowActivity')"]
-ContextTitle4=#SnapTitle#
-ContextAction4=[!CommandMeasure measureSnap "Toggle()"]
 ;The details window is loaded together with this skin, but hidden. It closes when another window gets the focus.
 OnRefreshAction=[!ActivateConfig "#ROOTCONFIG#\SSDdash\Details" "SSDdetails.ini"][!CommandMeasure measureDrives "Details(true)"]
 OnUnfocusAction=[!Delay 50][!CommandMeasure measureDetails "D.unfocus()" "#ROOTCONFIG#\SSDdash\Details"]

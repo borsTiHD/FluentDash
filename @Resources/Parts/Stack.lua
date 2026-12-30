@@ -72,7 +72,7 @@ function Full(on)
     Layout()
 end
 
--- Context menu. Without a refresh, so graphs are kept.
+-- Called by the settings window. Without a refresh, so graphs are kept.
 function Toggle(name)
     P.toggle(name)
     Layout()

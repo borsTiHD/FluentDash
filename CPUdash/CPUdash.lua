@@ -90,7 +90,7 @@ local function layout()
     SKIN:Bang('!SetVariable', 'BackgroundHeight', bottom + 14)
 end
 
--- Context menu: shows or hides a part (CPUShowCores or CPUShowTop) and remembers it. Without a refresh, so the history is kept.
+-- Called by the settings window: shows or hides a part (CPUShowCores or CPUShowTop) and remembers it. Without a refresh, so the history is kept.
 function Toggle(part)
     P.toggle(part)
     layout()

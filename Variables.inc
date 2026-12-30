@@ -1,5 +1,8 @@
 [Variables]
 
+;Most options (background, update rate, distances, limits, ...) can also be changed in the settings window: right-click a skin and
+;choose "FluentDash settings". It saves them in UserSettings.inc, which replaces the values of this file (see the last line).
+
 ;-- BACKGROUND --
 
 ;Look of the background of all skins. Refresh all skins after changing it (tray icon > Refresh all).
@@ -107,7 +110,7 @@ yellow900=245,127,23
 SkinUpdate=2000
 
 ;Distance in pixels between the skins and to the edges of the screen when a skin is moved.
-;The context menu of the skins turns the snapping on or off.
+;The settings window turns the snapping on or off.
 SnapGap=16
 
 textColor=255,255,255
@@ -375,3 +378,6 @@ NotesHeight=256
 WeatherUnit=C
 ;Language of the names of the places: en, de, fr, es, it, pt, ru, tr, hi
 WeatherPlaceLanguage=de
+
+;Values changed in the settings window. Has to stay the last line.
+@IncludeUser=#ROOTCONFIGPATH#UserSettings.inc

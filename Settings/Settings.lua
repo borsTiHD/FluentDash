@@ -1,0 +1,506 @@
+-- Settings window of all skins. It opens with the context menu of a skin (Snap.inc).
+--
+-- Values of Variables.inc that were changed here are saved in UserSettings.inc, which Variables.inc includes at its end.
+-- A value that is the same as in Variables.inc is not saved. Hidden parts and snapping are saved in Parts.txt (Parts.lua).
+--
+-- The window has a pool of meters (Pool.inc): Box<n> = shapes that can be clicked, Text<n> = texts. A page takes as many
+-- as it needs with box() and text(), draw() hides the rest. A new setting only needs a line in PAGES or SKINS.
+
+local WIDTH, LEFT, RIGHT = 600, 20, 580
+local BOXES, TEXTS = 70, 90    -- meters in Pool.inc
+local DELAY = 900              -- the skins are refreshed this long after the last click (milliseconds)
+
+local WHITE, DIM, DARK = '255,255,255', '255,255,255,130', '20,20,20'
+local OFF, ON, OVER = '255,255,255,22', '255,255,255,75', '255,255,255,45'
+
+local STYLES = { 'Acrylic', 'Tinted', 'Clear', 'Solid', 'Gradient', 'Outline', 'None' }
+local COLORED = { Tinted = true, Clear = true, Solid = true, Gradient = true }     -- styles that use BackgroundColor
+local COLORS = {               -- BackgroundColor, BackgroundColor2
+    { 'Graphite', '24,24,30', '62,48,92' },   { 'Black', '0,0,0', '44,44,50' },
+    { 'Midnight', '14,22,44', '32,60,110' },  { 'Ocean', '8,36,48', '14,86,102' },
+    { 'Forest', '14,34,26', '36,84,58' },     { 'Wine', '44,14,26', '104,32,56' },
+    { 'Plum', '36,18,52', '96,44,120' },      { 'Ember', '44,22,12', '118,58,24' },
+}
+
+-- folder, file, name, measure whose script has Toggle(), parts (name in Parts.txt, text), details = has a details window
+local SKINS = {
+    { 'CPUdash', 'CPUdash.ini', 'CPU', 'measureCPUscript', { 'CPUShowCores', 'Cores', 'CPUShowTop', 'Top programs' }, details = true },
+    { 'GPUdash', 'GPUdash.ini', 'GPU', 'measureParts', { 'GPUShowTemps', 'Temperatures', 'GPUShowEngines', 'Engines', 'GPUShowGraph', 'Graph', 'GPUShowTop', 'Top programs' }, details = true },
+    { 'RAMdash', 'RAMdash.ini', 'RAM', 'measureParts', { 'RAMShowGraph', 'Graph', 'RAMShowTop', 'Top programs' }, details = true },
+    { 'NETWORKdash', 'NETdash.ini', 'Network', 'measureParts', { 'NETShowStatus', 'Connection', 'NETShowAddresses', 'IP addresses', 'NETShowGraph', 'Graph' }, details = true },
+    { 'COOLINGdash', 'COOLINGdash.ini', 'Cooling', 'measureCooling', { 'CoolingShowTemps', 'Temperatures', 'CoolingShowFans', 'Fans' }, details = true },
+    { 'SSDdash', 'SSDdash.ini', 'Drives', 'measureDrives', { 'SSDShowNames', 'Names', 'SSDShowTemps', 'Temperatures', 'SSDShowActivity', 'Activity' }, details = true,
+        -- In the order of Rainmeter, it saves the active file as its number
+        layouts = { 'SSDdash.ini', 'One column', 'SSDdash_wide.ini', 'Circles', 'SSDdash_wide_tiles.ini', 'Three columns' } },
+    { 'DATEdash', 'DATEdash.ini', 'Date and time', 'measureParts', { 'DateShowWeek', 'Week' } },
+    { 'WEATHERdash', 'WEATHERdash.ini', 'Weather', 'measureParts', { 'WeatherShowHours', '24 hours', 'WeatherShowDays', '7 days' } },
+    { 'MUSICdash', 'MUSICdash.ini', 'Music' },
+    { 'BATTERYdash', 'BATTERYdash.ini', 'Batteries' },
+    { 'NOTESdash', 'NOTESdash.ini', 'Notes' },
+}
+
+local SENSORS = { 'CPUdash', 'GPUdash', 'RAMdash', 'SSDdash', 'COOLINGdash' }
+
+-- skins = folders that are refreshed after a change, 'all' or a function that applies the value
+local GENERAL = {
+    { 'Snap', 'Keep a fixed distance between the skins', snap = true },
+    { 'SnapGap', 'Distance between the skins', min = 0, max = 60, step = 4, unit = ' px',
+        skins = function(value) SKIN:Bang('!SetVariableGroup', 'SnapGap', value, 'FluentDash') end },
+    { 'SkinUpdate', 'Update the skins every', min = 1000, max = 10000, step = 1000, fine = 500, skins = 'all',
+        show = function(value) return string.format('%g s', value / 1000) end },
+    { 'SensorSource', 'Source of the sensor values', choice = { 'LibreHardwareMonitor', 'LibreHardwareMonitor', 'HWiNFO', 'HWiNFO' }, skins = SENSORS },
+    { 'FritzBox', 'Values of the FRITZ!Box in the network skin', switch = true, skins = { 'NETWORKdash' } },
+    { 'WeatherUnit', 'Unit of the weather', choice = { 'C', 'Celsius', 'F', 'Fahrenheit' }, skins = { 'WEATHERdash' } },
+    { 'NotesHeight', 'Height of the notes', min = 140, max = 800, step = 20, fine = 4, unit = ' px', skins = { 'NOTESdash' } },
+    { 'BatteryCheckRate', 'Check the batteries every', min = 5, max = 300, step = 15, fine = 5, skins = { 'BATTERYdash' },
+        show = function(value, get) return string.format('%g s', value * get('SkinUpdate') / 1000) end },
+}
+
+-- Name of the variables without YellowStarts and RedStarts. falling = yellow is above red
+local LIMITS = {
+    { '', 'Load of CPU, GPU and RAM', '%', skins = { 'CPUdash', 'GPUdash', 'RAMdash' } },
+    { 'CPUTemp', 'CPU', '\176', skins = { 'CPUdash', 'COOLINGdash' } },
+    { 'GPUTemp', 'GPU', '\176', skins = { 'GPUdash', 'COOLINGdash' } },
+    { 'GPUHotTemp', 'GPU hot spot and VRAM', '\176', skins = { 'GPUdash', 'COOLINGdash' } },
+    { 'RAMTemp', 'RAM', '\176', skins = { 'RAMdash', 'COOLINGdash' } },
+    { 'SSDTemp', 'SSD', '\176', skins = { 'SSDdash', 'COOLINGdash' } },
+    { 'HDDTemp', 'Hard disk', '\176', skins = { 'SSDdash', 'COOLINGdash' } },
+    { 'BoardTemp', 'Mainboard', '\176', skins = { 'COOLINGdash' } },
+    { 'SystemTemp', 'Inside the case', '\176', skins = { 'COOLINGdash' } },
+    { 'CoolantTemp', 'Coolant', '\176', skins = { 'COOLINGdash' } },
+    { 'Drive', 'Used space of a drive', '%', skins = { 'SSDdash' } },
+    { 'Battery', 'Charge of a battery', '%', skins = { 'BATTERYdash' }, falling = true },
+}
+
+local P
+local root, rootConfig
+local defaults, user = {}, {}  -- values of Variables.inc and UserSettings.inc
+local active = {}              -- folder -> number of the active .ini file, nil if the skin is not loaded
+local page = 1
+local shown = {}               -- options that were sent to the meters
+local boxes, texts = {}, 0     -- used meters of the page, boxes = what a click does
+local pending, clicks = {}, 0  -- folders that have to be refreshed, clicks that are not applied yet
+local confirm = false          -- the reset button was clicked once
+
+---------------------------------------------------------------- Files
+
+local function readVariables(path)
+    local values = {}
+    local file = io.open(path, 'r')
+    if not file then return values end
+    for line in file:lines() do
+        local name, value = line:match('^([%w%-]+)%s*=%s*(.-)%s*$')
+        if name then values[name] = value end
+    end
+    file:close()
+    return values
+end
+
+local function get(name) return user[name] or defaults[name] or '' end
+local function number(name) return tonumber(get(name)) or 0 end
+
+local function save()
+    local names = {}
+    for name in pairs(user) do if name ~= 'DetailsBackgroundStyle' then names[#names + 1] = name end end
+    table.sort(names)
+    -- Variables.inc has already used the old BackgroundStyle for this one, so it has to follow in this file
+    if user.BackgroundStyle or user.DetailsBackgroundStyle then names[#names + 1] = 'DetailsBackgroundStyle' end
+    local file, message = io.open(root .. 'UserSettings.inc', 'w')
+    if not file then return print('The settings could not be saved: ' .. message) end
+    file:write(';Written by the settings window, these values replace the ones in Variables.inc.\n[Variables]\n')
+    for _, name in ipairs(names) do file:write(name, '=', get(name), '\n') end
+    file:close()
+end
+
+-- Rainmeter saves in Rainmeter.ini (UTF-16) which skins are loaded
+local function readActive()
+    active = {}
+    local file = io.open(SKIN:GetVariable('SETTINGSPATH') .. 'Rainmeter.ini', 'rb')
+    if not file then return end
+    local text = file:read('*a'):gsub('%z', '')
+    file:close()
+    for _, skin in ipairs(SKINS) do
+        local _, start = text:find('[' .. rootConfig .. '\\' .. skin[1] .. ']', 1, true)
+        local section = start and text:sub(start + 1, text:find('\n%[', start) or #text)
+        local index = tonumber(section and section:match('\nActive=(%d+)'))
+        if index and index > 0 then active[skin[1]] = index end
+    end
+end
+
+---------------------------------------------------------------- Applying
+
+local function skinOf(folder)
+    for _, skin in ipairs(SKINS) do if skin[1] == folder then return skin end end
+end
+
+local function config(folder) return rootConfig .. '\\' .. folder end
+
+-- Several clicks in a row only refresh the skins once
+local function refreshLater(skins)
+    if skins == 'all' then pending.all = true else
+        for _, folder in ipairs(skins) do pending[folder] = true end
+    end
+    clicks = clicks + 1
+    SKIN:Bang('[!Delay ' .. DELAY .. '][!CommandMeasure measureSettings "Apply()"]')
+end
+
+function Apply()
+    clicks = clicks - 1
+    if clicks > 0 then return end
+    readActive()
+    -- The details window first, the skin sends its values to it after the refresh
+    if pending.all then
+        SKIN:Bang('!RefreshGroup', 'FluentDetails')
+        SKIN:Bang('!RefreshGroup', 'FluentDash')
+    else
+        for folder in pairs(pending) do
+            if active[folder] then
+                if skinOf(folder).details then SKIN:Bang('!Refresh', config(folder) .. '\\Details') end
+                SKIN:Bang('!Refresh', config(folder))
+            end
+        end
+    end
+    pending = {}
+end
+
+-- skins = see GENERAL, nil: nothing has to be refreshed
+local function change(values, skins)
+    for name, value in pairs(values) do
+        value = tostring(value)
+        if value == defaults[name] then user[name] = nil else user[name] = value end
+    end
+    save()
+    if type(skins) == 'function' then
+        for _, value in pairs(values) do skins(value) end
+    elseif skins then refreshLater(skins) end
+end
+
+local function togglePart(skin, part)
+    -- The skin saves it itself and moves its meters
+    SKIN:Bang('!CommandMeasure', skin[4], "Toggle('" .. part .. "')", config(skin[1]))
+end
+
+local function load(skin, file)
+    SKIN:Bang('!ActivateConfig', config(skin[1]), file)
+end
+
+local function toggleSkin(skin)
+    if active[skin[1]] then
+        if skin.details then SKIN:Bang('!DeactivateConfig', config(skin[1]) .. '\\Details') end
+        SKIN:Bang('!DeactivateConfig', config(skin[1]))
+    else
+        load(skin, skin[2])
+    end
+end
+
+---------------------------------------------------------------- Drawing
+
+local function set(meter, option, value)
+    local key = meter .. '|' .. option
+    value = tostring(value)
+    if shown[key] ~= value then
+        shown[key] = value
+        SKIN:Bang('!SetOption', meter, option, value)
+    end
+end
+
+local function color(name) return SKIN:GetVariable(name, '') end
+
+-- align: Left, Center or Right. y is the center of the line.
+local function text(x, y, value, options)
+    options = options or {}
+    texts = texts + 1
+    local meter = 'Text' .. texts
+    set(meter, 'X', x)
+    set(meter, 'Y', y)
+    set(meter, 'Text', value)
+    set(meter, 'StringAlign', (options.align or 'Left') .. 'Center')
+    set(meter, 'FontColor', options.color or WHITE)
+    set(meter, 'FontSize', options.size or 10)
+end
+
+-- shapes(over) returns the shapes of the box, over = the mouse is over it. y is the center of the line.
+local function box(x, y, w, h, shapes, options)
+    local meter = 'Box' .. #boxes + 1
+    boxes[#boxes + 1] = { shapes = shapes, click = options.click, wheel = options.wheel }
+    set(meter, 'X', x)
+    set(meter, 'Y', y - h / 2)
+    set(meter, 'ToolTipText', options.tip or '')
+    Hover(meter, false)
+end
+
+local function rounded(w, h, radius, fill) return string.format('Rectangle 0,0,%d,%d,%d | Fill Color %s | StrokeWidth 0', w, h, radius, fill) end
+
+local function button(x, y, w, h, label, selected, click, options)
+    options = options or {}
+    box(x, y, w, h, function(over) return { rounded(w, h, 6, over and OVER or selected and ON or OFF) } end, { click = click, tip = options.tip })
+    text(x + w / 2, y, label, { align = 'Center', size = 9, color = (selected or options.bright) and WHITE or DIM })
+end
+
+local function widthOf(label) return math.floor(#label * 6.2 + 22) end
+
+-- Buttons next to each other, only one is selected. Returns the right edge.
+local function choice(x, y, list, current, pick)
+    for i = 1, #list, 2 do
+        local value, w = list[i], widthOf(list[i + 1])
+        button(x, y, w, 24, list[i + 1], value == current, function() pick(value) end)
+        x = x + w + 6
+    end
+    return x - 6
+end
+
+-- Same, but aligned to the right edge
+local function choiceRight(y, list, current, pick)
+    local w = -6
+    for i = 2, #list, 2 do w = w + widthOf(list[i]) + 6 end
+    choice(RIGHT - w, y, list, current, pick)
+end
+
+local function switch(x, y, on, click)
+    box(x, y, 34, 18, function(over)
+        return { rounded(34, 18, 9, on and color('GreenColor') or over and ON or OVER),
+            string.format('Ellipse %d,9,7 | Fill Color %s | StrokeWidth 0', on and 25 or 9, WHITE) }
+    end, { click = click })
+end
+
+-- change(steps, fine) is called with 1 or -1. The width is 116.
+local function stepper(x, y, label, changeBy, labelColor)
+    local function wheel(steps) changeBy(steps, true) end
+    for _, direction in ipairs({ -1, 1 }) do
+        box(direction < 0 and x or x + 90, y, 26, 24, function(over)
+            return { rounded(26, 24, 6, over and OVER or OFF), 'Rectangle 8,11.25,10,1.5 | Fill Color ' .. WHITE .. ' | StrokeWidth 0',
+                direction > 0 and 'Rectangle 12.25,7,1.5,10 | Fill Color ' .. WHITE .. ' | StrokeWidth 0' }
+        end, { click = function() changeBy(direction) end, wheel = wheel, tip = 'Mouse wheel for small steps' })
+    end
+    text(x + 58, y, label, { align = 'Center', color = labelColor })
+end
+
+local function limited(value, low, high) return math.max(low, math.min(high, value)) end
+
+---------------------------------------------------------------- Pages
+
+local draw
+
+-- A page returns its lower edge
+local function pageSkins(y)
+    for _, skin in ipairs(SKINS) do
+        local on = active[skin[1]]
+        switch(LEFT, y, on ~= nil, function()
+            toggleSkin(skin)
+        end)
+        text(LEFT + 46, y, skin[3], { color = on and WHITE or DIM })
+        if on then
+            local x, parts = 176, skin[5] or {}
+            for i = 1, #parts, 2 do
+                local w = widthOf(parts[i + 1])
+                button(x, y, w, 24, parts[i + 1], P.shown(parts[i]), function() togglePart(skin, parts[i]) end, { tip = 'Show or hide' })
+                x = x + w + 6
+            end
+            if skin.layouts then
+                y = y + 30
+                text(LEFT + 46, y, 'Layout', { color = DIM, size = 9 })
+                choice(176, y, skin.layouts, skin.layouts[on * 2 - 1], function(file) load(skin, file) end)
+            end
+        end
+        y = y + 34
+    end
+    return y - 34
+end
+
+local function pageBackground(y)
+    local style, details = get('BackgroundStyle'), get('DetailsBackgroundStyle')
+    if details == '#BackgroundStyle#' then details = 'Same' end
+
+    -- A style of the user is not in the list, but it is shown while it is selected
+    local function list(current, first)
+        local result, known = first or {}, current == 'Same'
+        for _, name in ipairs(STYLES) do
+            result[#result + 1], result[#result + 2] = name, name
+            known = known or name == current
+        end
+        if not known then result[#result + 1], result[#result + 2] = current, current end
+        return result
+    end
+
+    text(LEFT, y, 'Skins')
+    choice(LEFT, y + 28, list(style), style, function(name) change({ BackgroundStyle = name }, 'all') end)
+    y = y + 72
+    text(LEFT, y, 'Details windows')
+    text(LEFT + 112, y, 'They open in front of other programs. Clear, Outline and None are hard to read there.', { color = DIM, size = 8 })
+    choice(LEFT, y + 28, list(details, { 'Same', 'Same' }), details, function(name)
+        change({ DetailsBackgroundStyle = name == 'Same' and '#BackgroundStyle#' or name }, 'all')
+    end)
+    y = y + 72
+
+    local used = COLORED[style] or COLORED[details]
+    text(LEFT, y, 'Color')
+    text(LEFT + 112, y, used and 'The second color is for Gradient.' or 'Used by Tinted, Clear, Solid and Gradient.', { color = DIM, size = 8 })
+    for i, c in ipairs(COLORS) do
+        local x = LEFT + (i - 1) * 71
+        local selected = get('BackgroundColor') == c[2] and get('BackgroundColor2') == c[3]
+        box(x, y + 38, 63, 40, function(over)
+            return { string.format('Rectangle 1,1,61,38,6 | Fill LinearGradient Colors | StrokeWidth %d | Stroke Color %s', selected and 2 or 1,
+                selected and WHITE or over and '255,255,255,160' or '255,255,255,60'), gradient = '225 | ' .. c[2] .. ' ; 0.0 | ' .. c[3] .. ' ; 1.0' }
+        end, { click = function() change({ BackgroundColor = c[2], BackgroundColor2 = c[3] }, used and 'all' or nil) end })
+        text(x + 31, y + 70, c[1], { align = 'Center', size = 8, color = selected and WHITE or DIM })
+    end
+    return y + 74
+end
+
+local function pageGeneral(y)
+    for _, s in ipairs(GENERAL) do
+        local name = s[1]
+        text(LEFT, y, s[2])
+        if s.snap then
+            switch(RIGHT - 34, y, P.shown('Snap'), function() P.toggle('Snap') end)
+        elseif s.switch then
+            switch(RIGHT - 34, y, get(name) ~= '0', function() change({ [name] = get(name) ~= '0' and 0 or 1 }, s.skins) end)
+        elseif s.choice then
+            choiceRight(y, s.choice, get(name), function(value) change({ [name] = value }, s.skins) end)
+        else
+            stepper(RIGHT - 116, y, s.show and s.show(number(name), number) or get(name) .. s.unit, function(steps, fine)
+                change({ [name] = limited(number(name) + steps * (fine and s.fine or fine and 1 or s.step), s.min, s.max) }, s.skins)
+            end)
+        end
+        y = y + 34
+    end
+    return y - 34
+end
+
+local function pageLimits(y)
+    text(LEFT, y, 'From these values on, a value is shown in yellow or red.', { color = DIM, size = 9 })
+    y = y + 32
+    for _, limit in ipairs(LIMITS) do
+        local names = { limit[1] .. 'YellowStarts', limit[1] .. 'RedStarts' }
+        text(LEFT, y, limit[2])
+        for i, name in ipairs(names) do
+            stepper(RIGHT - 116 - (2 - i) * 136, y, get(name) .. limit[3], function(steps, fine)
+                -- Yellow and red never change places
+                local low, high = 0, limit[3] == '%' and 100 or 120
+                local other = number(names[3 - i])
+                if (i == 1) == not limit.falling then high = other - 1 else low = other + 1 end
+                change({ [name] = limited(number(name) + steps * (fine and 1 or 5), low, high) }, limit.skins)
+            end, color(i == 1 and 'YellowColor' or 'RedColor'))
+        end
+        y = y + 32
+    end
+    return y - 32
+end
+
+local function resetPage(names, withSnap)
+    for _, name in ipairs(names) do user[name] = nil end
+    if withSnap and not P.shown('Snap') then P.toggle('Snap') end
+    save()
+    if withSnap then SKIN:Bang('!SetVariableGroup', 'SnapGap', get('SnapGap'), 'FluentDash') end
+    refreshLater('all')
+end
+
+local PAGES = {
+    { 'Skins', pageSkins },
+    { 'Background', pageBackground, reset = function() resetPage({ 'BackgroundStyle', 'DetailsBackgroundStyle', 'BackgroundColor', 'BackgroundColor2' }) end },
+    { 'General', pageGeneral, reset = function()
+        local names = {}
+        for _, s in ipairs(GENERAL) do names[#names + 1] = s[1] end
+        resetPage(names, true)
+    end },
+    { 'Limits', pageLimits, reset = function()
+        local names = {}
+        for _, limit in ipairs(LIMITS) do names[#names + 1], names[#names + 2] = limit[1] .. 'YellowStarts', limit[1] .. 'RedStarts' end
+        resetPage(names)
+    end },
+}
+
+function draw()
+    boxes, texts = {}, 0
+    text(LEFT, 32, 'SETTINGS', { size = 15, color = DIM })
+    box(RIGHT - 24, 32, 24, 24, function(over)
+        return { rounded(24, 24, 6, over and OVER or '0,0,0,1'), 'Line 8,8,16,16 | StrokeWidth 1.5 | Stroke Color ' .. WHITE,
+            'Line 16,8,8,16 | StrokeWidth 1.5 | Stroke Color ' .. WHITE }
+    end, { click = function() SKIN:Bang('[!Delay 10][!DeactivateConfig]') end, tip = 'Close' })
+    for i, p in ipairs(PAGES) do
+        button(LEFT + (i - 1) * 142, 70, 134, 28, p[1], i == page, function() page = i end, { bright = true })
+    end
+
+    local bottom = PAGES[page][2](116) + 42
+    local reset = PAGES[page].reset
+    if reset then
+        button(LEFT, bottom, 150, 24, confirm and 'Click again to reset' or 'Reset this page', confirm, function()
+            if confirm then reset() end
+            confirm = not confirm
+        end)
+    end
+    text(RIGHT - 142, bottom, 'Sensors, network and more:', { color = DIM, size = 8, align = 'Right' })
+    button(RIGHT - 130, bottom, 130, 24, 'Open Variables.inc', false, function()
+        SKIN:Bang('["' .. SKIN:GetVariable('CONFIGEDITOR') .. '" "' .. root .. 'Variables.inc"]')
+    end)
+
+    -- Hidden meters go to the top, otherwise they would keep the window large
+    for i = 1, BOXES do
+        local meter = 'Box' .. i
+        if i > #boxes then
+            set(meter, 'X', 0)
+            set(meter, 'Y', 0)
+        end
+        set(meter, 'Hidden', i > #boxes and 1 or 0)
+    end
+    for i = texts + 1, TEXTS do
+        set('Text' .. i, 'X', 0)
+        set('Text' .. i, 'Y', 0)
+        set('Text' .. i, 'Text', '')
+    end
+    SKIN:Bang('!SetVariable', 'BackgroundHeight', bottom + 26)
+    SKIN:Bang('!UpdateMeter', '*')
+    SKIN:Bang('!Redraw')
+end
+
+---------------------------------------------------------------- Mouse
+
+function Hover(meter, over, redraw)
+    local item = boxes[tonumber(meter:match('%d+'))]
+    if not item then return end
+    local shapes = item.shapes(over)
+    set(meter, 'Colors', shapes.gradient or '')
+    for i = 1, 3 do set(meter, i == 1 and 'Shape' or 'Shape' .. i, shapes[i] or '') end
+    if redraw then
+        SKIN:Bang('!UpdateMeter', meter)
+        SKIN:Bang('!Redraw')
+    end
+end
+
+function Click(meter)
+    local item = boxes[tonumber(meter:match('%d+'))]
+    if not item then return end
+    local before = confirm
+    item.click()
+    if before then confirm = false end
+    Reload()
+end
+
+function Wheel(meter, steps)
+    local item = boxes[tonumber(meter:match('%d+'))]
+    if item and item.wheel then
+        item.wheel(steps)
+        Reload()
+    end
+end
+
+---------------------------------------------------------------- Start
+
+-- Also when the window gets the focus, something may have been changed somewhere else
+function Reload()
+    defaults, user = readVariables(root .. 'Variables.inc'), readVariables(root .. 'UserSettings.inc')
+    -- Written by save() together with BackgroundStyle
+    if user.DetailsBackgroundStyle == defaults.DetailsBackgroundStyle then user.DetailsBackgroundStyle = nil end
+    P.read()
+    readActive()
+    draw()
+end
+
+function Initialize()
+    P = dofile(SKIN:GetVariable('@') .. 'Parts\\Parts.lua')(SKIN)
+    root, rootConfig = SKIN:GetVariable('ROOTCONFIGPATH'), SKIN:GetVariable('ROOTCONFIG')
+end
+
+function Update()
+    Reload()
+end

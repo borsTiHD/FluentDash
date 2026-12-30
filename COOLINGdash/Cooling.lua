@@ -248,7 +248,7 @@ end
 
 ---------------------------------------------------------------- Skin
 
--- Context menu, see CoolingShowTemps and CoolingShowFans in Parts.txt
+-- Called by the settings window, see CoolingShowTemps and CoolingShowFans in Parts.txt
 function Toggle(part)
     P.toggle(part)
     circles = nil
