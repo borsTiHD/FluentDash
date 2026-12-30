@@ -44,7 +44,11 @@ local FONTS = { 'Bahnschrift', 'Bahnschrift', 'Segoe UI Variable Display', 'Sego
 local FONT_SHIFT = { Bahnschrift = { 0.215, 0.08 } }  -- FontShift and FontShiftCenter in Variables.inc, 0 for all others
 local SF_PRO = 'Fonts\\SF-Pro-Display-Regular.otf'   -- not part of the project, only listed if the user has the file
 
-local ORIGINAL = 'https://github.com/maze404/FluentDash'     -- the skins are based on it, the credit has to stay
+-- Buttons at the bottom of every page: text, address, tooltip. The credit to the original has to stay.
+local LINKS = {
+    { 'FrostDash by borsTiHD', 'https://github.com/borsTiHD/FrostDash', 'Opens FrostDash on GitHub' },
+    { 'Based on FluentDash by maze404', 'https://github.com/maze404/FluentDash', 'Opens the original by maze404 (formerly Mazeby) on GitHub' },
+}
 
 local SENSORS = { 'CPUdash', 'GPUdash', 'RAMdash', 'SSDdash', 'COOLINGdash' }
 
@@ -446,10 +450,10 @@ function draw()
     button(RIGHT - 130, bottom, 130, 24, 'Open Variables.inc', false, function()
         SKIN:Bang('["' .. SKIN:GetVariable('CONFIGEDITOR') .. '" "' .. root .. 'Variables.inc"]')
     end)
-    bottom = bottom + 32
-    box(LEFT, bottom, RIGHT - LEFT, 20, function(over) return { rounded(RIGHT - LEFT, 20, 6, over and OFF or '0,0,0,1') } end,
-        { click = function() SKIN:Bang('["' .. ORIGINAL .. '"]') end, tip = 'Opens the original on GitHub' })
-    text(WIDTH / 2, bottom, 'FrostDash by borsTiHD, based on FluentDash by maze404 (formerly Mazeby)', { color = DIM, size = 8, align = 'Center' })
+    bottom = bottom + 34
+    for i, link in ipairs(LINKS) do
+        button(LEFT + (i - 1) * 284, bottom, 276, 24, link[1], false, function() SKIN:Bang('["' .. link[2] .. '"]') end, { tip = link[3] })
+    end
 
     -- Hidden meters go to the top, otherwise they would keep the window large
     for i = 1, BOXES do
