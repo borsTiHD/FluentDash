@@ -39,10 +39,19 @@ local SKINS = {
     { 'NOTESdash', 'NOTESdash.ini', 'Notes' },
 }
 
+-- Value of Font, name. The files are in @Resources\Fonts, Bahnschrift and Segoe UI Variable are part of Windows
+local FONTS = { 'Bahnschrift', 'Bahnschrift', 'Segoe UI Variable Display', 'Segoe UI', 'Inter', 'Inter', 'Inter Display', 'Inter Display', 'Figtree', 'Figtree' }
+local FONT_SHIFT = { Bahnschrift = { 0.215, 0.08 } }  -- FontShift and FontShiftCenter in Variables.inc, 0 for all others
+local SF_PRO = 'Fonts\\SF-Pro-Display-Regular.otf'   -- not part of the project, only listed if the user has the file
+
 local SENSORS = { 'CPUdash', 'GPUdash', 'RAMdash', 'SSDdash', 'COOLINGdash' }
 
--- skins = folders that are refreshed after a change, 'all' or a function that applies the value
+-- skins = folders that are refreshed after a change, 'all' or a function that applies the value. also(value) = more variables to save
 local GENERAL = {
+    { 'Font', 'Font', choice = FONTS, skins = 'all', also = function(font)
+        local shift = FONT_SHIFT[font] or { 0, 0 }
+        return { FontShift = shift[1], FontShiftCenter = shift[2] }
+    end },
     { 'Snap', 'Keep a fixed distance between the skins', snap = true },
     { 'SnapGap', 'Distance between the skins', min = 0, max = 60, step = 4, unit = ' px',
         skins = function(value) SKIN:Bang('!SetVariableGroup', 'SnapGap', value, 'FluentDash') end },
@@ -202,6 +211,9 @@ local function text(x, y, value, options)
     set(meter, 'StringAlign', (options.align or 'Left') .. 'Center')
     set(meter, 'FontColor', options.color or WHITE)
     set(meter, 'FontSize', options.size or 10)
+    -- This window is not refreshed when the font changes
+    set(meter, 'FontFace', get('Font'))
+    set(meter, 'TransformationMatrix', '1;0;0;1;0;' .. (options.size or 10) * number('FontShiftCenter'))
 end
 
 -- shapes(over) returns the shapes of the box, over = the mouse is over it. y is the center of the line.
@@ -350,7 +362,11 @@ local function pageGeneral(y)
         elseif s.switch then
             switch(RIGHT - 34, y, get(name) ~= '0', function() change({ [name] = get(name) ~= '0' and 0 or 1 }, s.skins) end)
         elseif s.choice then
-            choiceRight(y, s.choice, get(name), function(value) change({ [name] = value }, s.skins) end)
+            choiceRight(y, s.choice, get(name), function(value)
+                local values = s.also and s.also(value) or {}
+                values[name] = value
+                change(values, s.skins)
+            end)
         else
             stepper(RIGHT - 116, y, s.show and s.show(number(name), number) or get(name) .. s.unit, function(steps, fine)
                 change({ [name] = limited(number(name) + steps * (fine and s.fine or fine and 1 or s.step), s.min, s.max) }, s.skins)
@@ -394,7 +410,7 @@ local PAGES = {
     { 'Skins', pageSkins },
     { 'Background', pageBackground, reset = function() resetPage({ 'BackgroundStyle', 'DetailsBackgroundStyle', 'BackgroundColor', 'BackgroundColor2' }) end },
     { 'General', pageGeneral, reset = function()
-        local names = {}
+        local names = { 'FontShift', 'FontShiftCenter' }
         for _, s in ipairs(GENERAL) do if not s.place then names[#names + 1] = s[1] end end
         resetPage(names, true)
     end },
@@ -495,6 +511,11 @@ function Initialize()
     U = dofile(SKIN:GetVariable('@') .. 'UserSettings.lua')(SKIN)
     P = dofile(SKIN:GetVariable('@') .. 'Parts\\Parts.lua')(SKIN)
     root, rootConfig = SKIN:GetVariable('ROOTCONFIGPATH'), SKIN:GetVariable('ROOTCONFIG')
+    local file = io.open(SKIN:GetVariable('@') .. SF_PRO, 'rb')
+    if file then
+        file:close()
+        FONTS[#FONTS + 1], FONTS[#FONTS + 2] = 'SF Pro Display', 'SF Pro'
+    end
 end
 
 function Update()

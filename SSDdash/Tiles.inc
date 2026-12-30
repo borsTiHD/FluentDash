@@ -12,6 +12,7 @@ DriveRow=61
 FontFace=#Font#
 FontColor=#textColor#
 FontSize=9
+TransformationMatrix=1;0;0;1;0;(9 * #FontShiftCenter#)
 StringAlign=LeftCenter
 Antialias=1
 Hidden=1
@@ -57,12 +58,14 @@ Y=0r
 
 [styleLetter]
 FontSize=11
+TransformationMatrix=1;0;0;1;0;(11 * #FontShiftCenter#)
 StringAlign=CenterCenter
 X=0r
 Y=0r
 
 [stylePercent]
 FontSize=9
+TransformationMatrix=1;0;0;1;0;(9 * #FontShiftCenter#)
 StringAlign=RightCenter
 FontColor=#textColorDark#
 X=(#DriveWidth# - 6 - 30)r
@@ -70,6 +73,7 @@ Y=0r
 
 [styleLabel]
 FontSize=8
+TransformationMatrix=1;0;0;1;0;(8 * #FontShiftCenter#)
 FontColor=#textColorDark#
 W=(#DriveWidth# - 98)
 H=14
@@ -79,6 +83,7 @@ Y=-16r
 
 [styleTemp]
 FontSize=8
+TransformationMatrix=1;0;0;1;0;(8 * #FontShiftCenter#)
 StringAlign=RightCenter
 FontColor=#textColorDark#
 X=(#DriveWidth# - 6 - 62)r
@@ -86,11 +91,13 @@ Y=0r
 
 [styleFree]
 FontSize=10
+TransformationMatrix=1;0;0;1;0;(10 * #FontShiftCenter#)
 X=(62 - (#DriveWidth# - 6))r
 Y=16r
 
 [styleState]
 FontSize=8
+TransformationMatrix=1;0;0;1;0;(8 * #FontShiftCenter#)
 FontColor=#textColorDark#
 X=0r
 Y=17r

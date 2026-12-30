@@ -34,6 +34,7 @@ BackgroundHeight=#DetailsHeight#
 FontFace=#Font#
 FontColor=#textColor#
 FontSize=9
+TransformationMatrix=1;0;0;1;0;(9 * #FontShiftCenter#)
 StringAlign=LeftCenter
 Antialias=1
 Group=Text
@@ -44,11 +45,13 @@ StringAlign=RightCenter
 [styleDark]
 FontColor=#textColorDark#
 FontSize=8
+TransformationMatrix=1;0;0;1;0;(8 * #FontShiftCenter#)
 
 [styleTitle]
 FontFace=#Font#
 FontColor=#textColorDark#
 FontSize=15
+TransformationMatrix=1;0;0;1;0;(15 * #FontShift#)
 Antialias=1
 ClipString=1
 Group=Text
@@ -74,6 +77,7 @@ Meter=String
 MeterStyle=styleText | styleRight
 Text=x
 FontSize=12
+TransformationMatrix=1;0;0;1;0;(12 * #FontShiftCenter#)
 X=(#DetailsWidth# - 20)
 Y=30
 
@@ -82,6 +86,7 @@ Y=30
 Meter=String
 MeterStyle=styleText
 FontFace=Segoe MDL2 Assets
+TransformationMatrix=1;0;0;1;0;0
 FontColor=#textColorDark#
 FontSize=11
 StringAlign=CenterCenter

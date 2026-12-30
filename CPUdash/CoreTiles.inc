@@ -11,12 +11,14 @@ H=15
 FontFace=#Font#
 FontColor=#textColor#
 FontSize=9
+TransformationMatrix=1;0;0;1;0;(9 * #FontShiftCenter#)
 StringAlign=RightCenter
 Antialias=1
 
 [styleCoreName]
 FontColor=255,255,255,160
 FontSize=8
+TransformationMatrix=1;0;0;1;0;(8 * #FontShiftCenter#)
 StringAlign=LeftCenter
 
 [styleCoreClock]

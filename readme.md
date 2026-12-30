@@ -1,6 +1,10 @@
 Original by: https://github.com/Mazeby/FluentDash  
 Adapted to my own needs :)
 
+## Requirements
+
+These skins are made for [Rainmeter 5](https://www.rainmeter.net/) or newer (tested with 5.0.3 on Windows 11). They do not work properly with Rainmeter 4.5 and older: special characters such as `°` are shown wrong, and the size of the skins uses the zoom of Rainmeter 5.
+
 ## Sensors
 
 CPUdash, GPUdash, SSDdash, COOLINGdash and RAMdash (temperature only) can read their sensors from two sources. Set `SensorSource` in `Variables.inc` and refresh the skins:
@@ -46,7 +50,14 @@ The skins use the zoom of Rainmeter 5: hold Ctrl+Alt, click the skin and drag an
 
 ## Font
 
-The skins use SF Pro Display. Apple does not allow passing it on, so it is not included. Set another installed font as `Font` in `Variables.inc`, e.g. `Segoe UI Variable Display` of Windows 11, and refresh all skins. Font files in `@Resources/Fonts` are loaded without installing them.
+The page `General` of the settings changes the font of all skins:
+
+- `Bahnschrift` (default): part of Windows 10 and 11
+- `Segoe UI`: Segoe UI Variable, part of Windows 11, missing in Windows 10
+- `Inter`, `Inter Display`, `Figtree`: included, you do not have to install them
+- `SF Pro`: only listed if you put `SF-Pro-Display-Regular.otf` into `@Resources/Fonts` yourself. Apple does not allow passing it on, so it is not included
+
+For any other installed font, set its name as `Font` in `Variables.inc`, `FontShift` and `FontShiftCenter` to 0 and refresh all skins.
 
 ## License
 
@@ -56,6 +67,7 @@ They are based on [FluentDash](https://github.com/maze404/FluentDash) by maze404
 
 Not covered by this license:
 
+- Fonts in `@Resources/Fonts`: Inter, (c) 2016 The Inter Project Authors, and Figtree, (c) 2022 The Figtree Project Authors, both SIL Open Font License 1.1 (see `licenses`)
 - `HWiNFO.dll` in `@Resources/RedistrutablePlugin`: Rainmeter plugin for HWiNFO, (c) 2012 Nick Connors
 - `@Resources/HWiNFOSharedMemoryViewer.exe`: helper for the sensor IDs of HWiNFO, belongs to its author
 - Weather data: [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0), free for private use
