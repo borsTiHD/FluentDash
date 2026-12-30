@@ -51,6 +51,8 @@ Parts of most skins can be hidden, e.g. the graph, the top programs or the forec
 
 The page `Background` of the settings (or `BackgroundStyle` in `Variables.inc`) sets the background of all skins: `Acrylic` (blurred desktop), `Tinted` (blurred and darkened), `Clear` (darkened, no blur), `Solid`, `Gradient`, `Outline` (only a thin line) or `None`. The colors are `BackgroundColor` and `BackgroundColor2`. The details windows can have another style (`DetailsBackgroundStyle`). After editing `Variables.inc`, refresh all skins (tray icon > Refresh all).
 
+`Border` on the same page (`BackgroundCorners` and `BackgroundBorder`) chooses between round corners, where Windows draws a thin line and a shadow on all sides, and square corners with the line on all, none or some of the sides. `Clear`, `Outline` and `None` cannot show single sides.
+
 For a style of your own, copy a file in `@Resources/Background/Styles` and use its name as `BackgroundStyle`.
 
 ## Arranging

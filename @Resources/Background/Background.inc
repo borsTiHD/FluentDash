@@ -15,8 +15,9 @@ DynamicVariables=1
 Measure=Plugin
 Plugin=FrostedGlass
 Type=Acrylic
-Corner=Round
 UpdateDivider=-1
 
 [Variables]
+;Corners and border, before the style, because Outline and None have their own
+@IncludeCorners=#@#Background\Corners\#BackgroundCorners#.inc
 @IncludeStyle=#@#Background\Styles\#BackgroundStyle#.inc

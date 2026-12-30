@@ -1,4 +1,4 @@
-;The desktop without blur, darkened with BackgroundColor
+;The desktop without blur, darkened with BackgroundColor. Without blur there is no border at square corners
 
 [Background]
 SolidColor=#BackgroundColor#,170

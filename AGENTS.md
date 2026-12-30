@@ -48,6 +48,10 @@ Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (
 - The look is `BackgroundStyle` in `Variables.inc` (`DetailsBackgroundStyle` for the details windows), the name of a file in `@Resources\Background\Styles`. A style only has the options that differ from `Background.inc`, they overwrite the ones there. An unknown name looks like `Acrylic`.
 - A style without blur uses the command `DisableBlur`, not `Type=None`. With `Type=None` the plugin (1.1.3) ignores `Corner`, and Windows keeps the corners and the thin line of the previous style until the skin is loaded again.
 - The rounded corners and the thin line come from Windows (`Corner=Round`), they have the same size at every zoom.
+- `BackgroundCorners` is the name of a file in `@Resources\Background\Corners` (`Round`, `Square`), `BackgroundBorder` the `Border` option of the plugin for `Square`. With round corners Windows ignores `Border` and always draws the line on all sides. The settings window shows both as one row.
+- Windows only draws `Border` together with the blur. So `Solid` and `Gradient` use `OnUpdateAction=#HideBlur#`, which is empty for `Square`: the blur stays on below their color. `Clear` and `None` have no border with square corners, `Outline` is always round.
+- `Border=Bottom` alone shows nothing, that comes from Windows (all other combinations work). The settings window has a hint for it.
+- The settings window itself always has `Solid` and `Round`.
 
 ## Parts that can be hidden
 

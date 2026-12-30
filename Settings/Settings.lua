@@ -15,6 +15,7 @@ local OFF, ON, OVER = '255,255,255,22', '255,255,255,75', '255,255,255,45'
 
 local STYLES = { 'Acrylic', 'Tinted', 'Clear', 'Solid', 'Gradient', 'Outline', 'None' }
 local COLORED = { Tinted = true, Clear = true, Solid = true, Gradient = true }     -- styles that use BackgroundColor
+local SIDES = { 'Left', 'Top', 'Right', 'Bottom' }           -- BackgroundBorder
 local COLORS = {               -- BackgroundColor, BackgroundColor2
     { 'Graphite', '24,24,30', '62,48,92' },   { 'Black', '0,0,0', '44,44,50' },
     { 'Midnight', '14,22,44', '32,60,110' },  { 'Ocean', '8,36,48', '14,86,102' },
@@ -335,6 +336,34 @@ local function pageBackground(y)
     end)
     y = y + 72
 
+    -- Rounded corners always have the line on all sides, so the sides are only for square ones
+    text(LEFT, y, 'Border')
+    local round, border = get('BackgroundCorners') == 'Round', get('BackgroundBorder')
+    text(LEFT + 112, y, (style == 'Clear' or style == 'Outline') and style .. ' can only show the round border.'
+        or style == 'None' and 'The style None has no border.'
+        or not round and border == 'Bottom' and 'Windows does not draw the line at the bottom alone, add another side.'
+        or 'Round has a line and a shadow on all sides. The others have square corners.', { color = DIM, size = 8 })
+    local sides, count = {}, 0
+    for _, side in ipairs(SIDES) do
+        sides[side] = not round and (border == 'All' or border:find(side, 1, true) ~= nil)
+        if sides[side] then count = count + 1 end
+    end
+    local current = round and 'Round' or count == #SIDES and 'All' or count == 0 and 'None'
+    local x = choice(LEFT, y + 28, { 'Round', 'Round', 'All', 'All', 'None', 'None' }, current, function(name)
+        change(name == 'Round' and { BackgroundCorners = name } or { BackgroundCorners = 'Square', BackgroundBorder = name }, 'all')
+    end) + 22
+    for _, side in ipairs(SIDES) do
+        button(x, y + 28, widthOf(side), 24, side, sides[side], function()
+            local list = {}
+            for _, name in ipairs(SIDES) do
+                if sides[name] ~= (name == side) then list[#list + 1] = name end
+            end
+            change({ BackgroundCorners = 'Square', BackgroundBorder = #list == #SIDES and 'All' or #list == 0 and 'None' or table.concat(list, ' | ') }, 'all')
+        end, { tip = 'Line and shadow on this side' })
+        x = x + widthOf(side) + 6
+    end
+    y = y + 72
+
     local used = COLORED[style] or COLORED[details]
     text(LEFT, y, 'Color')
     text(LEFT + 112, y, used and 'The second color is for Gradient.' or 'Used by Tinted, Clear, Solid and Gradient.', { color = DIM, size = 8 })
@@ -414,7 +443,7 @@ end
 
 local PAGES = {
     { 'Skins', pageSkins },
-    { 'Background', pageBackground, reset = function() resetPage({ 'BackgroundStyle', 'DetailsBackgroundStyle', 'BackgroundColor', 'BackgroundColor2' }) end },
+    { 'Background', pageBackground, reset = function() resetPage({ 'BackgroundStyle', 'DetailsBackgroundStyle', 'BackgroundCorners', 'BackgroundBorder', 'BackgroundColor', 'BackgroundColor2' }) end },
     { 'General', pageGeneral, reset = function()
         local names = { 'FontShift', 'FontShiftCenter' }
         for _, s in ipairs(GENERAL) do if not s.place then names[#names + 1] = s[1] end end

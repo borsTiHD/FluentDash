@@ -24,6 +24,15 @@ DetailsBackgroundStyle=#BackgroundStyle#
 BackgroundColor=24,24,30
 BackgroundColor2=62,48,92
 
+;Corners and border of all skins and details windows.
+;  Round       = rounded corners, Windows draws a thin line and a shadow on all sides (Windows 11)
+;  Square      = square corners, with a line and a shadow on the sides in BackgroundBorder
+BackgroundCorners=Round
+;Only for Square: All, None or some of the sides, e.g. Left | Right. The line is one pixel outside of the skin.
+;Windows does not draw Bottom alone, only together with another side.
+;Clear, Outline and None cannot show it, because Windows only draws it together with the blur.
+BackgroundBorder=All
+
 ;-- FONTS --
 
 ;Can be chosen in the settings window. Bahnschrift is part of Windows 10 and 11, Segoe UI Variable Display of Windows 11.
