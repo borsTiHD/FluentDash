@@ -46,10 +46,11 @@ Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (
 
 - `@Resources\Background\Background.inc` has the meter `[Background]` and the FrostedGlass measure of all skins and details windows. A skin only sets `BackgroundWidth` and `BackgroundHeight` and includes it in `[Variables]`, before other files with meters, because the background has to be drawn first. Scripts change the size with `!SetVariable BackgroundHeight`, not with options of the meter.
 - The look is `BackgroundStyle` in `Variables.inc` (`DetailsBackgroundStyle` for the details windows), the name of a file in `@Resources\Background\Styles`. A style only has the options that differ from `Background.inc`, they overwrite the ones there. An unknown name looks like `Acrylic`.
-- A style without blur uses the command `DisableBlur`, not `Type=None`. With `Type=None` the plugin (1.1.3) ignores `Corner`, and Windows keeps the corners and the thin line of the previous style until the skin is loaded again.
+- The styles need FrostedGlass 1.2.0 (fork of KazukiGames82). A style without blur uses `Type=None` or `Type=Backdrop`, not the command `DisableBlur`, which also removes the round corners since 1.1.4. Version 1.1.3 ignores `Corner` with `Type=None` and does not know `Backdrop`.
+- The DLLs of 1.2.0 are debug builds of the author (2 MB, no other files needed). The source of the main branch is newer than the release and differs, read the commits of December 2024 for 1.2.0.
 - The rounded corners and the thin line come from Windows (`Corner=Round`), they have the same size at every zoom.
 - `BackgroundCorners` is the name of a file in `@Resources\Background\Corners` (`Round`, `Square`), `BackgroundBorder` the `Border` option of the plugin for `Square`. With round corners Windows ignores `Border` and always draws the line on all sides. The settings window shows both as one row.
-- Windows only draws `Border` together with the blur. So `Solid` and `Gradient` use `OnUpdateAction=#HideBlur#`, which is empty for `Square`: the blur stays on below their color. `Clear` and `None` have no border with square corners, `Outline` is always round.
+- Windows only draws `Border` with a blurred (`Acrylic`) or an opaque background (`Backdrop`). So `Solid` and `Gradient` use `Type=Backdrop`, which their color covers. `Clear` and `None` have no border with square corners, `Outline` is always round.
 - `Border=Bottom` alone shows nothing, that comes from Windows (all other combinations work). The settings window has a hint for it.
 - The settings window itself always has `Solid` and `Round`.
 

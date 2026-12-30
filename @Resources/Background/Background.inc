@@ -14,7 +14,10 @@ DynamicVariables=1
 [FrostedGlass]
 Measure=Plugin
 Plugin=FrostedGlass
+;Types: Acrylic = blur, Backdrop = opaque without blur, None. All of them can have round corners
 Type=Acrylic
+;Acrylic needs a color that is not completely transparent
+Backdrop=0,0,0,1
 UpdateDivider=-1
 
 [Variables]

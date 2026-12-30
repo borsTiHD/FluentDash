@@ -30,7 +30,7 @@ BackgroundColor2=62,48,92
 BackgroundCorners=Round
 ;Only for Square: All, None or some of the sides, e.g. Left | Right. The line is one pixel outside of the skin.
 ;Windows does not draw Bottom alone, only together with another side.
-;Clear, Outline and None cannot show it, because Windows only draws it together with the blur.
+;Clear, Outline and None cannot show it, because Windows only draws it with a blurred or an opaque background.
 BackgroundBorder=All
 
 ;-- FONTS --
