@@ -29,7 +29,7 @@ $OutDir = (New-Item -ItemType Directory -Force -Path $OutDir).FullName
 $target = Join-Path $OutDir "${name}_$Version.rmskin"
 
 # Only for development, not needed by the skins
-$exclude = '^(\.github/|\.gitignore$|\.gitattributes$|AGENTS\.md$|docs/|scripts/)'
+$exclude = '^(\.github/|\.gitignore$|\.gitattributes$|AGENTS\.md$|docs/|scripts/|tests/)'
 # These DLLs go to Plugins\, the installer of Rainmeter copies them to the right place
 $plugin = '^@Resources/RedistrutablePlugin/(32|64)-bit/([^/]+\.dll)$'
 
