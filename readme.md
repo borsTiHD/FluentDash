@@ -1,5 +1,12 @@
-Original by: https://github.com/Mazeby/FluentDash  
-Adapted to my own needs :)
+# FrostDash
+
+A collection of [Rainmeter](https://www.rainmeter.net/) skins with a frosted glass look: CPU, GPU, RAM, network, drives, cooling, batteries, weather, music, date and notes.
+
+## Based on FluentDash
+
+FrostDash started as an adaptation of **[FluentDash](https://github.com/maze404/FluentDash) by [maze404](https://github.com/maze404)** (formerly Mazeby). Most of it has been rewritten or added since then, but the idea and the look come from there. Thank you for the great work and for sharing it! If you like FrostDash, please have a look at the original too.
+
+It has a name of its own so that nobody mistakes it for the original. FrostDash is not made or supported by maze404, so please report problems with it here and not there.
 
 ## Requirements
 
@@ -26,7 +33,7 @@ A gray ring is a device that is switched off or asleep, with its last known valu
 
 ## Settings
 
-Right-click any skin and choose `FluentDash settings`. The window turns skins and their parts on or off and changes the background, the update rate, the distances and the limits for yellow and red. Changes are visible at once. If the entry does nothing, choose Refresh all in the menu of the tray icon once.
+Right-click any skin and choose `FrostDash settings`. The window turns skins and their parts on or off and changes the background, the update rate, the distances and the limits for yellow and red. Changes are visible at once. If the entry does nothing, choose Refresh all in the menu of the tray icon once.
 
 Everything you set, also hidden parts and the place for the weather, is saved in `UserSettings.inc`. Its values replace the ones in `Variables.inc`. Sensor IDs, drives, the ping target and other options for your hardware are only in `Variables.inc`.
 

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). Each subfolder is one widget skin. Config only — no build, test, or lint tooling; verification is manual (reload the skin in Rainmeter).
+Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (maze404 was formerly Mazeby). Each subfolder is one widget skin. Config only — no build, test, or lint tooling; verification is manual (reload the skin in Rainmeter).
 
 ## Layout & wiring
 
@@ -102,7 +102,7 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 - Everything the windows have in common is in `@Resources\Details`: `Details.inc` (options of the window, background, styles, footer), `Details.lua` (show, hide, place, zoom, highest values, formats) and `LibreHardwareMonitor.inc` (one download of `data.json`). A window only has its measures, its meters and a script with `show()` and `Update()`.
 - The info button calls `D.toggle()`, `OnUnfocusAction` of the dash and of the window call `D.unfocus()` after a short delay, because a click on the window takes the focus from the dash before the click arrives. Do not use `!ToggleFade` directly, the script has to know whether the window is visible.
 - `NETdash.lua`, `Drives.lua` and `Cooling.lua` send their values to the window (`Send.lua` calls `Receive()` there), so the FRITZ!Box is asked and the drives are searched only once. Scripts cannot share variables, every script has its own Lua state.
-- The size is the zoom of Rainmeter, the mouse wheel changes it for all windows (group `FluentDetails`) without a refresh (a refresh would clear graphs and highest values). A window that does not fit on the screen opens smaller and gets its size back on a larger one. `$MouseX$`, `SKIN:GetW()` and all positions in the skin are without zoom, only the size on the screen has to be multiplied.
+- The size is the zoom of Rainmeter, the mouse wheel changes it for all windows (group `FrostDetails`) without a refresh (a refresh would clear graphs and highest values). A window that does not fit on the screen opens smaller and gets its size back on a larger one. `$MouseX$`, `SKIN:GetW()` and all positions in the skin are without zoom, only the size on the screen has to be multiplied.
 - The pin (`D.pin()`) keeps a window open and makes it draggable. Closing the window removes the pin.
 - The windows only have mouse actions for the whole skin, `D.click()` finds the buttons by position.
 - Graphs of speeds use `AutoScale=1`, their height only shows the course. All other graphs have a fixed range.
@@ -200,7 +200,7 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 
 ## License
 
-- Own work is CC BY-NC-SA 4.0 (`LICENSE`), a new skin gets `License= CC BY-NC-SA 4.0` in `[Metadata]`. The MIT notice of the original in `licenses` has to stay. Name parts of others in the section `License` of `readme.md`.
+- Own work is CC BY-NC-SA 4.0 (`LICENSE`), a new skin gets `Name=FrostDash`, `Author= borsTiHD` and `License= CC BY-NC-SA 4.0` in `[Metadata]`. The MIT notice of the original in `licenses` has to stay, also the credit to FluentDash by maze404 in `Information=` of every skin, at the bottom of the settings window and at the top of `readme.md`. Name parts of others in the section `License` of `readme.md`.
 - `SF-Pro*` in `@Resources\Fonts` belongs to Apple and is in `.gitignore`, never commit it. Only add fonts with a license that allows passing them on.
 
 ## Conventions
