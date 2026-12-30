@@ -46,7 +46,7 @@ To change something later, right-click any skin and choose `FrostDash settings`.
 | [Skins](docs/skins.md) | Pictures of every skin and its details window |
 | [Customization](docs/customization.md) | Backgrounds, borders, graphs, fonts, size and arrangement |
 | [Setup](docs/setup.md) | Sensors, batteries, FRITZ!Box, water cooler, updates and help with problems |
-| [Releasing](docs/releasing.md) | For maintainers: building and publishing the package |
+| [Tests and releases](docs/releasing.md) | For maintainers: testing, building and publishing the package |
 
 FrostDash is not made or supported by maze404, so please report problems [here](https://github.com/borsTiHD/FrostDash/issues) and not there.
 

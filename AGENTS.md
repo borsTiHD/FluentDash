@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (maze404 was formerly Mazeby). Each subfolder is one widget skin. No test or lint tooling; verification is manual (reload the skin in Rainmeter). `scripts` builds the installable package (see Releases).
+Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (maze404 was formerly Mazeby). Each subfolder is one widget skin. `scripts\test.ps1` runs the tests (see Tests), the look has to be checked by hand (reload the skin in Rainmeter). `scripts` also builds the installable package (see Releases).
 
 ## Layout & wiring
 
@@ -214,9 +214,19 @@ Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (
 - Sensor IDs / instances are bound to this machine's hardware; after a hardware change they must be re-read from HWiNFO (see commits "New GPU installed with new sensor id's"). HWiNFO must be running with shared memory enabled or those measures return nothing.
 - `@Resources\RedistrutablePlugin\{32,64}-bit\HWiNFO.dll` is the plugin that must be installed into Rainmeter's `Plugins\` directory for HWiNFO measures to work.
 
+## Tests
+
+- `scripts\test.ps1` runs all groups in about 40 seconds, `scripts\test.ps1 Static, Lua` only some. Run it after every change. It has to work in Windows PowerShell 5.1 and PowerShell 7. `tests` is not part of the package.
+- `Static` (`tests\Static.ps1`): encoding, sections and options that exist twice, includes, variables, styles, metadata, private files, links of the documentation.
+- `Lua` (`tests\lua`): results of the scripts. Every `*.test.lua` is found by itself, `Run.lua` describes `T`, `Skin.lua` is a skin that only remembers bangs, `Data.lua` has the answers of the services. Copy their format from a real answer, with made-up values. A new calculation or a fixed bug gets a test.
+- `Load` (`tests\load`): loads all skins with both sensor sources, opens the details windows, toggles all parts and opens all pages of the settings window. Every `ERRO` and `WARN` in the log counts, exceptions are in `$expected` (`test.ps1`). New skins and parts are found by themselves, a new page of the settings window needs a line in `PAGES` (`Test.lua`).
+- `Lua` and `Load` run in a second, hidden Rainmeter with a copy of the skins in the temp folder (`tests\Rainmeter.ps1`). Never use `Rainmeter.exe !Bang` in tests, it could reach the Rainmeter of the user.
+- Not tested: the look, values of real sensors and devices, downloads of the weather.
+- `.github\workflows\test.yml` runs them for every pull request, on `main` and before a release. The version of Rainmeter and its checksum are set there.
+
 ## Releases
 
-- `scripts\release.ps1 major|minor|patch|<version>` checks `main`, sets the tag `v<version>` and pushes it. The tag starts `.github\workflows\release.yml`, which runs `scripts\build.ps1` and publishes the release. Never set a tag or run the release script without being asked, `-DryRun` only checks.
+- `scripts\release.ps1 major|minor|patch|<version>` checks `main`, sets the tag `v<version>` and pushes it. The tag starts `.github\workflows\release.yml`, which runs the tests and `scripts\build.ps1` and publishes the release. Never set a tag or run the release script without being asked, `-DryRun` only checks.
 - `build.ps1` packs the files tracked by git. Files that are only for development belong into `$exclude`. It has to work in Windows PowerShell 5.1 and PowerShell 7.
 - `Version=` in `[Metadata]` is only set in the package, do not change it in the skins. Every `.ini` needs this line.
 - The package has `MergeSkins=1`, otherwise an update would remove the notes and `UserSettings.inc`. So files that were removed from the repository stay in existing installations, and `Variables.inc` is always replaced.

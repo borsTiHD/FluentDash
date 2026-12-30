@@ -1,0 +1,53 @@
+name: Test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # The release only starts after the tests
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  # To update: gh release view <tag> --repo rainmeter/rainmeter --json assets (digest)
+  RAINMETER_URL: https://github.com/rainmeter/rainmeter/releases/download/v5.0.3.5430/Rainmeter-5.0.3.exe
+  RAINMETER_SHA256: 345e43af764ce81d743894d0e9f6e618810cf4cd4b3879ec44f77268e7b42a5f
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Files
+        run: ./scripts/test.ps1 Static
+
+      - name: Package
+        if: ${{ !cancelled() }}
+        run: ./scripts/test.ps1 Package
+
+      - name: Install Rainmeter
+        id: rainmeter
+        if: ${{ !cancelled() }}
+        run: |
+          $installer = "$env:RUNNER_TEMP\Rainmeter.exe"
+          Invoke-WebRequest $env:RAINMETER_URL -OutFile $installer -MaximumRetryCount 3 -RetryIntervalSec 5
+          if ((Get-FileHash $installer).Hash -ne $env:RAINMETER_SHA256) { throw 'The installer of Rainmeter is not the expected file.' }
+          $folder = "$env:RUNNER_TEMP\Rainmeter"
+          Start-Process $installer "/S /PORTABLE=1 /RESTART=0 /D=$folder" -Wait
+          if (-not (Test-Path "$folder\Rainmeter.exe")) { throw 'Rainmeter was not installed.' }
+          "path=$folder\Rainmeter.exe" >> $env:GITHUB_OUTPUT
+
+      - name: Scripts
+        if: ${{ !cancelled() && steps.rainmeter.outcome == 'success' }}
+        run: ./scripts/test.ps1 Lua -Rainmeter '${{ steps.rainmeter.outputs.path }}'
+
+      - name: Skins
+        if: ${{ !cancelled() && steps.rainmeter.outcome == 'success' }}
+        run: ./scripts/test.ps1 Load -Rainmeter '${{ steps.rainmeter.outputs.path }}'
