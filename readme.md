@@ -24,6 +24,12 @@ A gray ring is a device that is switched off or asleep, with its last known valu
 
 Parts of most skins can be hidden, e.g. the graph, the top programs or the forecast: right-click the skin and choose `Show or hide ...`. Your choice is saved in `Parts.txt`, delete the file and refresh the skins to show everything again. The details windows always show everything.
 
+## Background
+
+`BackgroundStyle` in `Variables.inc` sets the background of all skins: `Acrylic` (blurred desktop), `Tinted` (blurred and darkened), `Clear` (darkened, no blur), `Solid`, `Gradient`, `Outline` (only a thin line) or `None`. The colors are `BackgroundColor` and `BackgroundColor2`. The details windows can have another style (`DetailsBackgroundStyle`). Refresh all skins afterwards (tray icon > Refresh all).
+
+For a style of your own, copy a file in `@Resources/Background/Styles` and use its name as `BackgroundStyle`.
+
 ## Arranging
 
 Skins keep a fixed distance: drop a skin near another one or near the edge of the screen and it moves to the right place. If a skin gets smaller or larger, the skins right below it follow. Set the distance with `SnapGap` in `Variables.inc` (pixels, refresh the skins afterwards). To place the skins freely, right-click any of them and choose `Turn snapping off`.

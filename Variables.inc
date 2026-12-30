@@ -1,5 +1,26 @@
 [Variables]
 
+;-- BACKGROUND --
+
+;Look of the background of all skins. Refresh all skins after changing it (tray icon > Refresh all).
+;  Acrylic     = blurred desktop
+;  Tinted      = blurred desktop, darkened with BackgroundColor (easier to read on a bright desktop)
+;  Clear       = the desktop without blur, darkened with BackgroundColor
+;  Solid       = only BackgroundColor
+;  Gradient    = from BackgroundColor to BackgroundColor2
+;  Outline     = only a thin line around the skin
+;  None        = no background at all
+;Every name is a file in @Resources\Background\Styles, a copy with a new name is a style of your own.
+BackgroundStyle=Acrylic
+
+;Details windows open in front of other programs, so Clear, Outline and None are hard to read there.
+;Choose another style for them if you use one of these, e.g. Solid.
+DetailsBackgroundStyle=#BackgroundStyle#
+
+;Colors of the styles. The text is white, so they should be dark.
+BackgroundColor=24,24,30
+BackgroundColor2=62,48,92
+
 ;-- FONTS --
 
 Font=SF Pro Display

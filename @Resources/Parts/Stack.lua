@@ -4,7 +4,7 @@
 --   Parts    = name, upper and lower edge of every part from top to bottom: GPUShowTemps 164 179 | GPUShowTop 256 326
 --   OnToggle = actions after a part was shown or hidden (optional)
 -- The name of a part is the one in Parts.txt and the group of its meters. Their Y has to be a plain number.
--- The meter [Background] (Shape or Image) sets the height of the skin.
+-- The variable BackgroundHeight sets the height of the skin.
 
 local GAP = 7                  -- smallest distance between two parts that are not next to each other with all parts
 local P
@@ -63,11 +63,7 @@ function Layout()
         neighbor = visible
     end
     local result = full and height or bottom + height - parts[#parts].bottom
-    if sections.Background.Shape then
-        SKIN:Bang('!SetOption', 'Background', 'Shape', (sections.Background.Shape:gsub('^(Rectangle 0,0,%d+,)%d+', '%1' .. result)))
-    else
-        SKIN:Bang('!SetOption', 'Background', 'H', result)
-    end
+    SKIN:Bang('!SetVariable', 'BackgroundHeight', result)
 end
 
 -- true: the skin needs its full height for something else

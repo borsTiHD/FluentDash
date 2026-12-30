@@ -23,13 +23,20 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 - Bar, Histogram and Image meters must not have `AntiAlias=1`. Without it Rainmeter puts their edges on whole pixels at every zoom, with it they get blurry.
 - `Fan<n>Area` in `COOLINGdash` is invisible and only carries the tooltip for the name, value and bar of a fan.
 
+## Background
+
+- `@Resources\Background\Background.inc` has the meter `[Background]` and the FrostedGlass measure of all skins and details windows. A skin only sets `BackgroundWidth` and `BackgroundHeight` and includes it in `[Variables]`, before other files with meters, because the background has to be drawn first. Scripts change the size with `!SetVariable BackgroundHeight`, not with options of the meter.
+- The look is `BackgroundStyle` in `Variables.inc` (`DetailsBackgroundStyle` for the details windows), the name of a file in `@Resources\Background\Styles`. A style only has the options that differ from `Background.inc`, they overwrite the ones there. An unknown name looks like `Acrylic`.
+- A style without blur uses the command `DisableBlur`, not `Type=None`. With `Type=None` the plugin (1.1.3) ignores `Corner`, and Windows keeps the corners and the thin line of the previous style until the skin is loaded again.
+- The rounded corners and the thin line come from Windows (`Corner=Round`), they have the same size at every zoom.
+
 ## Parts that can be hidden
 
 - Parts of a skin are shown or hidden with its context menu, without a refresh. They are saved in `Parts.txt` as `<Skin>Show<Part>=0` or `1`, everything that is not in this file is visible. It is the choice of the user and in `.gitignore`, never commit it. The details windows always show everything. `MUSICdash`, `NOTESdash` and `BATTERYdash` have no such parts.
 - `@Resources\Parts\Parts.lua` reads and saves this file for all scripts.
 - `GPUdash`, `RAMdash`, `NETdash`, `DATEdash` and `WEATHERdash` only list their parts in `measureParts` (`@Resources\Parts\Stack.lua`): name, upper and lower edge. The name is the one in `Parts.txt` and the group of the meters. Their `Y` has to be a plain number, in the meter or in its style. A new meter in a part only needs the group.
 - `CPUdash`, `COOLINGdash` and `SSDdash` place their meters in their own script (`Toggle()`).
-- `[Background]` needs an alpha of at least 1 (`0,0,0,1`). With 0 clicks go through the skin and it has no context menu there.
+- The background needs an alpha of at least 1 (`0,0,0,1`), also in a new style. With 0 clicks go through the skin and it has no context menu there.
 - Hidden meters keep the skin large, so the scripts move them to the top. This needs `DynamicWindowSize=1`.
 - `SSDdash`: with a hidden activity line a problem of a drive is shown instead of the free space.
 

@@ -364,7 +364,7 @@ local function showFans()
     end
     local height = top - 6 + math.max(1, math.ceil(math.min(#lines, FANS) / 2)) * 24 + 10
     if not P.shown('CoolingShowFans') then height = P.shown('CoolingShowTemps') and 152 or 60 end
-    set('Background', 'H', tostring(height))
+    SKIN:Bang('!SetVariable', 'BackgroundHeight', height)
 end
 
 -- The biggest problem of all sensors is shown in the title. A yellow temperature has to last, the CPU has short peaks.

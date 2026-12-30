@@ -27,26 +27,13 @@ OnUnfocusAction=[!Delay 50][!CommandMeasure measureDetails "D.unfocus()" "#ROOTC
 @IncludeSensors=#@#Sensors\#SensorSource#\Drives.inc
 ;-- Space and activity of the drives --
 @IncludeMeasures=#ROOTCONFIGPATH#SSDdash\DriveMeasures.inc
+;-- Size of the skin, the look is the same for all skins (BackgroundStyle in Variables.inc) --
+;Drives.lua changes both and the position of the drives. Hidden drives stay in the corner, otherwise they would enlarge the window.
+BackgroundWidth=(40 + #Columns# * #DriveWidth# + (#Columns# - 1) * #DriveGap#)
+BackgroundHeight=93
+@IncludeBackground=#@#Background\Background.inc
 ;-- Fixed distance to the other skins --
 @IncludeSnap=#@#Snap\Snap.inc
-
-[Background]
-;This is only used to get the same border width around the entire widget, it does not have any other visual purpose except this.
-;Drives.lua sets the size, also the position of the drives. Hidden drives stay in the corner, otherwise they would enlarge the window.
-Meter=Image
-SolidColor=0,0,0,1
-W=(40 + #Columns# * #DriveWidth# + (#Columns# - 1) * #DriveGap#)
-H=93
-
-;------------------------
-;--------PLUGINS---------
-;------------------------
-
-[FrostedGlass]
-Measure=Plugin
-Plugin=FrostedGlass
-Type=Acrylic
-Corner=Round
 
 ;------------------------
 ;-------MEASURES---------

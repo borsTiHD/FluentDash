@@ -194,7 +194,7 @@ return function(SKIN)
     end
 
     local function resize()
-        D.set('Background', 'Shape', string.format('Rectangle 0,0,%.0f,%.0f | Fill Color 0,0,0,1 | StrokeWidth 0', width, height))
+        SKIN:Bang('!SetVariable', 'BackgroundHeight', string.format('%.0f', height))
         SKIN:Bang('!UpdateMeter', 'Background')
         SKIN:Bang('!ShowMeter', 'Background')     -- makes Rainmeter check the window size
     end

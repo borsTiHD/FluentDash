@@ -87,7 +87,7 @@ local function layout()
         end
     end
     if P.shown('CPUShowTop') then SKIN:Bang('!ShowMeterGroup', 'Top') end
-    set('Background', 'Shape', 'Rectangle 0,0,360,' .. bottom + 14 .. ' | Fill Color 0,0,0,1 | StrokeWidth 0')
+    SKIN:Bang('!SetVariable', 'BackgroundHeight', bottom + 14)
 end
 
 -- Context menu: shows or hides a part (CPUShowCores or CPUShowTop) and remembers it. Without a refresh, so the history is kept.
