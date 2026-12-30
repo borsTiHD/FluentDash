@@ -12,12 +12,18 @@ It has a name of its own so that nobody mistakes it for the original. FrostDash 
 
 These skins are made for [Rainmeter 5](https://www.rainmeter.net/) or newer (tested with 5.0.3 on Windows 11). They do not work properly with Rainmeter 4.5 and older: special characters such as `°` are shown wrong, and the size of the skins uses the zoom of Rainmeter 5.
 
+## Installation
+
+Download the `.rmskin` file of the [latest release](https://github.com/borsTiHD/FrostDash/releases/latest) and open it. Rainmeter installs the skins and the plugins they need, then the settings window opens, where you turn on the skins you want.
+
+An update works the same way. Your notes and settings are kept, but `Variables.inc` is replaced. So put values that you change by hand (sensor IDs, drives, ...) into `UserSettings.inc` in the folder of FrostDash, below `[Variables]`. They win over the ones in `Variables.inc`.
+
 ## Sensors
 
 CPUdash, GPUdash, SSDdash, COOLINGdash and RAMdash (temperature only) can read their sensors from two sources. Set `SensorSource` in `Variables.inc` and refresh the skins:
 
 - `LibreHardwareMonitor`: needs [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) with its web server running (Options > Remote Web Server > Run, port 8085), no plugin.
-- `HWiNFO`: needs HWiNFO with shared memory support enabled and the HWiNFO plugin (`@Resources/RedistrutablePlugin`).
+- `HWiNFO`: needs HWiNFO with shared memory support enabled and the HWiNFO plugin (part of the `.rmskin` file, in this repository in `@Resources/RedistrutablePlugin`).
 
 The sensor IDs in `Variables.inc` depend on your hardware. For LibreHardwareMonitor you find them at http://localhost:8085/data.json (`SensorId`). If an ID does not exist, its value stays 0 and the Rainmeter log names it. CPUdash, SSDdash and COOLINGdash find their sensors by themselves with LibreHardwareMonitor. CPUdash adapts to the number and kind of cores of the CPU, SSDdash and COOLINGdash show new drives and fans.
 
@@ -66,6 +72,16 @@ The page `General` of the settings changes the font of all skins:
 
 For any other installed font, set its name as `Font` in `Variables.inc`, `FontShift` and `FontShiftCenter` to 0 and refresh all skins.
 
+## Releases
+
+For maintainers: `scripts/release.ps1` checks that `main` is clean and pushed, then sets and pushes the next version tag. GitHub builds the `.rmskin` file and publishes the release.
+
+```powershell
+.\scripts\release.ps1 patch          # or minor, major, 1.2.3, 1.3.0-beta.1
+.\scripts\release.ps1 patch -DryRun  # only the checks
+.\scripts\build.ps1 1.2.3            # only build the package, into dist
+```
+
 ## License
 
 The changes and new skins of this repository are licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (see `LICENSE`): you may use, change and share them if you name the authors, do not use them commercially and share your changes under the same license.
@@ -76,6 +92,7 @@ Not covered by this license:
 
 - Fonts in `@Resources/Fonts`: Inter, (c) 2016 The Inter Project Authors, and Figtree, (c) 2022 The Figtree Project Authors, both SIL Open Font License 1.1 (see `licenses`)
 - `HWiNFO.dll` in `@Resources/RedistrutablePlugin`: Rainmeter plugin for HWiNFO, (c) 2012 Nick Connors
+- `FrostedGlass.dll` in `@Resources/RedistrutablePlugin`: Rainmeter plugin [FrostedGlass](https://github.com/TheAzack9/FrostedGlass), (c) 2021 theAzack9, khanhas
 - `@Resources/HWiNFOSharedMemoryViewer.exe`: helper for the sensor IDs of HWiNFO, belongs to its author
 - Weather data: [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0), free for private use
 - Postal codes: [zippopotam.us](https://api.zippopotam.us/), data of [GeoNames](https://www.geonames.org/) (CC BY 4.0)
