@@ -72,7 +72,7 @@ function Line()
     set('measureTotalUp', number(xml, 'X_AVM_DE_TotalBytesSent64') or 0)
     if syncDown > 0 then
         local kind = xml:match('<NewX_AVM_DE_WANAccessType>(%w+)<') or 'NETWORK'
-        meter('NETtitle', string.format('%s: %.1f down | %.1f up Mbit/s', kind, syncDown / 1e6, syncUp / 1e6), 'textColorDark')
+        meter('NETtitle', string.format('%s: %.0f down | %.0f up Mbit/s', kind, syncDown / 1e6, syncUp / 1e6), 'textColorDark')
     end
 end
 

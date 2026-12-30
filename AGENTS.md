@@ -23,6 +23,12 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 - Which skins are loaded is read from `Rainmeter.ini` (`Active=` is the number of the `.ini` file in its folder, so the order of `layouts` matters).
 - After the folder was added, Rainmeter needs `!RefreshApp` (tray icon > Refresh all) before the window can open.
 
+## Font
+
+- All texts use `#Font#`, only icons use `Segoe MDL2 Assets`. The user chooses it in the settings window (`FONTS` in `Settings.lua`), the default is Bahnschrift.
+- A new text has to fit in every font of the list. `Inter` is the widest, check it with that. In the details windows a value next to a long label has `X=5R` instead of a fixed position.
+- Only Regular is used. A new font needs its file in `@Resources\Fonts`, its license in `licenses`, a line in `FONTS` and one in `readme.md`.
+
 ## Update rate
 
 - All skins use `Update=#SkinUpdate#` from `Variables.inc` (exception: `NOTESdash` has `Update=-1`, it only changes on input). Do not set a rate in a skin and do not go below 1000 ms. Slow down expensive measures with `UpdateDivider` (or `UpdateRate` for WebParser and PingPlugin).

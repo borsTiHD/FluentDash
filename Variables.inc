@@ -26,14 +26,13 @@ BackgroundColor2=62,48,92
 
 ;-- FONTS --
 
-Font=SF Pro Display
-;Font=Century Gothic
+;Can be chosen in the settings window. Bahnschrift is part of Windows 10 and 11, Segoe UI Variable Display of Windows 11.
+;Inter, Inter Display and Figtree are in @Resources\Fonts, files there are loaded without installing them.
+;Any other installed font works as well.
+Font=Bahnschrift
 
 fontSize=12
 fontSizeSmaller=10
-
-;Font files in @Resources\Fonts are loaded without installing them. SF Pro Display is not included,
-;because Apple does not allow passing it on. Without it choose another font, e.g. Segoe UI Variable Display.
 
 ;-- COLORS --
 

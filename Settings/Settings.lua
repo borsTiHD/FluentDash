@@ -39,10 +39,15 @@ local SKINS = {
     { 'NOTESdash', 'NOTESdash.ini', 'Notes' },
 }
 
+-- Value of Font, name. The files are in @Resources\Fonts, Bahnschrift and Segoe UI Variable are part of Windows
+local FONTS = { 'Bahnschrift', 'Bahnschrift', 'Segoe UI Variable Display', 'Segoe UI', 'Inter', 'Inter', 'Inter Display', 'Inter Display', 'Figtree', 'Figtree' }
+local SF_PRO = 'Fonts\\SF-Pro-Display-Regular.otf'   -- not part of the project, only listed if the user has the file
+
 local SENSORS = { 'CPUdash', 'GPUdash', 'RAMdash', 'SSDdash', 'COOLINGdash' }
 
 -- skins = folders that are refreshed after a change, 'all' or a function that applies the value
 local GENERAL = {
+    { 'Font', 'Font', choice = FONTS, skins = 'all' },
     { 'Snap', 'Keep a fixed distance between the skins', snap = true },
     { 'SnapGap', 'Distance between the skins', min = 0, max = 60, step = 4, unit = ' px',
         skins = function(value) SKIN:Bang('!SetVariableGroup', 'SnapGap', value, 'FluentDash') end },
@@ -202,6 +207,7 @@ local function text(x, y, value, options)
     set(meter, 'StringAlign', (options.align or 'Left') .. 'Center')
     set(meter, 'FontColor', options.color or WHITE)
     set(meter, 'FontSize', options.size or 10)
+    set(meter, 'FontFace', get('Font'))     -- this window is not refreshed
 end
 
 -- shapes(over) returns the shapes of the box, over = the mouse is over it. y is the center of the line.
@@ -495,6 +501,11 @@ function Initialize()
     U = dofile(SKIN:GetVariable('@') .. 'UserSettings.lua')(SKIN)
     P = dofile(SKIN:GetVariable('@') .. 'Parts\\Parts.lua')(SKIN)
     root, rootConfig = SKIN:GetVariable('ROOTCONFIGPATH'), SKIN:GetVariable('ROOTCONFIG')
+    local file = io.open(SKIN:GetVariable('@') .. SF_PRO, 'rb')
+    if file then
+        file:close()
+        FONTS[#FONTS + 1], FONTS[#FONTS + 2] = 'SF Pro Display', 'SF Pro'
+    end
 end
 
 function Update()
