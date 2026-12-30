@@ -44,6 +44,8 @@ local FONTS = { 'Bahnschrift', 'Bahnschrift', 'Segoe UI Variable Display', 'Sego
 local FONT_SHIFT = { Bahnschrift = { 0.215, 0.08 } }  -- FontShift and FontShiftCenter in Variables.inc, 0 for all others
 local SF_PRO = 'Fonts\\SF-Pro-Display-Regular.otf'   -- not part of the project, only listed if the user has the file
 
+local ORIGINAL = 'https://github.com/maze404/FluentDash'     -- the skins are based on it, the credit has to stay
+
 local SENSORS = { 'CPUdash', 'GPUdash', 'RAMdash', 'SSDdash', 'COOLINGdash' }
 
 -- skins = folders that are refreshed after a change, 'all' or a function that applies the value. also(value) = more variables to save
@@ -54,7 +56,7 @@ local GENERAL = {
     end },
     { 'Snap', 'Keep a fixed distance between the skins', snap = true },
     { 'SnapGap', 'Distance between the skins', min = 0, max = 60, step = 4, unit = ' px',
-        skins = function(value) SKIN:Bang('!SetVariableGroup', 'SnapGap', value, 'FluentDash') end },
+        skins = function(value) SKIN:Bang('!SetVariableGroup', 'SnapGap', value, 'FrostDash') end },
     { 'SkinUpdate', 'Update the skins every', min = 1000, max = 10000, step = 1000, fine = 500, skins = 'all',
         show = function(value) return string.format('%g s', value / 1000) end },
     { 'SensorSource', 'Source of the sensor values', choice = { 'LibreHardwareMonitor', 'LibreHardwareMonitor', 'HWiNFO', 'HWiNFO' }, skins = SENSORS },
@@ -148,8 +150,8 @@ function Apply()
     readActive()
     -- The details window first, the skin sends its values to it after the refresh
     if pending.all then
-        SKIN:Bang('!RefreshGroup', 'FluentDetails')
-        SKIN:Bang('!RefreshGroup', 'FluentDash')
+        SKIN:Bang('!RefreshGroup', 'FrostDetails')
+        SKIN:Bang('!RefreshGroup', 'FrostDash')
     else
         for folder in pairs(pending) do
             if active[folder] then
@@ -402,7 +404,7 @@ local function resetPage(names, withSnap)
     for _, name in ipairs(names) do values[name] = false end
     save(values)
     if withSnap and not P.shown('Snap') then P.toggle('Snap') end
-    if withSnap then SKIN:Bang('!SetVariableGroup', 'SnapGap', get('SnapGap'), 'FluentDash') end
+    if withSnap then SKIN:Bang('!SetVariableGroup', 'SnapGap', get('SnapGap'), 'FrostDash') end
     refreshLater('all')
 end
 
@@ -444,6 +446,10 @@ function draw()
     button(RIGHT - 130, bottom, 130, 24, 'Open Variables.inc', false, function()
         SKIN:Bang('["' .. SKIN:GetVariable('CONFIGEDITOR') .. '" "' .. root .. 'Variables.inc"]')
     end)
+    bottom = bottom + 32
+    box(LEFT, bottom, RIGHT - LEFT, 20, function(over) return { rounded(RIGHT - LEFT, 20, 6, over and OFF or '0,0,0,1') } end,
+        { click = function() SKIN:Bang('["' .. ORIGINAL .. '"]') end, tip = 'Opens the original on GitHub' })
+    text(WIDTH / 2, bottom, 'FrostDash by borsTiHD, based on FluentDash by maze404 (formerly Mazeby)', { color = DIM, size = 8, align = 'Center' })
 
     -- Hidden meters go to the top, otherwise they would keep the window large
     for i = 1, BOXES do

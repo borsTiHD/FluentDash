@@ -294,7 +294,7 @@ return function(SKIN)
         steps = steps - 1
         if steps > 0 or math.abs(wanted - zoom) < 0.001 or not D.visible then return end
         zoom, limited = wanted, nil
-        SKIN:Bang('!Skin:SetZoomFactor', 'Group=FluentDetails', tostring(zoom))
+        SKIN:Bang('!Skin:SetZoomFactor', 'Group=FrostDetails', tostring(zoom))
         refresh()
         place()
     end

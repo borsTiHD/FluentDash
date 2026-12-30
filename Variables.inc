@@ -1,7 +1,7 @@
 [Variables]
 
 ;Most options (background, update rate, distances, limits, ...) can also be changed in the settings window: right-click a skin and
-;choose "FluentDash settings". It saves them in UserSettings.inc, which replaces the values of this file (see the last line).
+;choose "FrostDash settings". It saves them in UserSettings.inc, which replaces the values of this file (see the last line).
 
 ;-- BACKGROUND --
 

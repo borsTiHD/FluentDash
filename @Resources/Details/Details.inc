@@ -2,7 +2,7 @@
 ;The windows run hidden. The info button of a dash shows its window, see Details.lua.
 
 [Rainmeter]
-Group=FluentDetails
+Group=FrostDetails
 AccurateText=1
 DynamicWindowSize=1
 ;Defaults for the first start: hidden and in front of the other windows

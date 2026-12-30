@@ -71,9 +71,9 @@ end
 -- Asks all skins for their position, the answers arrive before this function continues
 local function ask()
     rects = {}
-    SKIN:Bang('!SetVariableGroup', 'SnapAsker', me, 'FluentDash')
-    SKIN:Bang('!UpdateMeasureGroup', 'FluentSnap', '*')
-    SKIN:Bang('!SetVariableGroup', 'SnapAsker', '', 'FluentDash')
+    SKIN:Bang('!SetVariableGroup', 'SnapAsker', me, 'FrostDash')
+    SKIN:Bang('!UpdateMeasureGroup', 'FrostSnap', '*')
+    SKIN:Bang('!SetVariableGroup', 'SnapAsker', '', 'FrostDash')
     return rects
 end
 
