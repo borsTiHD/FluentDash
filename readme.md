@@ -51,6 +51,8 @@ Parts of most skins can be hidden, e.g. the graph, the top programs or the forec
 
 The page `Background` of the settings (or `BackgroundStyle` in `Variables.inc`) sets the background of all skins: `Acrylic` (blurred desktop), `Tinted` (blurred and darkened), `Clear` (darkened, no blur), `Solid`, `Gradient`, `Outline` (only a thin line) or `None`. The colors are `BackgroundColor` and `BackgroundColor2`. The details windows can have another style (`DetailsBackgroundStyle`). After editing `Variables.inc`, refresh all skins (tray icon > Refresh all).
 
+`Border` on the same page (`BackgroundCorners` and `BackgroundBorder`) chooses between round corners (`Round`, `Soft` with a smaller shadow, `Small`), where Windows draws a thin line and a shadow on all sides, and square corners with the line on all, none or some of the sides. `Line` (`BackgroundLine` and `BackgroundLineColor`) hides the line or changes its color. Square corners have no shadow with a color, and `Clear` and `Outline` need a color to show single sides.
+
 For a style of your own, copy a file in `@Resources/Background/Styles` and use its name as `BackgroundStyle`.
 
 ## Arranging
@@ -92,7 +94,7 @@ Not covered by this license:
 
 - Fonts in `@Resources/Fonts`: Inter, (c) 2016 The Inter Project Authors, and Figtree, (c) 2022 The Figtree Project Authors, both SIL Open Font License 1.1 (see `licenses`)
 - `HWiNFO.dll` in `@Resources/RedistrutablePlugin`: Rainmeter plugin for HWiNFO, (c) 2012 Nick Connors
-- `FrostedGlass.dll` in `@Resources/RedistrutablePlugin`: Rainmeter plugin [FrostedGlass](https://github.com/TheAzack9/FrostedGlass), (c) 2021 theAzack9, khanhas
+- `FrostedGlass.dll` in `@Resources/RedistrutablePlugin`: Rainmeter plugin [FrostedGlass 1.2.0](https://github.com/KazukiGames82/RmPlugin-FrostedGlass) by KazukiGames82, GNU General Public License 3.0 (see `licenses/FrostedGlass-GPL-3.0.txt`, the source code is in the linked repository), based on [FrostedGlass](https://github.com/TheAzack9/FrostedGlass) by theAzack9 and khanhas
 - `@Resources/HWiNFOSharedMemoryViewer.exe`: helper for the sensor IDs of HWiNFO, belongs to its author
 - Weather data: [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0), free for private use
 - Postal codes: [zippopotam.us](https://api.zippopotam.us/), data of [GeoNames](https://www.geonames.org/) (CC BY 4.0)

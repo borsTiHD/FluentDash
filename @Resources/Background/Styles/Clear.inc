@@ -1,8 +1,7 @@
-;The desktop without blur, darkened with BackgroundColor
+;The desktop without blur, darkened with BackgroundColor. Windows draws no border at square corners here
 
 [Background]
 SolidColor=#BackgroundColor#,170
 
 [FrostedGlass]
-;Not Type=None, the plugin would ignore Corner and keep the corners of the previous style
-OnUpdateAction=[!CommandMeasure FrostedGlass "DisableBlur"]
+Type=None

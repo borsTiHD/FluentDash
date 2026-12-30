@@ -15,6 +15,14 @@ local OFF, ON, OVER = '255,255,255,22', '255,255,255,75', '255,255,255,45'
 
 local STYLES = { 'Acrylic', 'Tinted', 'Clear', 'Solid', 'Gradient', 'Outline', 'None' }
 local COLORED = { Tinted = true, Clear = true, Solid = true, Gradient = true }     -- styles that use BackgroundColor
+local SIDES = { 'Left', 'Top', 'Right', 'Bottom' }           -- BackgroundBorder
+local CORNERS = {              -- BackgroundCorners, the files in @Resources\Background\Corners without Square
+    { 'Round', 'Round corners' }, { 'Soft', 'Round corners with a smaller shadow' }, { 'Small', 'Slightly round corners with a smaller shadow' },
+}
+local LINES = {                -- BackgroundLineColor
+    { 'White', '255,255,255' }, { 'Gray', '130,130,140' }, { 'Teal', '0,150,136' }, { 'Blue', '86,119,252' },
+    { 'Purple', '156,39,176' }, { 'Pink', '233,30,99' }, { 'Orange', '255,152,0' }, { 'Green', '45,210,85' },
+}
 local COLORS = {               -- BackgroundColor, BackgroundColor2
     { 'Graphite', '24,24,30', '62,48,92' },   { 'Black', '0,0,0', '44,44,50' },
     { 'Midnight', '14,22,44', '32,60,110' },  { 'Ocean', '8,36,48', '14,86,102' },
@@ -335,6 +343,63 @@ local function pageBackground(y)
     end)
     y = y + 72
 
+    -- Round corners always have the line on all sides, so the sides are only for square ones
+    text(LEFT, y, 'Border')
+    local corners, border = get('BackgroundCorners'), get('BackgroundBorder')
+    local square = corners == 'Square'
+    local line = get('BackgroundLine') == '0' and 'None' or get('BackgroundLineColor')
+    local windows = line == '' or line == 'None'      -- the skin only draws the line of square corners if it has a color
+    text(LEFT + 112, y, style == 'None' and 'The style None has no border.'
+        or (style == 'Clear' or style == 'Outline') and windows and 'Square corners of ' .. style .. ' need a color of the line.'
+        or square and border == 'Bottom' and line == '' and 'Windows does not draw the bottom alone, add another side or a color.'
+        or 'Round, Soft and Small have a line on all sides. The others have square corners.', { color = DIM, size = 8 })
+    local sides, count = {}, 0
+    for _, side in ipairs(SIDES) do
+        sides[side] = square and (border == 'All' or border:find(side, 1, true) ~= nil)
+        if sides[side] then count = count + 1 end
+    end
+    local x = LEFT
+    for _, c in ipairs(CORNERS) do
+        button(x, y + 28, widthOf(c[1]), 24, c[1], corners == c[1], function() change({ BackgroundCorners = c[1] }, 'all') end, { tip = c[2] })
+        x = x + widthOf(c[1]) + 6
+    end
+    local current = square and (count == #SIDES and 'All' or count == 0 and 'None')
+    x = choice(x + 16, y + 28, { 'All', 'All', 'None', 'None' }, current, function(name)
+        change({ BackgroundCorners = 'Square', BackgroundBorder = name }, 'all')
+    end) + 6
+    for _, side in ipairs(SIDES) do
+        button(x, y + 28, widthOf(side), 24, side, sides[side], function()
+            local list = {}
+            for _, name in ipairs(SIDES) do
+                if sides[name] ~= (name == side) then list[#list + 1] = name end
+            end
+            change({ BackgroundCorners = 'Square', BackgroundBorder = #list == #SIDES and 'All' or #list == 0 and 'None' or table.concat(list, ' | ') }, 'all')
+        end, { tip = 'Line and shadow on this side' })
+        x = x + widthOf(side) + 6
+    end
+    y = y + 72
+
+    text(LEFT, y, 'Line')
+    text(LEFT + 112, y, style == 'Outline' and line == 'None' and 'Outline always has a line.'
+        or square and 'Square corners only have a shadow with Default.'
+        or 'The shadow stays without the line.', { color = DIM, size = 8 })
+    local function pickLine(value)
+        -- None keeps the color
+        change(value == 'None' and { BackgroundLine = 0 } or { BackgroundLine = 1, BackgroundLineColor = value }, 'all')
+    end
+    x = choice(LEFT, y + 28, { '', 'Default', 'None', 'None' }, line, pickLine) + 22
+    local colors, known = { unpack(LINES) }, windows
+    for _, c in ipairs(LINES) do known = known or line == c[2] end
+    if not known then colors[#colors + 1] = { 'Your color', line } end
+    for _, c in ipairs(colors) do
+        box(x, y + 28, 26, 24, function(over)
+            return { string.format('Rectangle 1,1,24,22,6 | Fill Color 0,0,0,1 | StrokeWidth 2 | Stroke Color %s', line == c[2] and WHITE or over and OVER or '0,0,0,1'),
+                string.format('Rectangle 5,5,16,14,3 | Fill Color %s | StrokeWidth 0', c[2]) }
+        end, { click = function() pickLine(c[2]) end, tip = c[1] })
+        x = x + 32
+    end
+    y = y + 72
+
     local used = COLORED[style] or COLORED[details]
     text(LEFT, y, 'Color')
     text(LEFT + 112, y, used and 'The second color is for Gradient.' or 'Used by Tinted, Clear, Solid and Gradient.', { color = DIM, size = 8 })
@@ -414,7 +479,7 @@ end
 
 local PAGES = {
     { 'Skins', pageSkins },
-    { 'Background', pageBackground, reset = function() resetPage({ 'BackgroundStyle', 'DetailsBackgroundStyle', 'BackgroundColor', 'BackgroundColor2' }) end },
+    { 'Background', pageBackground, reset = function() resetPage({ 'BackgroundStyle', 'DetailsBackgroundStyle', 'BackgroundCorners', 'BackgroundBorder', 'BackgroundLine', 'BackgroundLineColor', 'BackgroundColor', 'BackgroundColor2' }) end },
     { 'General', pageGeneral, reset = function()
         local names = { 'FontShift', 'FontShiftCenter' }
         for _, s in ipairs(GENERAL) do if not s.place then names[#names + 1] = s[1] end end

@@ -1,5 +1,7 @@
 ;Only the thin line around the skin
 
 [FrostedGlass]
-;Not Type=None, the plugin would ignore Corner and keep the corners of the previous style
-OnUpdateAction=[!CommandMeasure FrostedGlass "DisableBlur"]
+Type=None
+;Set by the files in Corners
+Corner=#OutlineCorner#
+BorderVisible=1

@@ -46,8 +46,16 @@ Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (
 
 - `@Resources\Background\Background.inc` has the meter `[Background]` and the FrostedGlass measure of all skins and details windows. A skin only sets `BackgroundWidth` and `BackgroundHeight` and includes it in `[Variables]`, before other files with meters, because the background has to be drawn first. Scripts change the size with `!SetVariable BackgroundHeight`, not with options of the meter.
 - The look is `BackgroundStyle` in `Variables.inc` (`DetailsBackgroundStyle` for the details windows), the name of a file in `@Resources\Background\Styles`. A style only has the options that differ from `Background.inc`, they overwrite the ones there. An unknown name looks like `Acrylic`.
-- A style without blur uses the command `DisableBlur`, not `Type=None`. With `Type=None` the plugin (1.1.3) ignores `Corner`, and Windows keeps the corners and the thin line of the previous style until the skin is loaded again.
+- The styles need FrostedGlass 1.2.0 (fork of KazukiGames82). A style without blur uses `Type=None` or `Type=Backdrop`, not the command `DisableBlur`, which also removes the round corners since 1.1.4. Version 1.1.3 ignores `Corner` with `Type=None` and does not know `Backdrop`.
+- The DLLs of 1.2.0 are debug builds of the author (2 MB, no other files needed). The source of the main branch is newer than the release and differs, read the commits of December 2024 for 1.2.0.
 - The rounded corners and the thin line come from Windows (`Corner=Round`), they have the same size at every zoom.
+- `BackgroundCorners` is the name of a file in `@Resources\Background\Corners` (`Round`, `Soft`, `Small`, `Square`), `BackgroundBorder` the `Border` option of the plugin for `Square`. With round corners Windows ignores `Border` and always draws the line on all sides. The settings window shows both as one row.
+- `BackgroundLine` (0 = hidden) and `BackgroundLineColor` (empty = color of Windows): Windows uses them only for round corners. For square ones `Border.lua` turns the border of Windows off and colors the meters `BackgroundLine<Side>` in `Square.inc`, without a shadow. `Outline` always shows a line.
+- A script that changes the size and does not update all meters has to update the group `BackgroundLines` together with `[Background]`.
+- The Mica types of the plugin are left out on purpose: skins never have the focus, so Windows only draws a plain gray area, also with `MicaOnFocus=1`.
+- Windows only draws `Border` with a blurred (`Acrylic`) or an opaque background (`Backdrop`). So `Solid` and `Gradient` use `Type=Backdrop`, which their color covers. With square corners `Clear` only has a line with a color, `Outline` stays round without one, `None` never has a line.
+- `Border=Bottom` alone shows nothing without a color, that comes from Windows (all other combinations work). The settings window has a hint for it.
+- The settings window itself always has `Solid` and `Round` with the line of Windows.
 
 ## Parts that can be hidden
 

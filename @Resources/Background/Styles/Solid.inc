@@ -4,5 +4,5 @@
 SolidColor=#BackgroundColor#
 
 [FrostedGlass]
-;Not Type=None, the plugin would ignore Corner and keep the corners of the previous style
-OnUpdateAction=[!CommandMeasure FrostedGlass "DisableBlur"]
+;Covered by the color, but unlike None it can have the border of square corners
+Type=Backdrop

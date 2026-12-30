@@ -1,6 +1,8 @@
 ;No background at all
 
+[Variables]
+BackgroundBorder=None
+
 [FrostedGlass]
+Type=None
 Corner=None
-;Not Type=None, the plugin would ignore Corner and keep the corners of the previous style
-OnUpdateAction=[!CommandMeasure FrostedGlass "DisableBlur"]

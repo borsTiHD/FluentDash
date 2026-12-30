@@ -196,6 +196,7 @@ return function(SKIN)
     local function resize()
         SKIN:Bang('!SetVariable', 'BackgroundHeight', string.format('%.0f', height))
         SKIN:Bang('!UpdateMeter', 'Background')
+        SKIN:Bang('!UpdateMeterGroup', 'BackgroundLines')
         SKIN:Bang('!ShowMeter', 'Background')     -- makes Rainmeter check the window size
     end
 
