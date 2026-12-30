@@ -75,8 +75,6 @@ local LINKS = {
     { 'Based on FluentDash by maze404', 'https://github.com/maze404/FluentDash', 'Opens the original by maze404 (formerly Mazeby) on GitHub' },
 }
 
-local SENSORS = { 'CPUdash', 'GPUdash', 'RAMdash', 'SSDdash', 'COOLINGdash' }
-
 -- skins = folders that are refreshed after a change, 'all' or a function that applies the value. also(value) = more variables to save
 local GENERAL = {
     { 'Font', 'Font', choice = FONTS, skins = 'all', also = function(font)
@@ -88,7 +86,6 @@ local GENERAL = {
         skins = function(value) SKIN:Bang('!SetVariableGroup', 'SnapGap', value, 'FrostDash') end },
     { 'SkinUpdate', 'Update the skins every', min = 1000, max = 10000, step = 1000, fine = 500, skins = 'all',
         show = function(value) return string.format('%g s', value / 1000) end },
-    { 'SensorSource', 'Source of the sensor values', choice = { 'LibreHardwareMonitor', 'LibreHardwareMonitor', 'HWiNFO', 'HWiNFO' }, skins = SENSORS },
     { 'FritzBox', 'Values of the FRITZ!Box in the network skin', switch = true, skins = { 'NETWORKdash' } },
     { 'WeatherPlace', 'Place of the weather', place = true },
     { 'WeatherUnit', 'Unit of the weather', choice = { 'C', 'Celsius', 'F', 'Fahrenheit' }, skins = { 'WEATHERdash' } },

@@ -8,7 +8,7 @@ local READ, WRITE              -- colors of reading and writing, the ones of the
 
 local places = {}              -- place -> drive letter
 local diskOf = {}              -- drive letter -> Windows disk number
-local sensors = {}             -- Windows disk number (LibreHardwareMonitor) or drive letter (HWiNFO) -> sensor values
+local sensors = {}             -- Windows disk number -> sensor values
 local shown = {}               -- last value of every option, so that only changes are sent
 local light, colors = {}, {}   -- place -> brightness of the area (0 to 1) and its color
 local counter = 0
@@ -147,7 +147,11 @@ function ReadLHM()
         local name, id = data:sub(math.max(1, start - 300), start):match('.*"Text":"([^"]*)".-"HardwareId":"([^"]+)"')
         local values = {}
         for text, sensor in data:sub(start, stop):gmatch('"Value":"([^"]*)","Max":"[^"]*","SensorId":"([^"]+)"') do
-            values[sensor] = tonumber((text:gsub(',', '.'):match('^-?[%d.]+')))
+            local number = tonumber((text:gsub(',', '.'):match('^-?[%d.]+')))
+            -- LibreHardwareMonitor can use Fahrenheit, sizes are in GB here
+            if number and sensor:find('/temperature/') and text:find('F$') then number = (number - 32) / 1.8 end
+            if number and sensor:find('/data/') then number = number * (({ T = 1024, M = 1 / 1024 })[text:match('(%a)B$') or ''] or 1) end
+            values[sensor] = number
         end
         local function value(sensor) return values[id .. sensor] end
         local spare, spareMin = value('/level/100'), value('/level/101')
@@ -163,25 +167,6 @@ end
 -- LibreHardwareMonitor is not running or its web server is not reachable
 function Offline()
     sensors = {}
-end
-
--- HWiNFO: the measures are bound to drive letters
-local function readHWiNFO()
-    sensors = {}
-    local i = 1
-    while SKIN:GetMeasure('measureHWiNFO' .. i .. 'Temp') do
-        local function value(kind)
-            local measure = SKIN:GetMeasure('measureHWiNFO' .. i .. kind)
-            return measure and measure:GetValue()
-        end
-        local temp = value('Temp')
-        if temp > 0 then            -- 0 = HWiNFO is not running
-            local sensor = { temp = temp, life = value('Life'), warning = value('Warning') > 0, failure = value('Failure') > 0 }
-            sensor.hdd = sensor.life == nil
-            for letter in SKIN:GetMeasure('measureHWiNFO' .. i .. 'Temp'):GetOption('Letters'):upper():gmatch('%a') do sensors[letter] = sensor end
-        end
-        i = i + 1
-    end
 end
 
 local function level(value, yellow, red, normal)
@@ -234,19 +219,18 @@ local function show(i, letter)
     set(meter .. 'Ring', 'LineColor', lit and full or dimmed(full))
 
     -- Temperature
-    local sensor = sensors[letter] or sensors[diskOf[letter] or ''] or {}
+    local sensor = sensors[diskOf[letter] or ''] or {}
     local kind = sensor.hdd and 'HDD' or 'SSD'
     local red = sensor.tempMax or tonumber(var(kind .. 'TempRedStarts'))
     local yellow = sensor.tempMax and sensor.tempMax - 10 or tonumber(var(kind .. 'TempYellowStarts'))
     set(meter .. 'Temp', 'Text', sensor.temp and string.format('%.0f\176C', sensor.temp) or '')
     set(meter .. 'Temp', 'FontColor', level(sensor.temp or 0, yellow, red, dark))
 
-    -- What the drive does. A problem is shown instead while it is not busy, a failure always.
+    -- What the drive does. A problem is shown instead while it is not busy.
     local state, stateColor = 'Idle', busy and color or dark
     if read + write > 0 then state = read >= write and 'Read ' .. rate(read) or 'Write ' .. rate(write)
     elseif active >= 0.5 then state = 'Active' end
-    if sensor.failure then state, stateColor = 'Failure', var('RedColor')
-    elseif sensor.warning and not busy then state, stateColor = 'Warning', var('YellowColor')
+    if sensor.warning and not busy then state, stateColor = 'Warning', var('YellowColor')
     elseif sensor.life and sensor.life <= LIFE_YELLOW and not busy then
         state, stateColor = string.format('Life %.0f%%', sensor.life), var(sensor.life <= LIFE_RED and 'RedColor' or 'YellowColor')
     end
@@ -281,7 +265,6 @@ function Update()
     if counter % DETECT_EVERY == 0 then assign() end
     counter = counter + 1
     readDisks()
-    if SKIN:GetMeasure('measureHWiNFO1Temp') then readHWiNFO() end
     for i = 1, SLOTS do
         if places[i] then show(i, places[i]) end
     end

@@ -88,13 +88,11 @@ return function(T)
         T.equal(skin.option('Drive1Temp', 'Text'), '', 'Temperature')
     end)
 
-    T.test('Drives: HWiNFO', function()
-        local skin = start({ { 'C', 1, 1 }, { 'D', 1, 1 } }, { measures = {
-            measureHWiNFO1Temp = { value = 41, options = { Letters = 'c' } }, measureHWiNFO1Life = { value = 99 },
-            measureHWiNFO1Warning = { value = 0 }, measureHWiNFO1Failure = { value = 1 } } })
-        T.equal(skin.option('Drive1Temp', 'Text'), '41\176C', 'Temperature')
-        T.equal(skin.option('Drive1State', 'Text'), 'Failure', 'State')
-        T.equal(skin.option('Drive2Temp', 'Text'), '', 'Drive without sensors')
+    T.test('Drives: other units of LibreHardwareMonitor', function()
+        local skin = start({ { 'C', 1, 1, 0, 0, 0, '1 C:' } }, { sensors = T.data.lhm({ { 'SSD', '/nvme/1', 'hdd',
+            { 'Temperature', '/nvme/1/temperature/0', '104,0 F' }, { 'Data Written', '/nvme/1/data/22', '20,0 TB' } } }) })
+        T.equal(skin.option('Drive1Temp', 'Text'), '40\176C', 'Fahrenheit')
+        T.equal(skin.option('Drive1', 'ToolTipText'):match('[%d.]+ TB written'), '20.5 TB written', 'Terabytes')
     end)
 
     T.test('Drives: a problem replaces the free space without the activity line', function()

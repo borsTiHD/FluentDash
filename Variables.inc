@@ -229,11 +229,11 @@ BoardTempRedStarts=90
 SystemTempYellowStarts=45
 SystemTempRedStarts=55
 
-;-- Names of the mainboard sensors in the order of LibreHardwareMonitor, "-" hides a sensor --
-;LibreHardwareMonitor only numbers the sensors of the Z790 AORUS ELITE AX. These are its names for the sister boards with the
-;same chip (e.g. Z790 GAMING X AX). The third temperature is the CPU, which is already shown.
-BoardTempNames=System 1|Chipset|-|PCIe slot|VRM|System 2
-BoardFanNames=CPU Fan|SYS Fan|SYS Fan 2|SYS Fan 3|Pump|CPU OPT Fan
+;-- Names of the mainboard sensors, only needed if a name in the skin is wrong --
+;Empty = the names of LibreHardwareMonitor. Otherwise in the order of its sensors, separated by |, "-" hides a sensor and nothing
+;between two | keeps its name, e.g. BoardFanNames=CPU Fan|Front||Pump
+BoardTempNames=
+BoardFanNames=
 
 ;-- Fan speed in rpm at which the bar is full (GPU fans show their real percentage) --
 FanMaxSpeed=2000
@@ -243,7 +243,7 @@ RadiatorMaxSpeed=2400
 ;-- Corsair water cooler: folder of the sensor log of iCUE and the beginning of the name of the cooler in it --
 ;Only iCUE can read the cooler, so logging has to be started in the settings of iCUE (sensors: coolant and fans of the cooler).
 ;The skin takes the newest log. Without a folder or a running log it leaves these values out.
-iCUELogFolder=D:\Stuff\iCUE
+iCUELogFolder=
 iCUEDevice=H150i
 CoolantTempYellowStarts=45
 CoolantTempRedStarts=55
@@ -260,144 +260,30 @@ BatteryRedStarts=15
 BatteryCheckRate=30
 
 ;------------------------
-;---- SENSOR SOURCE -----
-;------------------------
-
-;Where CPUdash, GPUdash, SSDdash, COOLINGdash and RAMdash (temperature only) read their sensors from:
-;  LibreHardwareMonitor = LibreHardwareMonitor, no plugin needed
-;                         (web server has to run: Options > Remote Web Server > Run, port 8085)
-;  HWiNFO               = HWiNFO with shared memory support + HWiNFO plugin
-;Refresh the skins after changing it.
-SensorSource=LibreHardwareMonitor
-
-; Physischer VRAM der GPU in MB (RTX 4080 = 16 GiB, aus HardwareInformation.qwMemorySize = 16376 MB)
-GPU0-VRAMMemoryTotal=16376
-; Power limit of the GPU in watts (nvidia-smi --query-gpu=power.limit --format=csv)
-GPU0-PowerLimit=320
-
-;------------------------
 ;- LibreHardwareMonitor -
 ;------------------------
 
-;Sensor IDs: http://localhost:8085/data.json ("SensorId")
+;CPUdash, GPUdash, SSDdash, COOLINGdash and RAMdash (temperature only) need LibreHardwareMonitor with its web server running
+;(Options > Remote Web Server > Run, port 8085). All sensors are found by their name, so no IDs are needed.
+
+;-- Graphics card for GPUdash and COOLINGdash --
+;Empty = the one with the most memory. With several cards a part of the name, e.g. GPUName=RTX 4080
+GPUName=
+;Power limit in watts, 0 = read it from LibreHardwareMonitor. It only knows the one of NVIDIA cards, without a limit the skin does
+;not show the power in percent.
+GPU0-PowerLimit=0
 
 ;Read the sensors of RAMdash and SSDdash every n skin updates, they change slowly. The other skins read theirs at every update.
 LHM-CheckRate=5
 
-; The CPU needs no IDs, CPUdash finds its sensors by their name
+;Pump and most important fan of the mainboard, shown in CPUdash and COOLINGdash. Empty = found by their name.
+;If the wrong one is shown, use its "SensorId" from http://localhost:8085/data.json, e.g. /lpc/it8689e/0/fan/4
+;A fan that is set here always has to run, so it is also reported if it does not start with the PC.
+LHM-MOBO-PUMP-Fan=
+LHM-MOBO-SYS1-Fan=
 
-; The mainboard shows twice the speed of the pump (Corsair H150i, compared with iCUE). 1 = show the value as it is
-PumpRpmFactor=0.5
-
-; Motherboard
-LHM-MOBO-PUMP-Fan=/lpc/it8689e/0/fan/4
-LHM-MOBO-SYS1-Fan=/lpc/it8689e/0/fan/1
-
-; RAM modules (the number is the slot)
-LHM-DIMM1-Temp=/memory/dimm/1/temperature/0
-LHM-DIMM2-Temp=/memory/dimm/3/temperature/0
-
-; GPU 1
-LHM-GPU0-Usage=/gpu-nvidia/0/load/0
-LHM-GPU0-Temp=/gpu-nvidia/0/temperature/0
-; "D3D Dedicated Memory Used" (MB)
-LHM-GPU0-VRAMUsage=/gpu-nvidia/0/smalldata/3
-LHM-GPU0-VRAMClock=/gpu-nvidia/0/clock/4
-LHM-GPU0-Fan0=/gpu-nvidia/0/control/1
-LHM-GPU0-Power=/gpu-nvidia/0/power/0
-LHM-GPU0-CoreClock=/gpu-nvidia/0/clock/0
-LHM-GPU0-HotSpotTemp=/gpu-nvidia/0/temperature/2
-LHM-GPU0-VRAMTemp=/gpu-nvidia/0/temperature/3
-LHM-GPU0-3D=/gpu-nvidia/0/load/7
-LHM-GPU0-Video=/gpu-nvidia/0/load/2
-LHM-GPU0-MemCtrl=/gpu-nvidia/0/load/1
-LHM-GPU0-Fan0RPM=/gpu-nvidia/0/fan/1
-LHM-GPU0-Voltage=/gpu-nvidia/0/voltage/0
-
-; Drives need no IDs, SSDdash finds them by itself
-
-;------------------------
-;------- HWiNFO ---------
-;------------------------
-
-; CPU - Power Usage
-HWiNFO-CPU-SensorId-Power=0xf0002a00
-HWiNFO-CPU-SensorInstance=0x0
-HWiNFO-CPU-PowerUsage=0x5000000
-
-; CPU - Clock (the load comes from Windows)
-HWiNFO-CPU-SensorId=0xf0000300
-;Without the last two digits, they are the number of the core (00, 01, ...)
-HWiNFO-CPU-CoreClock=0x60000
-
-; CPU - DTS / Temp
-HWiNFO-CPU-SensorId-DTS=0xf0000400
-HWiNFO-CPU-CoreTemp=0x10000
-
-; Motherboard
-HWiNFO-MOBO-SensorId=0xf0008689
-HWiNFO-MOBO-SensorInstance=0x0
-HWiNFO-MOBO-PUMP-Fan=0x3000004
-HWiNFO-MOBO-SYS1-Fan=0x3000001
-
-; GPU 1
-HWiNFO-GPU0-SensorId=0xe0002000
-HWiNFO-GPU0-SensorInstance=0x14
-HWiNFO-GPU0-Usage=0x7000000
-; HWiNFO-GPU0-TotalGPUPower=0x80000fa
-HWiNFO-GPU0-Temp=0x1000000
-; 0x80000fd = "GPU D3D Memory Dedicated" (MB) - belegter dedizierter VRAM (CurrentValue)
-HWiNFO-GPU0-VRAMUsage=0x80000fd
-HWiNFO-GPU0-VRAMClock=0x6000004
-HWiNFO-GPU0-Fan0=0x8000000
-HWiNFO-GPU0-Fan1=0x8000001
-HWiNFO-GPU0-Power=0x5000000
-HWiNFO-GPU0-CoreClock=0x6000000
-HWiNFO-GPU0-Voltage=0x2000000
-
-; C: SSD970 1TB NVMe
-HWiNFO-SSD970-1TB-Letters=CE
-HWiNFO-SSD970-1TB-SensorId=0xf0000100
-HWiNFO-SSD970-1TB-SensorInstance=0x3
-HWiNFO-SSD970-1TB-Life=0x7000000
-HWiNFO-SSD970-1TB-Temp=0x1000000
-HWiNFO-SSD970-1TB-Warning=0x8000001
-HWiNFO-SSD970-1TB-Failure=0x8000000
-
-; D: ST4000VN008 4TB
-HWiNFO-ST4000-4TB-Letters=D
-HWiNFO-ST4000-4TB-SensorId=0xf0000100
-HWiNFO-ST4000-4TB-SensorInstance=0x0
-HWiNFO-ST4000-4TB-Temp=0x1000000
-HWiNFO-ST4000-4TB-Warning=0x8000001
-HWiNFO-ST4000-4TB-Failure=0x8000000
-
-; F: SSD860 1TB
-HWiNFO-SSD860-1TB-Letters=F
-HWiNFO-SSD860-1TB-SensorId=0xf0000100
-HWiNFO-SSD860-1TB-SensorInstance=0x1
-HWiNFO-SSD860-1TB-Life=0x7000000
-HWiNFO-SSD860-1TB-Temp=0x1000001
-HWiNFO-SSD860-1TB-Warning=0x8000001
-HWiNFO-SSD860-1TB-Failure=0x8000000
-
-; G: SSD990 2 TB
-HWiNFO-SSD990-2TB-Letters=G
-HWiNFO-SSD990-2TB-SensorId=0xf0000100
-HWiNFO-SSD990-2TB-SensorInstance=0x2
-HWiNFO-SSD990-2TB-Life=0x7000000
-HWiNFO-SSD990-2TB-Temp=0x1000000
-HWiNFO-SSD990-2TB-Warning=0x8000001
-HWiNFO-SSD990-2TB-Failure=0x8000000
-
-; H: SSD950 500 GB
-HWiNFO-SSD950-500GB-Letters=H
-HWiNFO-SSD950-500GB-SensorId=0xf0000100
-HWiNFO-SSD950-500GB-SensorInstance=0x4
-HWiNFO-SSD950-500GB-Life=0x7000000
-HWiNFO-SSD950-500GB-Temp=0x1000000
-HWiNFO-SSD950-500GB-Warning=0x8000001
-HWiNFO-SSD950-500GB-Failure=0x8000000
+;Some mainboards show twice the speed of the pump, 0.5 corrects that. 1 = show the value as it is
+PumpRpmFactor=1
 
 ;-- NOTES --
 

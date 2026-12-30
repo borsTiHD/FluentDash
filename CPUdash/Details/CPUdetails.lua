@@ -131,7 +131,6 @@ function Update()
         SKIN:Bang('!HideMeterGroup', 'Cores')
     end
     if C.update() then layout() end
-    if not D.lhm then C.readHWiNFO() end
 
     local pTemp, pClock, eTemp, eClock = highest()
     D.graph('PTemp', pTemp)

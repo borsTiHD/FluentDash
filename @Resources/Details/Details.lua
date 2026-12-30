@@ -123,9 +123,8 @@ return function(SKIN)
 
     ---------------------------------------------------------------- LibreHardwareMonitor
 
-    D.lhm = SKIN:GetMeasure('measureLHMData') ~= nil
-
     -- Calls use(id, name, sensors) for all hardware whose id matches the pattern, sensors = list of { name, value, id }
+    -- Rates are in bytes per second, sizes in MB and temperatures in degrees Celsius, whatever unit LibreHardwareMonitor uses.
     function D.hardware(pattern, use)
         local data = SKIN:GetMeasure('measureLHMData'):GetStringValue()
         local position = 1
@@ -140,8 +139,10 @@ return function(SKIN)
                 for text, content, sensor in data:sub(last, stop):gmatch('"Text":"([^"]*)","Min":"[^"]*","Value":"([^"]*)","Max":"[^"]*","SensorId":"([^"]+)"') do
                     local value = tonumber((content:gsub(',', '.'):match('^-?[%d.]+')))
                     if value then
-                        local unit = ({ K = 1024, M = 1024 ^ 2, G = 1024 ^ 3 })[content:match('(%a)B/s$') or '']
-                        sensors[#sensors + 1] = { name = text, value = value * (unit or 1), id = sensor }
+                        local rate = ({ K = 1024, M = 1024 ^ 2, G = 1024 ^ 3 })[content:match('(%a)B/s$') or '']
+                        local size = ({ [' '] = 1 / 1024 ^ 2, K = 1 / 1024, G = 1024, T = 1024 ^ 2 })[content:match('([ %a])B$') or '']
+                        if sensor:find('/temperature/') and content:find('F$') then value = (value - 32) / 1.8 end
+                        sensors[#sensors + 1] = { name = text, value = value * (rate or size or 1), id = sensor }
                     end
                 end
                 use(id, (name:gsub('%s+$', '')), sensors)

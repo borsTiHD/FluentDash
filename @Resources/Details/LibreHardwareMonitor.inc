@@ -1,4 +1,4 @@
-;Sensor values of the details windows for SensorSource=LibreHardwareMonitor.
+;Sensor values of the details windows from LibreHardwareMonitor.
 ;The script of the window reads all values from one download of data.json and finds the sensors by their name.
 ;The download is asynchronous and does not block Rainmeter.
 

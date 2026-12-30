@@ -58,17 +58,13 @@ foreach ($file in $files) {
 
 function Get-FullName([string]$Path) { [System.IO.Path]::GetFullPath($Path) }
 
-# Files an include or a script can mean. A variable in the path stands for any name, but every sensor source needs the file.
+# Files an include or a script can mean. A variable in the path stands for any name.
 function Find-Target([string]$Value, [string]$File) {
     $folder = Split-Path -Parent (Join-Path $Root $File)
     $path = $Value.Trim('"', ' ') -replace '/', '\'
     $path = $path -replace '^#@#', "$Root\@Resources\" -replace '^#ROOTCONFIGPATH#', "$Root\" -replace '^#CURRENTPATH#', "$folder\"
     if (-not [System.IO.Path]::IsPathRooted($path)) { $path = Join-Path $folder $path }
-    if ($path -like '*#SensorSource#*') {
-        foreach ($source in Get-ChildItem -LiteralPath (Join-Path $Root '@Resources\Sensors') -Directory) {
-            $path -replace '#SensorSource#', $source.Name
-        }
-    } else { $path -replace '#[^#\\]+#', '*' }
+    $path -replace '#[^#\\]+#', '*'
 }
 
 $defined = @{}
@@ -130,11 +126,6 @@ foreach ($entry in $used) { if (-not $defined[$entry[0]]) { "$($entry[1]): the v
 foreach ($entry in $references) {
     if ($entry[0] -notmatch '[#\[]' -and -not $sections[$entry[0]]) { "$($entry[1]): there is no section [$($entry[0])]" }
 }
-
-# Both sensor sources need the same files, except the shared download of LibreHardwareMonitor
-$sources = Get-ChildItem -LiteralPath (Join-Path $Root '@Resources\Sensors') -Directory
-$names = $sources | ForEach-Object { Get-ChildItem -LiteralPath $_.FullName -Filter '*.inc' } | Where-Object Name -ne 'Sensors.inc' | Group-Object Name
-foreach ($group in $names) { if ($group.Count -ne @($sources).Count) { "@Resources/Sensors: $($group.Name) is not in every folder" } }
 
 # ---------------------------------------------------------------- Documentation
 

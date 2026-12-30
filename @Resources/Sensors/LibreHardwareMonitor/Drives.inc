@@ -1,4 +1,4 @@
-;SSDdash - temperature and life for SensorSource=LibreHardwareMonitor.
+;SSDdash - temperature and life from LibreHardwareMonitor.
 ;Drives.lua reads all values from one download of data.json and finds the sensors by the Windows disk number.
 ;No sensor IDs needed. The download is asynchronous and does not block Rainmeter.
 

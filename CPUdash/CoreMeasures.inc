@@ -1,5 +1,5 @@
 ;The cores of the CPU, used by CPUdash and its details window. Cores.lua assigns the threads and enables the measures of the
-;cores that exist. The load comes from Windows, no sensor source needed.
+;cores that exist. The load comes from Windows, no other program needed.
 ;The skin has to set the variable CoreScript = name of the measure with its script.
 
 [measureCPUavg]

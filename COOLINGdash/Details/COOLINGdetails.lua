@@ -53,7 +53,9 @@ local function tables()
                     end
                 end
             end
-            if #lines > 0 and place + #lines < PLACES then
+            -- Some mainboards have a lot of sensors
+            while place + #lines >= PLACES do table.remove(lines) end
+            if #lines > 0 then
                 if place > 0 then y = y + GAP end
                 local head = nextLine()
                 line(head, y, TITLES[group], 'Now', 'Lowest - highest', dark, dark)
@@ -82,11 +84,11 @@ local function temp(key)
     for _, t in ipairs(cooling.temps) do if t.key == key then return t end end
 end
 
--- Hottest sensor of a group whose name begins with the text
+-- Hottest sensor of a group whose name begins with the text, without the ones nobody knows the meaning of
 local function hottest(group, name)
     local found
     for _, t in ipairs(cooling.temps) do
-        if t.group == group and t.name:find('^' .. name) and (not found or t.value > found.value) then found = t end
+        if t.group == group and t.red and t.name:find('^' .. name) and (not found or t.value > found.value) then found = t end
     end
     return found
 end
@@ -98,7 +100,7 @@ local function graphs()
     end
     return {
         CPU = temp('cpu'), CPU2 = temp(coolant and 'coolant' or 'cpuAverage'), GPU = temp('gpu'), GPU2 = temp('hotSpot'),
-        Case = hottest('Board', 'System'), Case2 = hottest('RAM', ''), Fan = caseFan, Fan2 = gpuFan
+        Case = hottest('Board', 'System') or hottest('Board', ''), Case2 = hottest('RAM', ''), Fan = caseFan, Fan2 = gpuFan
     }
 end
 
@@ -114,6 +116,8 @@ local function show()
     set('CPULabel2', 'Text', coolant and 'Coolant' or 'Average')
     set('CPURange', 'Text', D.highest('cpu', '%.0f'))
     set('GPURange', 'Text', D.highest('hotSpot', '%.0f'))
+    set('CaseLabel', 'Text', g.Case and not g.Case.name:find('^System') and 'Board' or 'System')
+    set('FanLabel', 'Text', g.Fan and (g.Fan.name:match('^SYS Fan') or g.Fan.name:match('^CPU Fan') or 'Fan') or 'SYS Fan')
     set('CaseRange', 'Text', D.highest('graph Case', '%.0f'))
     set('FanValue', 'Text', D.format('%.0f', g.Fan and g.Fan.rpm))
     set('FanValue2', 'Text', D.format('%.0f rpm', g.Fan2 and g.Fan2.rpm))

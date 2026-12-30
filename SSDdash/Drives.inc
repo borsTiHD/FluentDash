@@ -13,9 +13,9 @@ OnRefreshAction=[!ActivateConfig "#ROOTCONFIG#\SSDdash\Details" "SSDdetails.ini"
 OnUnfocusAction=[!Delay 50][!CommandMeasure measureDetails "D.unfocus()" "#ROOTCONFIG#\SSDdash\Details"]
 
 [Variables]
-;-- Temperature and life (HWiNFO or LibreHardwareMonitor, see SensorSource in Variables.inc) --
+;-- Temperature and life from LibreHardwareMonitor --
 ;Everything else comes from Windows.
-@IncludeSensors=#@#Sensors\#SensorSource#\Drives.inc
+@IncludeSensors=#@#Sensors\LibreHardwareMonitor\Drives.inc
 ;-- Space and activity of the drives --
 @IncludeMeasures=#ROOTCONFIGPATH#SSDdash\DriveMeasures.inc
 ;-- Size of the skin, the look is the same for all skins (BackgroundStyle in Variables.inc) --

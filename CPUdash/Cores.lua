@@ -7,12 +7,13 @@
 -- C.list = all cores that are shown, faster ones first: { name, threads, fast }. The position in it is the number of
 --          the measures: measureCore<n> = load, measureCore<n>T1 and T2 = load of the threads
 -- C.fast, C.slow = number of P- and E-cores. A CPU with only one kind of cores has slow = 0.
--- C.now  = sensor values: power, coresPower, voltage, margin, pump, fan, temperature (the whole CPU), clock[n], temp[n]
+-- C.now  = sensor values: power, coresPower, voltage, margin, pump, fan, fanName, temperature (the whole CPU), clock[n], temp[n]
 
 return function(SKIN, D)
-    local PLACES = 32              -- cores in CoreMeasures.inc, CoreTiles.inc, CPUdetails.ini and CPU.inc of HWiNFO
+    local PLACES = 32              -- cores in CoreMeasures.inc, CoreTiles.inc and CPUdetails.ini
     local C = { list = {}, fast = 0, slow = 0, places = PLACES, now = { clock = {}, temp = {} } }
     local file = SKIN:GetVariable('ROOTCONFIGPATH') .. 'CPUdash\\Cores.txt'
+    local board = dofile(SKIN:GetVariable('@') .. 'Sensors\\LibreHardwareMonitor\\Board.lua')(D)
     local order = {}               -- order[i] = position in C.list of the i-th core as Windows counts them
     local started, changed = false, false
 
@@ -66,12 +67,6 @@ return function(SKIN, D)
                 SKIN:Bang(thread and '!EnableMeasure' or '!DisableMeasure', measure)
             end
             SKIN:Bang(C.list[i] and '!EnableMeasure' or '!DisableMeasure', 'measureCore' .. i)
-            -- CPU.inc of HWiNFO has a clock and a temperature for every place
-            for _, kind in ipairs({ 'Clock', 'Temp' }) do
-                if D.measure('HWiNFO' .. kind .. i) then
-                    SKIN:Bang(C.list[i] and '!EnableMeasure' or '!DisableMeasure', 'measureHWiNFO' .. kind .. i)
-                end
-            end
         end
         changed = true
     end
@@ -144,29 +139,15 @@ return function(SKIN, D)
             end
         end)
         for _, name in ipairs(WHOLE) do new.temperature = new.temperature or whole[name] end
-        D.hardware('^/lpc/', function(_, _, sensors)
-            for _, s in ipairs(sensors) do
-                if s.id == D.var('LHM-MOBO-PUMP-Fan') then new.pump = s.value * tonumber(D.var('PumpRpmFactor'))
-                elseif s.id == D.var('LHM-MOBO-SYS1-Fan') then new.fan = s.value end
-            end
-        end)
+        local _, fans = board.read()
+        local pump, fan = board.main(fans)
+        if pump then new.pump = pump.rpm * tonumber(D.var('PumpRpmFactor')) end
+        if fan then new.fan, new.fanName = fan.rpm, fan.name end
         C.now = new
     end
 
     -- LibreHardwareMonitor is not running or its web server is not reachable
     function C.offline() C.now = { clock = {}, temp = {} } end
-
-    -- HWiNFO: only the sensors that are set in Variables.inc, 0 = not available
-    function C.readHWiNFO()
-        local function get(name)
-            local value = D.measure('HWiNFO' .. name) and D.value('HWiNFO' .. name) or 0
-            return value > 0 and value or nil
-        end
-        local new = { clock = {}, temp = {}, power = get('Power'), pump = get('Pump'), fan = get('Fan') }
-        if new.pump then new.pump = new.pump * tonumber(D.var('PumpRpmFactor')) end
-        for i = 1, #C.list do new.clock[i], new.temp[i] = get('Clock' .. i), get('Temp' .. i) end
-        C.now = new
-    end
 
     -- Highest value of the cores first to last, key = 'clock' or 'temp'
     function C.highest(key, first, last)
