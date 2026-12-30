@@ -2,6 +2,7 @@
 
 local FORECAST = 'https://api.open-meteo.com/v1/forecast'
 local SEARCH = 'https://geocoding-api.open-meteo.com/v1/search'
+local POSTCODE = 'https://api.zippopotam.us/de/'  -- Open-Meteo knows only a few German postal codes
 
 local INTERVAL = 15 * 60       -- seconds between two downloads
 local RETRY = 60               -- after an error
@@ -33,6 +34,8 @@ local nextDownload = 0
 local lastSuccess              -- time of the displayed values
 local feelsLike = ''
 local searching = false
+local postcode                 -- German postal code that is being looked up
+local nearLatitude             -- only the first place close to it is a result
 local showPage                 -- function, see below
 local started = false
 
@@ -262,23 +265,81 @@ function CloseSearch()
     showPage()
 end
 
+local function requestPlaces(text, options)
+    download('measurePlaces', string.format('%s?name=%s&language=%s%s', SEARCH, encode(text), SKIN:GetVariable('WeatherPlaceLanguage', 'en'), options))
+end
+
 -- Enter in the text field
 function Search()
     local text = SKIN:ReplaceVariables('[$Input]'):match('^%s*(.-)%s*$')
     if #text < 2 then return end
-    places = {}
+    places, nearLatitude = {}, nil
+    postcode = text:match('^%d%d%d%d%d$')
     set('SearchState', 'Text', 'Searching')
     showPage()
-    download('measurePlaces', string.format('%s?name=%s&count=%d&language=%s', SEARCH, encode(text), ROWS, SKIN:GetVariable('WeatherPlaceLanguage', 'en')))
+    if postcode then
+        download('measurePostcode', POSTCODE .. postcode)
+    else
+        requestPlaces(text, '&count=' .. ROWS)
+    end
+end
+
+-- Not a German postal code or no answer: Open-Meteo knows some of other countries
+function PostcodeFailed()
+    if not (searching and postcode) then return end
+    requestPlaces(postcode, '&count=' .. ROWS)
+    postcode = nil
+end
+
+function ReadPostcode()
+    if not (searching and postcode) then return end
+    local all = {}
+    for item in (answer('measurePostcode'):match('"places":%s*(%b[])') or ''):gmatch('%b{}') do
+        local function value(name) return item:match('"' .. name .. '":%s*"(.-)"') end
+        local name, latitude, longitude = value('place name'), tonumber(value('latitude')), tonumber(value('longitude'))
+        if name and latitude and longitude then
+            all[#all + 1] = { name = name, region = (value('state') or '') .. ', DE', latitude = latitude, longitude = longitude }
+        end
+    end
+    local shifted
+    for _, found in ipairs(all) do
+        -- "Hamburg" is enough, without "Hamburg Altstadt"
+        local isPart = false
+        for _, other in ipairs(all) do
+            if found.name:sub(1, #other.name + 1) == other.name .. ' ' then isPart = true end
+        end
+        if not isPart then
+            if found.latitude > 47 and found.latitude < 56 and found.longitude > 5 and found.longitude < 16 then
+                if #places < ROWS then
+                    found.latitude, found.longitude = string.format('%.2f', found.latitude), string.format('%.2f', found.longitude)
+                    places[#places + 1] = found
+                end
+            elseif found.longitude > 47 and found.longitude < 56 then
+                -- Many cities have the latitude in the field of the longitude, which is missing
+                shifted = shifted or found
+            end
+        end
+    end
+    if #places > 0 then
+        postcode = nil
+        set('SearchState', 'Text', '')
+        showPage()
+    elseif shifted then
+        postcode, nearLatitude = nil, shifted.longitude
+        requestPlaces(shifted.name, '&count=20&countryCode=DE')
+    else
+        PostcodeFailed()
+    end
 end
 
 function ReadPlaces()
-    if not searching then return end
+    if not searching or postcode then return end
     places = {}
     for item in (answer('measurePlaces'):match('"results":(%b[])') or ''):gmatch('%b{}') do
         local function value(name) return item:match('"' .. name .. '":"(.-)"') end
         local name, latitude, longitude = value('name'), item:match('"latitude":([%-%d%.]+)'), item:match('"longitude":([%-%d%.]+)')
-        if name and latitude and longitude and #places < ROWS then
+        local fits = not nearLatitude or (#places == 0 and latitude and math.abs(latitude - nearLatitude) < 0.1)
+        if name and latitude and longitude and fits and #places < ROWS then
             local region = {}
             for _, part in ipairs({ value('admin3') or value('admin2') or '', value('admin1') or '', value('country_code') or '' }) do
                 if part ~= '' and part ~= region[#region] then region[#region + 1] = part end

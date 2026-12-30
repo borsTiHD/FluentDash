@@ -172,6 +172,7 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 - Data comes from Open-Meteo.com (no key, private use only, CC BY 4.0, so keep the name of the source in the skin). The old feed wxdata.weather.com was switched off in 2020.
 - `Weather.lua` controls everything: it sets the addresses, starts the downloads (every 15 minutes, after an error every minute), reads the JSON text and fills the meters. The WebParser measures never download by themselves (`UpdateDivider=-1`, `Disabled=1`).
 - The place is chosen in the skin with a click on its name and saved in `UserSettings.inc` (`WeatherPlace`, `WeatherLatitude`, `WeatherLongitude`). The button in the settings window opens the same search. Use Berlin for tests.
+- Open-Meteo knows only a few German postal codes, so five digits are looked up at zippopotam.us first (no key). For many cities (`53111` Bonn) its coordinates are shifted: the latitude is in `longitude` and the longitude is missing. Then the name is searched at Open-Meteo and the first place with the same latitude is taken. Postal codes that are unknown there go to Open-Meteo as before.
 - Weather codes are WMO codes, `CODES` in `Weather.lua` assigns text and icon. The icons are SVG files in `WEATHERdash\Icons`, `Meter=SVG` supports only simple shapes (no text, filters or masks).
 
 ## HWiNFO specifics
