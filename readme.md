@@ -1,6 +1,10 @@
 Original by: https://github.com/Mazeby/FluentDash  
 Adapted to my own needs :)
 
+## Requirements
+
+These skins are made for [Rainmeter 5](https://www.rainmeter.net/) or newer (tested with 5.0.3 on Windows 11). They do not work properly with Rainmeter 4.5 and older: special characters such as `°` are shown wrong, and the size of the skins uses the zoom of Rainmeter 5.
+
 ## Sensors
 
 CPUdash, GPUdash, SSDdash, COOLINGdash and RAMdash (temperature only) can read their sensors from two sources. Set `SensorSource` in `Variables.inc` and refresh the skins:
