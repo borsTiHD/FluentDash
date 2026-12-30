@@ -1,9 +1,6 @@
-# The notes of the user and the place for the weather
+# The notes of the user
 NOTESdash/Notes*.txt
-WEATHERdash/Location.txt
-# Parts of the skins the user has hidden
-Parts.txt
-# Values the user has changed in the settings window
+# Settings of the user: changed values, hidden parts, place for the weather
 UserSettings.inc
 # The cores of the CPU, found by CPUdash
 CPUdash/Cores.txt

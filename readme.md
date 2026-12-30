@@ -24,11 +24,11 @@ A gray ring is a device that is switched off or asleep, with its last known valu
 
 Right-click any skin and choose `FluentDash settings`. The window turns skins and their parts on or off and changes the background, the update rate, the distances and the limits for yellow and red. Changes are visible at once. If the entry does nothing, choose Refresh all in the menu of the tray icon once.
 
-The window saves your values in `UserSettings.inc`, they replace the ones in `Variables.inc`. Sensor IDs, drives, the ping target and other options for your hardware are only in `Variables.inc`.
+Everything you set, also hidden parts and the place for the weather, is saved in `UserSettings.inc`. Its values replace the ones in `Variables.inc`. Sensor IDs, drives, the ping target and other options for your hardware are only in `Variables.inc`.
 
 ## Smaller skins
 
-Parts of most skins can be hidden, e.g. the graph, the top programs or the forecast, on the page `Skins` of the settings. Your choice is saved in `Parts.txt`, delete the file and refresh the skins to show everything again. The details windows always show everything.
+Parts of most skins can be hidden, e.g. the graph, the top programs or the forecast, on the page `Skins` of the settings. The details windows always show everything.
 
 ## Background
 

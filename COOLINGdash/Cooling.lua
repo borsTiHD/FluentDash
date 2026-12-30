@@ -248,7 +248,7 @@ end
 
 ---------------------------------------------------------------- Skin
 
--- Called by the settings window, see CoolingShowTemps and CoolingShowFans in Parts.txt
+-- Called by the settings window, see CoolingShowTemps and CoolingShowFans in UserSettings.inc
 function Toggle(part)
     P.toggle(part)
     circles = nil

@@ -1,7 +1,7 @@
 -- Keeps a fixed distance (SnapGap) between the skins:
 --   A skin that was moved with the mouse goes to the right distance from the skins and screen edges near it.
 --   If the height of a skin changes, the skins right below follow.
--- The settings window turns this on or off for all skins (Snap in Parts.txt) and changes the distance.
+-- The settings window turns this on or off for all skins (Snap in UserSettings.inc) and changes the distance.
 --
 -- Rainmeter has no action for the end of a move. It saves the position in Rainmeter.ini when the mouse button is released,
 -- so a skin has been dropped when its saved position changes.

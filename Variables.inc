@@ -373,11 +373,11 @@ NotesHeight=256
 
 ;-- WEATHER --
 
-;The place is chosen in the skin (click its name) and saved in WEATHERdash\Location.txt.
+;The place is chosen in the skin (click its name) and saved in UserSettings.inc.
 ;C = Celsius and km/h, F = Fahrenheit and mph
 WeatherUnit=C
 ;Language of the names of the places: en, de, fr, es, it, pt, ru, tr, hi
 WeatherPlaceLanguage=de
 
-;Values changed in the settings window. Has to stay the last line.
+;Everything the user has set in the settings window or in a skin. Has to stay the last line.
 @IncludeUser=#ROOTCONFIGPATH#UserSettings.inc

@@ -1,7 +1,7 @@
--- Settings window of all skins. It opens with the context menu of a skin (Snap.inc).
+﻿-- Settings window of all skins. It opens with the context menu of a skin (Snap.inc).
 --
--- Values of Variables.inc that were changed here are saved in UserSettings.inc, which Variables.inc includes at its end.
--- A value that is the same as in Variables.inc is not saved. Hidden parts and snapping are saved in Parts.txt (Parts.lua).
+-- Everything is saved in UserSettings.inc (UserSettings.lua), which Variables.inc includes at its end. A value that is the same
+-- as in Variables.inc is not saved. This file has a UTF-8 BOM, so that Rainmeter treats it as Unicode (place of the weather, °).
 --
 -- The window has a pool of meters (Pool.inc): Box<n> = shapes that can be clicked, Text<n> = texts. A page takes as many
 -- as it needs with box() and text(), draw() hides the rest. A new setting only needs a line in PAGES or SKINS.
@@ -22,7 +22,7 @@ local COLORS = {               -- BackgroundColor, BackgroundColor2
     { 'Plum', '36,18,52', '96,44,120' },      { 'Ember', '44,22,12', '118,58,24' },
 }
 
--- folder, file, name, measure whose script has Toggle(), parts (name in Parts.txt, text), details = has a details window
+-- folder, file, name, measure whose script has Toggle(), parts (name in UserSettings.inc, text), details = has a details window
 local SKINS = {
     { 'CPUdash', 'CPUdash.ini', 'CPU', 'measureCPUscript', { 'CPUShowCores', 'Cores', 'CPUShowTop', 'Top programs' }, details = true },
     { 'GPUdash', 'GPUdash.ini', 'GPU', 'measureParts', { 'GPUShowTemps', 'Temperatures', 'GPUShowEngines', 'Engines', 'GPUShowGraph', 'Graph', 'GPUShowTop', 'Top programs' }, details = true },
@@ -50,6 +50,7 @@ local GENERAL = {
         show = function(value) return string.format('%g s', value / 1000) end },
     { 'SensorSource', 'Source of the sensor values', choice = { 'LibreHardwareMonitor', 'LibreHardwareMonitor', 'HWiNFO', 'HWiNFO' }, skins = SENSORS },
     { 'FritzBox', 'Values of the FRITZ!Box in the network skin', switch = true, skins = { 'NETWORKdash' } },
+    { 'WeatherPlace', 'Place of the weather', place = true },
     { 'WeatherUnit', 'Unit of the weather', choice = { 'C', 'Celsius', 'F', 'Fahrenheit' }, skins = { 'WEATHERdash' } },
     { 'NotesHeight', 'Height of the notes', min = 140, max = 800, step = 20, fine = 4, unit = ' px', skins = { 'NOTESdash' } },
     { 'BatteryCheckRate', 'Check the batteries every', min = 5, max = 300, step = 15, fine = 5, skins = { 'BATTERYdash' },
@@ -59,20 +60,20 @@ local GENERAL = {
 -- Name of the variables without YellowStarts and RedStarts. falling = yellow is above red
 local LIMITS = {
     { '', 'Load of CPU, GPU and RAM', '%', skins = { 'CPUdash', 'GPUdash', 'RAMdash' } },
-    { 'CPUTemp', 'CPU', '\176', skins = { 'CPUdash', 'COOLINGdash' } },
-    { 'GPUTemp', 'GPU', '\176', skins = { 'GPUdash', 'COOLINGdash' } },
-    { 'GPUHotTemp', 'GPU hot spot and VRAM', '\176', skins = { 'GPUdash', 'COOLINGdash' } },
-    { 'RAMTemp', 'RAM', '\176', skins = { 'RAMdash', 'COOLINGdash' } },
-    { 'SSDTemp', 'SSD', '\176', skins = { 'SSDdash', 'COOLINGdash' } },
-    { 'HDDTemp', 'Hard disk', '\176', skins = { 'SSDdash', 'COOLINGdash' } },
-    { 'BoardTemp', 'Mainboard', '\176', skins = { 'COOLINGdash' } },
-    { 'SystemTemp', 'Inside the case', '\176', skins = { 'COOLINGdash' } },
-    { 'CoolantTemp', 'Coolant', '\176', skins = { 'COOLINGdash' } },
+    { 'CPUTemp', 'CPU', '°', skins = { 'CPUdash', 'COOLINGdash' } },
+    { 'GPUTemp', 'GPU', '°', skins = { 'GPUdash', 'COOLINGdash' } },
+    { 'GPUHotTemp', 'GPU hot spot and VRAM', '°', skins = { 'GPUdash', 'COOLINGdash' } },
+    { 'RAMTemp', 'RAM', '°', skins = { 'RAMdash', 'COOLINGdash' } },
+    { 'SSDTemp', 'SSD', '°', skins = { 'SSDdash', 'COOLINGdash' } },
+    { 'HDDTemp', 'Hard disk', '°', skins = { 'SSDdash', 'COOLINGdash' } },
+    { 'BoardTemp', 'Mainboard', '°', skins = { 'COOLINGdash' } },
+    { 'SystemTemp', 'Inside the case', '°', skins = { 'COOLINGdash' } },
+    { 'CoolantTemp', 'Coolant', '°', skins = { 'COOLINGdash' } },
     { 'Drive', 'Used space of a drive', '%', skins = { 'SSDdash' } },
     { 'Battery', 'Charge of a battery', '%', skins = { 'BATTERYdash' }, falling = true },
 }
 
-local P
+local P, U
 local root, rootConfig
 local defaults, user = {}, {}  -- values of Variables.inc and UserSettings.inc
 local active = {}              -- folder -> number of the active .ini file, nil if the skin is not loaded
@@ -84,32 +85,20 @@ local confirm = false          -- the reset button was clicked once
 
 ---------------------------------------------------------------- Files
 
-local function readVariables(path)
-    local values = {}
-    local file = io.open(path, 'r')
-    if not file then return values end
-    for line in file:lines() do
-        local name, value = line:match('^([%w%-]+)%s*=%s*(.-)%s*$')
-        if name then values[name] = value end
-    end
-    file:close()
-    return values
-end
-
 local function get(name) return user[name] or defaults[name] or '' end
 local function number(name) return tonumber(get(name)) or 0 end
 
-local function save()
-    local names = {}
-    for name in pairs(user) do if name ~= 'DetailsBackgroundStyle' then names[#names + 1] = name end end
-    table.sort(names)
-    -- Variables.inc has already used the old BackgroundStyle for this one, so it has to follow in this file
-    if user.BackgroundStyle or user.DetailsBackgroundStyle then names[#names + 1] = 'DetailsBackgroundStyle' end
-    local file, message = io.open(root .. 'UserSettings.inc', 'w')
-    if not file then return print('The settings could not be saved: ' .. message) end
-    file:write(';Written by the settings window, these values replace the ones in Variables.inc.\n[Variables]\n')
-    for _, name in ipairs(names) do file:write(name, '=', get(name), '\n') end
-    file:close()
+-- values: name -> new value, nothing is saved that is the same as in Variables.inc. false = back to Variables.inc
+local function save(values)
+    local changes = {}
+    for name, value in pairs(values) do
+        value = value and tostring(value)
+        user[name] = value and value ~= defaults[name] and value or nil
+        changes[name] = user[name] or false
+    end
+    -- Variables.inc has already used its own BackgroundStyle for this one, so it has to follow in UserSettings.inc
+    if not user.DetailsBackgroundStyle then changes.DetailsBackgroundStyle = user.BackgroundStyle and defaults.DetailsBackgroundStyle or false end
+    U.save(changes)
 end
 
 -- Rainmeter saves in Rainmeter.ini (UTF-16) which skins are loaded
@@ -165,11 +154,7 @@ end
 
 -- skins = see GENERAL, nil: nothing has to be refreshed
 local function change(values, skins)
-    for name, value in pairs(values) do
-        value = tostring(value)
-        if value == defaults[name] then user[name] = nil else user[name] = value end
-    end
-    save()
+    save(values)
     if type(skins) == 'function' then
         for _, value in pairs(values) do skins(value) end
     elseif skins then refreshLater(skins) end
@@ -353,6 +338,15 @@ local function pageGeneral(y)
         text(LEFT, y, s[2])
         if s.snap then
             switch(RIGHT - 34, y, P.shown('Snap'), function() P.toggle('Snap') end)
+        elseif s.place then
+            local label = get(name) ~= '' and get(name) or 'Choose'
+            if active.WEATHERdash then
+                button(RIGHT - widthOf(label), y, widthOf(label), 24, label, true, function()
+                    SKIN:Bang('!CommandMeasure', 'measureWeather', 'OpenSearch(true)', config('WEATHERdash'))
+                end, { tip = 'Opens the search in the weather skin' })
+            else
+                text(RIGHT, y, label, { align = 'Right', color = DIM })
+            end
         elseif s.switch then
             switch(RIGHT - 34, y, get(name) ~= '0', function() change({ [name] = get(name) ~= '0' and 0 or 1 }, s.skins) end)
         elseif s.choice then
@@ -388,9 +382,10 @@ local function pageLimits(y)
 end
 
 local function resetPage(names, withSnap)
-    for _, name in ipairs(names) do user[name] = nil end
+    local values = {}
+    for _, name in ipairs(names) do values[name] = false end
+    save(values)
     if withSnap and not P.shown('Snap') then P.toggle('Snap') end
-    save()
     if withSnap then SKIN:Bang('!SetVariableGroup', 'SnapGap', get('SnapGap'), 'FluentDash') end
     refreshLater('all')
 end
@@ -400,7 +395,7 @@ local PAGES = {
     { 'Background', pageBackground, reset = function() resetPage({ 'BackgroundStyle', 'DetailsBackgroundStyle', 'BackgroundColor', 'BackgroundColor2' }) end },
     { 'General', pageGeneral, reset = function()
         local names = {}
-        for _, s in ipairs(GENERAL) do names[#names + 1] = s[1] end
+        for _, s in ipairs(GENERAL) do if not s.place then names[#names + 1] = s[1] end end
         resetPage(names, true)
     end },
     { 'Limits', pageLimits, reset = function()
@@ -488,7 +483,7 @@ end
 
 -- Also when the window gets the focus, something may have been changed somewhere else
 function Reload()
-    defaults, user = readVariables(root .. 'Variables.inc'), readVariables(root .. 'UserSettings.inc')
+    defaults, user = U.readFile(root .. 'Variables.inc'), U.read()
     -- Written by save() together with BackgroundStyle
     if user.DetailsBackgroundStyle == defaults.DetailsBackgroundStyle then user.DetailsBackgroundStyle = nil end
     P.read()
@@ -497,6 +492,7 @@ function Reload()
 end
 
 function Initialize()
+    U = dofile(SKIN:GetVariable('@') .. 'UserSettings.lua')(SKIN)
     P = dofile(SKIN:GetVariable('@') .. 'Parts\\Parts.lua')(SKIN)
     root, rootConfig = SKIN:GetVariable('ROOTCONFIGPATH'), SKIN:GetVariable('ROOTCONFIG')
 end
