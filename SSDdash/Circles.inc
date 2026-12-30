@@ -52,7 +52,7 @@ Y=0r
 [styleActivity]
 LineStart=21
 LineLength=25
-LineColor=149,255,242
+LineColor=#GraphColor1#
 X=(#DriveWidth# / 2 - (#DriveWidth# / 2))r
 Y=0r
 

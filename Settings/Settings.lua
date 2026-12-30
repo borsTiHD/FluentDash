@@ -30,6 +30,23 @@ local COLORS = {               -- BackgroundColor, BackgroundColor2
     { 'Plum', '36,18,52', '96,44,120' },      { 'Ember', '44,22,12', '118,58,24' },
 }
 
+local GRAPHS = {               -- GraphStyle, tooltip. Every style has its preview (Preview<n> in Pool.inc)
+    { 'Area', 'Curves with a filled area' }, { 'Line', 'Glowing curves' }, { 'Bars', 'Columns, a second value is a curve' },
+    { 'Classic', 'Thin lines with every single value' },
+}
+local GRAPH_SKINS = { 'CPUdash', 'GPUdash', 'RAMdash', 'NETWORKdash', 'COOLINGdash', 'SSDdash' }
+local GRAPH_COLOR_NAMES = { 'GraphColor1', 'GraphColor1High', 'GraphColor2', 'GraphColor2High' }
+local GRAPH_COLORS = {         -- name and the values of GRAPH_COLOR_NAMES. The two colors can be told apart by the color-blind.
+    { 'Aurora', '45,224,200', '70,210,245', '166,132,255', '196,90,255' },
+    { 'Sunset', '255,178,36', '255,110,60', '255,95,158', '200,90,250' },
+    { 'Neon', '163,230,53', '45,224,160', '213,107,255', '255,90,170' },
+    { 'Fire', '255,138,61', '255,80,90', '77,171,255', '120,120,255' },
+    { 'Candy', '255,140,200', '255,120,150', '80,150,255', '80,120,255' },
+    { 'Gold', '255,200,60', '255,150,40', '120,170,255', '90,120,255' },
+    { 'White', '255,255,255', '255,255,255', '150,150,165', '150,150,165' },
+    { 'Classic', '149,255,242', '149,255,242', '172,109,248', '172,109,248' },
+}
+
 -- folder, file, name, measure whose script has Toggle(), parts (name in UserSettings.inc, text), details = has a details window
 local SKINS = {
     { 'CPUdash', 'CPUdash.ini', 'CPU', 'measureCPUscript', { 'CPUShowCores', 'Cores', 'CPUShowTop', 'Top programs' }, details = true },
@@ -104,6 +121,7 @@ local page = 1
 local shown = {}               -- options that were sent to the meters
 local boxes, texts = {}, 0     -- used meters of the page, boxes = what a click does
 local pending, clicks = {}, 0  -- folders that have to be refreshed, clicks that are not applied yet
+local previews                 -- graphs of the page Graphs, one per style
 local confirm = false          -- the reset button was clicked once
 
 ---------------------------------------------------------------- Files
@@ -415,6 +433,73 @@ local function pageBackground(y)
     return y + 74
 end
 
+-- Made-up values for the previews: the load of a CPU and its memory
+local function makePreviews()
+    previews = {}
+    local now, burst, load = {}, 0, 20
+    -- Everything of the skin except its measures
+    local skin = setmetatable({ GetMeasure = function(_, name)
+        return { GetValue = function() return now[name] end, GetMinValue = function() return 0 end, GetMaxValue = function() return 100 end }
+    end }, { __index = function(_, name) return function(_, ...) return SKIN[name](SKIN, ...) end end })
+    for i in ipairs(GRAPHS) do previews[i] = dofile(SKIN:GetVariable('@') .. 'Graph\\Graph.lua')(skin, 'Preview' .. i) end
+    for n = 1, 150 do
+        local wave = math.sin(n * 0.9) + math.sin(n * 2.3)
+        load = load + ((n % 60 > 34 and 84 or 22 + 8 * math.sin(n / 9)) - load) * 0.3 + wave * 1.8
+        now = { load = load, memory = 48 + 9 * math.sin(n / 26) + wave * 0.4 }
+        for _, G in ipairs(previews) do G.sample() end
+    end
+end
+
+-- The skins draw their graphs in the new style without a refresh, so their history is kept
+local function applyStyle(name)
+    for _, folder in ipairs(GRAPH_SKINS) do
+        if active[folder] then
+            local command = "G.style('" .. name .. "')"
+            if folder ~= 'COOLINGdash' and folder ~= 'SSDdash' then SKIN:Bang('!CommandMeasure', 'measureGraphs', command, config(folder)) end
+            SKIN:Bang('!CommandMeasure', 'measureDetails', 'D.graphs.style(\'' .. name .. '\')', config(folder) .. '\\Details')
+        end
+    end
+end
+
+local function pageGraphs(y)
+    text(LEFT, y, 'Style')
+    text(LEFT + 112, y, 'For all graphs in the skins and the details windows.', { color = DIM, size = 8 })
+    for i, g in ipairs(GRAPHS) do
+        local x, selected = LEFT + (i - 1) * 142, get('GraphStyle') == g[1]
+        box(x, y + 45, 134, 54, function(over)
+            return { string.format('Rectangle 1,1,132,52,7 | Fill Color 0,0,0,1 | StrokeWidth %d | Stroke Color %s', selected and 2 or 1,
+                selected and WHITE or over and '255,255,255,160' or '255,255,255,40') }
+        end, { click = function() change({ GraphStyle = g[1] }, applyStyle) end, tip = g[2] })
+        set('Preview' .. i, 'X', x + 4)
+        set('Preview' .. i, 'Y', y + 22)
+        text(x + 67, y + 85, g[1], { align = 'Center', size = 9, color = selected and WHITE or DIM })
+    end
+    y = y + 122
+
+    text(LEFT, y, 'Colors')
+    text(LEFT + 112, y, 'First and second value. Cores and temperatures stay green, yellow and red.', { color = DIM, size = 8 })
+    local current, list, known = {}, { unpack(GRAPH_COLORS) }, false
+    for i, name in ipairs(GRAPH_COLOR_NAMES) do current[i] = get(name) end
+    for _, c in ipairs(list) do known = known or table.concat(c, ';', 2) == table.concat(current, ';') end
+    if not known then list[#list + 1] = { 'Your colors', unpack(current) } end
+    for i, c in ipairs(list) do
+        local x, top = LEFT + (i - 1) % 8 * 71, y + 38 + math.floor((i - 1) / 8) * 66
+        local selected = table.concat(c, ';', 2) == table.concat(current, ';')
+        box(x, top, 63, 40, function(over)
+            return { string.format('Rectangle 1,1,61,38,6 | Fill LinearGradient Colors | StrokeWidth %d | Stroke Color %s', selected and 2 or 1,
+                selected and WHITE or over and '255,255,255,160' or '255,255,255,60'),
+                gradient = string.format('180 | %s ; 0.0 | %s ; 0.5 | %s ; 0.5 | %s ; 1.0', c[2], c[3], c[4], c[5]) }
+        end, { click = function()
+            local values = {}
+            for n, name in ipairs(GRAPH_COLOR_NAMES) do values[name] = c[n + 1] end
+            change(values, GRAPH_SKINS)
+        end })
+        text(x + 31, top + 32, c[1], { align = 'Center', size = 8, color = selected and WHITE or DIM })
+    end
+    for _, G in ipairs(previews) do G.colors(current) end
+    return y + 74 + math.floor((#list - 1) / 8) * 66
+end
+
 local function pageGeneral(y)
     for _, s in ipairs(GENERAL) do
         local name = s[1]
@@ -480,6 +565,7 @@ end
 local PAGES = {
     { 'Skins', pageSkins },
     { 'Background', pageBackground, reset = function() resetPage({ 'BackgroundStyle', 'DetailsBackgroundStyle', 'BackgroundCorners', 'BackgroundBorder', 'BackgroundLine', 'BackgroundLineColor', 'BackgroundColor', 'BackgroundColor2' }) end },
+    { 'Graphs', pageGraphs, reset = function() resetPage({ 'GraphStyle', unpack(GRAPH_COLOR_NAMES) }) end },
     { 'General', pageGeneral, reset = function()
         local names = { 'FontShift', 'FontShiftCenter' }
         for _, s in ipairs(GENERAL) do if not s.place then names[#names + 1] = s[1] end end
@@ -500,7 +586,7 @@ function draw()
             'Line 16,8,8,16 | StrokeWidth 1.5 | Stroke Color ' .. WHITE }
     end, { click = function() SKIN:Bang('[!Delay 10][!DeactivateConfig]') end, tip = 'Close' })
     for i, p in ipairs(PAGES) do
-        button(LEFT + (i - 1) * 142, 70, 134, 28, p[1], i == page, function() page = i end, { bright = true })
+        button(LEFT + (i - 1) * 113.5, 70, 106, 28, p[1], i == page, function() page = i end, { bright = true })
     end
 
     local bottom = PAGES[page][2](116) + 42
@@ -534,8 +620,18 @@ function draw()
         set('Text' .. i, 'Y', 0)
         set('Text' .. i, 'Text', '')
     end
+    for i in ipairs(GRAPHS) do
+        local visible = PAGES[page][2] == pageGraphs
+        if not visible then
+            set('Preview' .. i, 'X', 0)
+            set('Preview' .. i, 'Y', 0)
+        end
+        set('Preview' .. i, 'Hidden', visible and 0 or 1)
+    end
     SKIN:Bang('!SetVariable', 'BackgroundHeight', bottom + 26)
     SKIN:Bang('!UpdateMeter', '*')
+    -- The position of the previews has to be known
+    for i, g in ipairs(GRAPHS) do previews[i].style(g[1]) end
     SKIN:Bang('!Redraw')
 end
 
@@ -585,6 +681,7 @@ end
 function Initialize()
     U = dofile(SKIN:GetVariable('@') .. 'UserSettings.lua')(SKIN)
     P = dofile(SKIN:GetVariable('@') .. 'Parts\\Parts.lua')(SKIN)
+    makePreviews()
     root, rootConfig = SKIN:GetVariable('ROOTCONFIGPATH'), SKIN:GetVariable('ROOTCONFIG')
     local file = io.open(SKIN:GetVariable('@') .. SF_PRO, 'rb')
     if file then

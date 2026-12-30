@@ -39,7 +39,7 @@ A gray ring is a device that is switched off or asleep, with its last known valu
 
 ## Settings
 
-Right-click any skin and choose `FrostDash settings`. The window turns skins and their parts on or off and changes the background, the update rate, the distances and the limits for yellow and red. Changes are visible at once. If the entry does nothing, choose Refresh all in the menu of the tray icon once.
+Right-click any skin and choose `FrostDash settings`. The window turns skins and their parts on or off and changes the background, the graphs, the update rate, the distances and the limits for yellow and red. Changes are visible at once. If the entry does nothing, choose Refresh all in the menu of the tray icon once.
 
 Everything you set, also hidden parts and the place for the weather, is saved in `UserSettings.inc`. Its values replace the ones in `Variables.inc`. Sensor IDs, drives, the ping target and other options for your hardware are only in `Variables.inc`.
 
@@ -54,6 +54,17 @@ The page `Background` of the settings (or `BackgroundStyle` in `Variables.inc`) 
 `Border` on the same page (`BackgroundCorners` and `BackgroundBorder`) chooses between round corners (`Round`, `Soft` with a smaller shadow, `Small`), where Windows draws a thin line and a shadow on all sides, and square corners with the line on all, none or some of the sides. `Line` (`BackgroundLine` and `BackgroundLineColor`) hides the line or changes its color. Square corners have no shadow with a color, and `Clear` and `Outline` need a color to show single sides.
 
 For a style of your own, copy a file in `@Resources/Background/Styles` and use its name as `BackgroundStyle`.
+
+## Graphs
+
+The page `Graphs` of the settings shows a preview of every style and changes all graphs at once, their history is kept:
+
+- `Area` (default): curves with a filled area and a point at the current value
+- `Line`: only the glowing curves
+- `Bars`: columns, a second value is a curve
+- `Classic`: thin lines with every single value
+
+Below it you choose the colors. For colors of your own, set `GraphColor1`, `GraphColor2` and their `High` variants (for high values) in `UserSettings.inc`. The graphs of cores and temperatures are green, yellow or red instead, depending on your limits.
 
 ## Arranging
 

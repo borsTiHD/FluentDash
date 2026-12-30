@@ -2,7 +2,8 @@
 -- and writes the texts. A pinned window stays open and can be moved. Texts are only written while the window is visible.
 --
 -- D = dofile(SKIN:GetVariable('@') .. 'Details\\Details.lua')(SKIN)
--- The window defines D.show() and calls D.update() once per update.
+-- The window defines D.show() and calls D.update() once per update. D.graphs are the graphs in its option Graphs (Graph.lua),
+-- they collect their values all the time, but are only drawn while the window is visible.
 
 return function(SKIN)
     local D = { visible = false, pinned = false }
@@ -20,6 +21,10 @@ return function(SKIN)
     local preferred, limited       -- zoom the user has chosen, smaller zoom that was set because the screen is too small
     local anchor                   -- position and width of the skin that opened the window
     local focused, lost = false    -- the window has the focus, time when it was closed because of the focus
+
+    -- Skins also use the helpers of this file, they have no option Graphs
+    local graphs = SELF:GetOption('Graphs')
+    if graphs ~= '' then D.graphs = dofile(SKIN:GetVariable('@') .. 'Graph\\Graph.lua')(SKIN, graphs) end
 
     ---------------------------------------------------------------- Helpers
 
@@ -213,6 +218,7 @@ return function(SKIN)
 
     local function refresh()
         write()
+        if D.graphs then D.graphs.refresh() end
         SKIN:Bang('!UpdateMeterGroup', 'Text')
         SKIN:Bang('!Redraw')
     end
@@ -302,12 +308,14 @@ return function(SKIN)
 
     function D.update()
         updates = updates + 1
+        if D.graphs then D.graphs.sample() end
         for _, row in ipairs(rows) do
             if row[4] then D.track(row[1], row[2]()) end
         end
         if D.visible then
             if readZoom() and D.pinned then place() end
             write()
+            if D.graphs then D.graphs.draw() end
         end
         return D.visible and 1 or 0
     end

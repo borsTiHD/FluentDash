@@ -39,7 +39,7 @@ Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (
 
 - The size of a skin is the zoom of Rainmeter 5 (context menu > Settings > Zoom, saved in `Rainmeter.ini`). The skins have no size option of their own, all positions are plain values for 100 %.
 - `#CURRENTCONFIGWIDTH#` and `SKIN:GetW()` are without zoom, `[$SkinZoomedW]` is the real width on the screen (needed to place the details window next to the skin).
-- Bar, Histogram and Image meters must not have `AntiAlias=1`. Without it Rainmeter puts their edges on whole pixels at every zoom, with it they get blurry.
+- Bar and Image meters must not have `AntiAlias=1`. Without it Rainmeter puts their edges on whole pixels at every zoom, with it they get blurry.
 - `Fan<n>Area` in `COOLINGdash` is invisible and only carries the tooltip for the name, value and bar of a fan.
 
 ## Background
@@ -56,6 +56,18 @@ Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (
 - Windows only draws `Border` with a blurred (`Acrylic`) or an opaque background (`Backdrop`). So `Solid` and `Gradient` use `Type=Backdrop`, which their color covers. With square corners `Clear` only has a line with a color, `Outline` stays round without one, `None` never has a line.
 - `Border=Bottom` alone shows nothing without a color, that comes from Windows (all other combinations work). The settings window has a hint for it.
 - The settings window itself always has `Solid` and `Round` with the line of Windows.
+
+## Graphs
+
+- All history graphs are drawn by `@Resources\Graph\Graph.lua` with Shape meters: the ones of the skins, the small ones behind the values of `CPUdash` and `GPUdash`, and all of the details windows. Do not use Line or Histogram meters for a new one. Its options (`Graph`, `GraphScale`, `GraphLimits`, `GraphColor`) are described at the top of the file, a meter lower than 24 pixels gets the calmer look for a graph behind a text.
+- A skin lists its graphs in `measureGraphs` (`Skin.lua`), which has to be its last measure. A details window lists them in the option `Graphs` of `measureDetails`, `Details.lua` draws them only while the window is visible. `Core<1-32>Graph` stands for 32 meters.
+- The history is in the script, one value per update and pixel. Updating a graph meter does not add a point.
+- A point of a curve is the average of 4 values, but a short peak keeps its height (`SPIKE`). `Classic` shows every single value.
+- A new style is a line in `STYLES` (`Graph.lua`) and one in `GRAPHS` (`Settings.lua`), with a `Preview<n>` in `Pool.inc`. The settings window changes the style without a refresh (`G.style()`), only new colors need one because of the labels.
+- `GraphColor1` and `GraphColor2` are also the colors of the labels, of down and up in `NETWORKdash` and of read and write in `SSDdash`. Do not write these colors into a skin. New colors in `GRAPH_COLORS` should stay different for color-blind people, both the normal and the `High` ones.
+- A graph with `Y=0` is not drawn, because hidden parts are moved to the top.
+- In a gradient of a Shape meter 270 is from top to bottom, and it covers only the height of the shape. So the colors at its ends are calculated from the highest and lowest value.
+- Shapes and paths have to be set as options before the meter is updated. For tests: a skin that is covered keeps its old picture, see Snapping.
 
 ## Parts that can be hidden
 
@@ -113,7 +125,7 @@ Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (
 - The size is the zoom of Rainmeter, the mouse wheel changes it for all windows (group `FrostDetails`) without a refresh (a refresh would clear graphs and highest values). A window that does not fit on the screen opens smaller and gets its size back on a larger one. `$MouseX$`, `SKIN:GetW()` and all positions in the skin are without zoom, only the size on the screen has to be multiplied.
 - The pin (`D.pin()`) keeps a window open and makes it draggable. Closing the window removes the pin.
 - The windows only have mouse actions for the whole skin, `D.click()` finds the buttons by position.
-- Graphs of speeds use `AutoScale=1`, their height only shows the course. All other graphs have a fixed range.
+- Graphs of speeds use `GraphScale=Auto`, their height only shows the course. All other graphs have a fixed range.
 - `Default...` options in `[Rainmeter]` only apply when Rainmeter loads the skin for the first time.
 
 ## GPUdash specifics
@@ -129,18 +141,18 @@ Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (
 - DSL details such as attenuation or SNR need a FRITZ!Box login (TR-064 answers 401) and are left out on purpose.
 - WebParser cannot send the POST requests the FRITZ!Box needs.
 - `NetIn`/`NetOut` return the amount per update, not per second. Always divide by `#SkinUpdate# / 1000`.
-- Use `AutoScale=2` for bit rates, `AutoScale=1` divides by 1024.
+- Use `AutoScale=2` for bit rates in String meters, `AutoScale=1` divides by 1024.
 
 ## RAMdash specifics
 
 - Rainmeter's `SwapMemory` measure returns the commit charge (limit = RAM + page file), not the page file usage. The real page file usage comes from the UsageMonitor plugin (`Paging File` / `% Usage`).
-- A Line meter without `AutoScale` scales all its measures to the largest `MaxValue`. Only put measures with the same range (e.g. percent) into one graph.
+- Every line of a graph uses the range of its own measure. Only put measures with the same unit and range (e.g. percent) into one graph.
 - UsageMonitor (Rainmeter 4.5) crashes Rainmeter on non-English Windows if it cannot read the `Perflib` registry keys. This happens when Rainmeter is started from a restricted shell (e.g. an AI agent's), not in normal use.
 
 ## SSDdash specifics
 
 - `SSDdash_wide.ini` (circles side by side), `SSDdash_wide_tiles.ini` (tiles, three columns) and `SSDdash.ini` (tiles, one column) only set the layout. The positions are in `Circles.inc` and `Tiles.inc`, everything else is in `SSDdash\Drives.inc` and `SSDdash\Drives.lua`.
-- The circle is the used space, the thin ring in it the activity on a square root scale (25 % fills half of it). A drive lights up from 3 % activity or 3 MB/s (`BUSY_PERCENT`, `BUSY_RATE`), so the constant small writes of Windows do not light up C:. Teal = reading, purple = writing. `Drives.lua` sends brightness and color to the details window, so both light up alike.
+- The circle is the used space, the thin ring in it the activity on a square root scale (25 % fills half of it). A drive lights up from 3 % activity or 3 MB/s (`BUSY_PERCENT`, `BUSY_RATE`), so the constant small writes of Windows do not light up C:. The colors are `GraphColor1` = reading, `GraphColor2` = writing. `Drives.lua` sends brightness and color to the details window, so both light up alike.
 - `Drives.inc` has 12 places. `Drives.lua` searches the fixed drives every 10 updates, assigns them to the places and hides the rest. For more places extend `DriveMeasures.inc`, `Drives.inc`, `SSDdetails.ini` and `SLOTS` in `Drives.lua` and `SSDdetails.lua`.
 - `DriveMeasures.inc` has the measures of all places, the skin and the details window include it. Layout and options of the meters are in the styles (`styleCard...` in `SSDdetails.ini`), `X` and `Y` are relative to the previous meter.
 - Space, activity, read and write come from Windows per drive letter (UsageMonitor, `LogicalDisk`). Activity is 100 minus `% Idle Time`, because `% Disk Time` exceeds 100 with parallel requests.

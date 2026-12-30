@@ -28,7 +28,7 @@ BackgroundHeight=#DetailsHeight#
 @IncludeBackground=#@#Background\Background.inc
 
 ;All positions and sizes are written for 100 %, Rainmeter enlarges the whole window (zoom of the skin, see Details.lua).
-;The group Text is updated at once when the window opens. The graphs are not in it, they would get an extra point.
+;The group Text is updated at once when the window opens.
 
 [styleText]
 FontFace=#Font#
@@ -67,8 +67,7 @@ SolidColor=#barBGColor#
 Group=Text
 
 [styleGraph]
-SolidColor=#barBGColor#
-AntiAlias=1
+;Options of the graphs: @Resources\Graph\Graph.lua
 W=300
 H=60
 

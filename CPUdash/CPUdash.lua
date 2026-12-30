@@ -127,7 +127,6 @@ function Update()
 
     for i = 1, P.shown('CPUShowCores') and #C.list or 0 do
         local name = 'Core' .. i
-        set(name .. 'Graph', 'PrimaryColor', loadColor(D.value(name)) .. '48')
         if width[i] == LARGE_W then
             set(name .. 'Clock', 'Text', D.format('%.2f GHz', now.clock[i] and now.clock[i] / 1000))
             set(name .. 'Clock', 'X', (i <= math.ceil(C.fast / 2) and 20 or 183) + (temps and 112 or 152))

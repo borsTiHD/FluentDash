@@ -639,3 +639,21 @@ MeterStyle=styleText
 [Text90]
 Meter=String
 MeterStyle=styleText
+
+;Previews of the graph styles, they are above their boxes
+
+[Preview1]
+Meter=Shape
+MeterStyle=stylePreview
+
+[Preview2]
+Meter=Shape
+MeterStyle=stylePreview
+
+[Preview3]
+Meter=Shape
+MeterStyle=stylePreview
+
+[Preview4]
+Meter=Shape
+MeterStyle=stylePreview

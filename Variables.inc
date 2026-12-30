@@ -38,6 +38,22 @@ BackgroundLine=1
 ;Color like 0,150,136, empty = color of Windows. Square corners have no shadow with a color, because the skin draws the line itself.
 BackgroundLineColor=
 
+;-- GRAPHS --
+
+;Look of all graphs: the ones in the skins, behind the values (CPU cores, GPU) and in the details windows.
+;  Area        = curves with a filled area and a point at the current value
+;  Line        = only the glowing curves
+;  Bars        = columns, a second value is a curve
+;  Classic     = thin lines with every single value
+GraphStyle=Area
+
+;Colors of the first and the second value of a graph. High values turn to the High colors, use the same color to turn that off.
+;The labels of the graphs and the activity of the drives (read, write) use them, too.
+GraphColor1=45,224,200
+GraphColor1High=70,210,245
+GraphColor2=166,132,255
+GraphColor2High=196,90,255
+
 ;-- FONTS --
 
 ;Can be chosen in the settings window. Bahnschrift is part of Windows 10 and 11, Segoe UI Variable Display of Windows 11.
