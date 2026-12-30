@@ -27,6 +27,8 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 
 - All texts use `#Font#`, only icons use `Segoe MDL2 Assets`. The user chooses it in the settings window (`FONTS` in `Settings.lua`), the default is Bahnschrift.
 - A new text has to fit in every font of the list. `Inter` is the widest, check it with that. In the details windows a value next to a long label has `X=5R` instead of a fixed position.
+- Bahnschrift sits higher in its line than the other fonts. `FontShift` (texts aligned at the top, i.e. the titles) and `FontShiftCenter` (`StringAlign=...Center`) in `Variables.inc` move the texts down, in pixels per point. The settings window saves them with the font (`FONT_SHIFT`), they are 0 for all other fonts.
+- So every `FontSize=9` of a String meter or style is followed by `TransformationMatrix=1;0;0;1;0;(9 * #FontShiftCenter#)` with the same number. It only moves the drawing, not `X`, `Y` and the size. Icons (`Segoe MDL2 Assets`) are not moved, TextEdit meters use `Y` instead, because of their cursor.
 - Only Regular is used. A new font needs its file in `@Resources\Fonts`, its license in `licenses`, a line in `FONTS` and one in `readme.md`.
 
 ## Update rate

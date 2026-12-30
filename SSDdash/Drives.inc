@@ -144,6 +144,7 @@ Meter=String
 FontFace=#Font#
 FontColor=#textColorDark#
 FontSize=8
+TransformationMatrix=1;0;0;1;0;(8 * #FontShiftCenter#)
 StringAlign=CenterCenter
 Antialias=1
 Text=i

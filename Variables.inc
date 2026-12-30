@@ -30,6 +30,10 @@ BackgroundColor2=62,48,92
 ;Inter, Inter Display and Figtree are in @Resources\Fonts, files there are loaded without installing them.
 ;Any other installed font works as well.
 Font=Bahnschrift
+;Move all texts down, in pixels per point of the font size, because Bahnschrift sits too high. Set both to 0 for another font.
+;FontShift is for texts that are aligned at their top (titles), FontShiftCenter for vertically centered ones.
+FontShift=0.215
+FontShiftCenter=0.08
 
 fontSize=12
 fontSizeSmaller=10

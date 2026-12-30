@@ -53,7 +53,7 @@ The page `General` of the settings changes the font of all skins:
 - `Inter`, `Inter Display`, `Figtree`: included, you do not have to install them
 - `SF Pro`: only listed if you put `SF-Pro-Display-Regular.otf` into `@Resources/Fonts` yourself. Apple does not allow passing it on, so it is not included
 
-For any other installed font, set its name as `Font` in `Variables.inc` and refresh all skins.
+For any other installed font, set its name as `Font` in `Variables.inc`, `FontShift` and `FontShiftCenter` to 0 and refresh all skins.
 
 ## License
 
