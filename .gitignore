@@ -6,3 +6,5 @@ UserSettings.inc
 CPUdash/Cores.txt
 # Font of Apple, may not be passed on
 @Resources/Fonts/SF-Pro*
+# Packages built by scripts/build.ps1
+dist/

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (maze404 was formerly Mazeby). Each subfolder is one widget skin. Config only — no build, test, or lint tooling; verification is manual (reload the skin in Rainmeter).
+Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (maze404 was formerly Mazeby). Each subfolder is one widget skin. No test or lint tooling; verification is manual (reload the skin in Rainmeter). `scripts` builds the installable package (see Releases).
 
 ## Layout & wiring
 
@@ -187,6 +187,15 @@ Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (
 
 - Sensor IDs / instances are bound to this machine's hardware; after a hardware change they must be re-read from HWiNFO (see commits "New GPU installed with new sensor id's"). HWiNFO must be running with shared memory enabled or those measures return nothing.
 - `@Resources\RedistrutablePlugin\{32,64}-bit\HWiNFO.dll` is the plugin that must be installed into Rainmeter's `Plugins\` directory for HWiNFO measures to work.
+
+## Releases
+
+- `scripts\release.ps1 major|minor|patch|<version>` checks `main`, sets the tag `v<version>` and pushes it. The tag starts `.github\workflows\release.yml`, which runs `scripts\build.ps1` and publishes the release. Never set a tag or run the release script without being asked, `-DryRun` only checks.
+- `build.ps1` packs the files tracked by git. Files that are only for development belong into `$exclude`. It has to work in Windows PowerShell 5.1 and PowerShell 7.
+- `Version=` in `[Metadata]` is only set in the package, do not change it in the skins. Every `.ini` needs this line.
+- The package has `MergeSkins=1`, otherwise an update would remove the notes and `UserSettings.inc`. So files that were removed from the repository stay in existing installations, and `Variables.inc` is always replaced.
+- The DLLs in `@Resources\RedistrutablePlugin` go to `Plugins\` of the package. A new plugin needs both versions there (32 and 64 bit). Rainmeter only replaces an installed plugin with a newer one.
+- Do not install the package on the PC with this repository in its `Skins` folder, it would overwrite the working files.
 
 ## File encoding
 

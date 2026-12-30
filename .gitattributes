@@ -1,0 +1,2 @@
+# Rainmeter files have CRLF line endings, also in the package that GitHub builds
+* text=auto eol=crlf

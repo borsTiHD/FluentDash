@@ -1,0 +1,41 @@
+name: Release
+
+# The tag is set by scripts/release.ps1
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Complete history to check that the tag belongs to main
+          fetch-depth: 0
+
+      - name: Check that the tag is on main
+        run: |
+          git merge-base --is-ancestor $env:GITHUB_SHA origin/main
+          if ($LASTEXITCODE -ne 0) { throw "$env:GITHUB_REF_NAME is not on main." }
+
+      - name: Build package
+        run: ./scripts/build.ps1 $env:GITHUB_REF_NAME.Substring(1)
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = $env:GITHUB_REF_NAME.Substring(1)
+          $options = @('--verify-tag', '--generate-notes', '--title', "FrostDash $version")
+          $options += '--notes', 'Download the `.rmskin` file and open it. Needs [Rainmeter 5](https://www.rainmeter.net/) or newer.'
+          if ($version.Contains('-')) { $options += '--prerelease' }
+          gh release create $env:GITHUB_REF_NAME "dist/FrostDash_$version.rmskin" @options
+          if ($LASTEXITCODE -ne 0) { throw 'The release could not be created.' }
