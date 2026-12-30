@@ -1,5 +1,5 @@
-;Reads the sensors of CPUdash, GPUdash and RAMdash from one download of data.json (web server of LibreHardwareMonitor).
-;The download is asynchronous and does not block Rainmeter. Sensors.lua writes the values into the measures.
+;Downloads data.json for GPUdash and RAMdash (web server of LibreHardwareMonitor). The download is asynchronous and does not
+;block Rainmeter. The script of the skin (ScriptFile in GPU.inc and RAM.inc) reads it and writes the values into the measures.
 
 ;Without LibreHardwareMonitor nothing is downloaded
 [measureLHMProcess]
@@ -16,9 +16,8 @@ URL=http://localhost:8085/data.json
 RegExp=(?s)^(.*)$
 StringIndex=1
 UpdateRate=#SensorRate#
-FinishAction=[!CommandMeasure measureLHMSensors "Read()"]
+FinishAction=[!CommandMeasure measureLHMSensors "ReadSensors()"]
 OnConnectErrorAction=[!CommandMeasure measureLHMSensors "Offline()"]
 
 [measureLHMSensors]
 Measure=Script
-ScriptFile=#@#Sensors\LibreHardwareMonitor\Sensors.lua

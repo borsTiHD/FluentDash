@@ -1,8 +1,22 @@
 -- Values for the details window of RAMdash. Everything that is not special to the RAM is in @Resources\Details\Details.lua.
 
 local PAGE = 4096              -- bytes per memory page
-local modules = {}             -- temperature of the modules, in the order of their slots
+local modules = {}             -- { slot, temp } for the two lines of the graph, from left to right
 local set, value, var
+
+-- The graph has two lines. With more modules every line is the hottest of one half of them, e.g. "Slot 0-1".
+local function halves(all)
+    if #all <= 2 then return all end
+    local result, half = {}, math.ceil(#all / 2)
+    for i, module in ipairs(all) do
+        local n = i <= half and 1 or 2
+        local line = result[n] or { first = module.slot, temp = module.temp }
+        line.temp = math.max(line.temp, module.temp)
+        line.slot = line.first == module.slot and module.slot or line.first .. '-' .. module.slot
+        result[n] = line
+    end
+    return result
+end
 
 -- LibreHardwareMonitor: called when data.json was downloaded
 function ReadSensors()
@@ -14,7 +28,7 @@ function ReadSensors()
         end
         if module.temp then new[#new + 1] = module end
     end)
-    modules = new
+    modules = halves(new)
 end
 
 function Offline()
@@ -62,10 +76,6 @@ function Initialize()
 end
 
 function Update()
-    if not D.lhm then
-        local temp = D.measure('RAMTemp') and value('RAMTemp') or 0
-        modules = temp > 0 and { { slot = '-', temp = temp } } or {}
-    end
     local first, second = modules[1] and modules[1].temp, modules[2] and modules[2].temp
     D.graph('GraphUsed', percent('RAM'))
     D.graph('GraphCommit', percent('Commit'))

@@ -1,4 +1,4 @@
-;COOLINGdash - fans and temperatures for SensorSource=LibreHardwareMonitor.
+;COOLINGdash - fans and temperatures from LibreHardwareMonitor.
 ;Cooling.lua reads all values from one download of data.json and finds the sensors by their name.
 ;No sensor IDs needed. The download is asynchronous and does not block Rainmeter.
 

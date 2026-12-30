@@ -119,7 +119,6 @@ function Update()
         SKIN:Bang('!HideMeterGroup', 'Cores')
     end
     if C.update() then layout() end
-    if not D.lhm then C.readHWiNFO() end
 
     local now, hottest = C.now, C.highest('temp')
     -- CPUs without a temperature per core (many of AMD): the tiles show the clock in its place
@@ -142,6 +141,7 @@ function Update()
     set('CPUPower', 'Text', D.format('%.0f W', now.power))
     set('CPUVoltage', 'Text', D.format('%.2f V', now.voltage))
     set('PUMPfanRPM', 'Text', D.format('%.0f rpm', now.pump))
+    if now.fanName then set('SYS1fanText', 'Text', now.fanName) end
     set('SYS1fanRPM', 'Text', D.format('%.0f rpm', now.fan))
     D.graph('Pump', now.pump)
     D.graph('Fan', now.fan)

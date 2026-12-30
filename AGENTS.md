@@ -4,9 +4,9 @@ Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (
 
 ## Layout & wiring
 
-- Root `Variables.inc` is the central config; every dash includes it with `@include=../Variables.inc`. It holds the font, Material color palette (`<name>500`/`<name>900`), user options, the drives to show (`DriveLetters`), network adapter + ping target, weather `WeatherUnit`, the sensor source `SensorSource`, and all sensor IDs (`LHM-*` and `HWiNFO-*`). When a measure needs a new value, add a variable here and reference it with `#VarName#`.
+- Root `Variables.inc` is the central config; every dash includes it with `@include=../Variables.inc`. It holds the font, Material color palette (`<name>500`/`<name>900`), user options, the drives to show (`DriveLetters`), network adapter + ping target, weather `WeatherUnit`, and the options for LibreHardwareMonitor. When a measure needs a new value, add a variable here and reference it with `#VarName#`.
 - `#@#` is Rainmeter's built-in path for the skin's `@Resources\` folder (used for fonts, sensors, etc.).
-- Dash panels: `CPUdash` adapts to the cores of the CPU (see below); `MUSICdash` shows and controls what Windows is playing, no add-on needed (see below); `WEATHERdash` shows the weather from Open-Meteo.com (see below); `NETWORKdash` (asks the FRITZ!Box, see below); `BATTERYdash` shows the charge of wireless devices (see below); `NOTESdash`, `DATEdash` are self-contained. `RAMdash` reads everything from Windows except the module temperature.
+- Dash panels: `CPUdash` adapts to the cores of the CPU (see below); `MUSICdash` shows and controls what Windows is playing, no add-on needed (see below); `WEATHERdash` shows the weather from Open-Meteo.com (see below); `NETWORKdash` (asks the FRITZ!Box, see below); `BATTERYdash` shows the charge of wireless devices (see below); `NOTESdash`, `DATEdash` are self-contained. `RAMdash` reads everything from Windows except the module temperature. All skins have to work on any PC, values of this PC belong into `UserSettings.inc`.
 
 ## Documentation
 
@@ -95,31 +95,31 @@ Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (
 - `[Rainmeter]` of `Snap.inc` sets `Group`, `MouseOverAction` and `MouseLeaveAction` of the skin, do not set them in a skin.
 - Rainmeter 5 does not draw skins that are completely covered by another window. Their size only changes when they become visible, keep that in mind for tests.
 
-## Sensor sources
-
-- `CPUdash.ini`, `GPUdash.ini`, `COOLINGdash.ini` and all `SSDdash` skins (and `RAMdash` for the temperature) support two sources, selected by `SensorSource` in `Variables.inc` (`LibreHardwareMonitor` or `HWiNFO`). The value is a folder name: the skins include `@Resources\Sensors\<SensorSource>\{CPU,GPU,Drives,RAM,Cooling}.inc`.
-- The `.inc` files hold only the source-specific options (type of the measure, sensor ID, drive status text); Rainmeter merges them with the section of the same name in the skin. Ranges, `IfCondition`s and meters stay in the skin. A new sensor measure must be added to both folders.
-
 ## LibreHardwareMonitor specifics
 
-- Needs LibreHardwareMonitor with its web server running (port 8085), no plugin.
-- `GPUdash` and `RAMdash` read all sensors from one asynchronous download of `data.json` (`Sensors.inc`). `Sensors.lua` finds them by the option `SensorId` and writes the values into the measures (`Measure=Calc`, `Formula`). A new measure needs `SensorId` and an entry in the `Sensors=` list of its `.inc` file, otherwise its value stays 0.
-- `CPUdash`, `SSDdash`, `COOLINGdash` and the details windows find their sensors by name in their own download (`D.hardware()` in `Details.lua`).
+- The only source of temperatures, clocks, power and fans. Needs its web server running (port 8085), no plugin. HWiNFO was removed, because its sensor IDs are different on every PC.
+- `@Resources\Sensors\LibreHardwareMonitor\{CPU,GPU,Drives,RAM,Cooling}.inc` have the download and the measures of the skins. Rainmeter merges them with the section of the same name in the skin, ranges, `IfCondition`s and meters stay there. The details windows include `@Resources\Details\LibreHardwareMonitor.inc`.
+- All sensors are found by their name, never by an ID of this PC. Every skin and details window has its own asynchronous download of `data.json`, `D.hardware()` in `Details.lua` reads it and converts the units (sizes to MB, Fahrenheit to Celsius). `Drives.lua` has a reader of its own.
+- `GPU.lua` finds the graphics cards and their sensors for `GPUdash`, its details window and `COOLINGdash`. `SENSORS` has the names of NVIDIA, AMD and Intel in the order they are tried. The card with the most memory comes first, or the one in `GPUName`.
+- `Board.lua` reads the mainboard for `COOLINGdash` and `CPUdash`. Boards LibreHardwareMonitor only numbers can get names in `BOARDS`, by the name of the board in `data.json`. They only replace names like `Fan #1`, `BoardTempNames` and `BoardFanNames` of the user replace all. A second chip keeps its own names.
+- The names come from the source of LibreHardwareMonitor (`AmdGpu.cs`, `NvidiaGpu.cs`, `Intel*Gpu.cs`, `SuperIOHardware.cs`). Its main branch renames `smalldata` to `data`, so do not use the IDs of sizes. Only NVIDIA and the board of this PC were tested with real hardware.
+- `Sensors.inc` is the download of `GPUdash` and `RAMdash`, `GPU.inc` and `RAM.inc` set the script (`GPUdash.lua`, `RAMdash.lua`) that writes the values into the measures. A new measure of the GPU needs an entry in `MEASURES`.
 - The download finishes after the update that started it, so the values are shown one update later.
-- Nothing is downloaded while LibreHardwareMonitor does not run. If it stops, all values go to 0 and come back by themselves. An unknown ID has the value 0 and is named once in the log.
+- Nothing is downloaded while LibreHardwareMonitor does not run. If it stops, all values go to `-` or 0 and come back by themselves. A sensor that does not exist is shown as `-` or hidden.
 - Do not go back to the LibreMeter plugin: it requests every sensor synchronously on Rainmeter's main thread, an unknown ID blocks Rainmeter for 100 s.
-- Take IDs from `http://localhost:8085/data.json` (`SensorId`); `/metrics` splits them. The number in drive IDs is the Windows disk number and can change when drives are added or removed.
+- The number in drive IDs is the Windows disk number and can change when drives are added or removed.
 - There are no drive warning/failure sensors.
 
 ## CPUdash specifics
 
 - One skin for every CPU. `Topology.ps1` asks Windows for the cores, their threads and their efficiency class (P- or E-core). It runs once, the result is saved in `CPUdash\Cores.txt` (in `.gitignore`) and read again after a change of the CPU or the number of threads. To simulate another CPU, edit this file and refresh the skin. If PowerShell is blocked, every thread is shown as a core.
 - `Cores.lua` and `CoreMeasures.inc` are shared by the skin and its details window: assignment of the threads, sensor values by name (Intel: `P-Core #1`, `E-Core #1`, `CPU Core #1`, AMD: `Core #1`). `CPUdash.lua` and `CPUdetails.lua` place the cores and set the height.
-- There are 32 places for cores, hidden if not used. For more extend `CoreMeasures.inc`, `CoreTiles.inc`, `CPUdetails.ini`, `CPU.inc` of HWiNFO and `PLACES` in `Cores.lua`. Hidden meters must not stick out to the right, they would enlarge the skin.
+- There are 32 places for cores, hidden if not used. For more extend `CoreMeasures.inc`, `CoreTiles.inc`, `CPUdetails.ini` and `PLACES` in `Cores.lua`. Hidden meters must not stick out to the right, they would enlarge the skin.
 - P-cores (`P1`) or the cores of a CPU with only one kind (`C1`) get large tiles, if there are more than 16 small ones. E-cores (`E1`) always get small tiles.
 - Without a temperature per core (many AMD CPUs) the skin shows the one of the whole CPU instead.
-- The load comes from Rainmeter's built-in `Measure=CPU` (`Processor` = number of the thread, starts with 1). A core shows its busier thread. Only clock, temperature, power, voltage and fans come from the sensor source.
-- The mainboard counts twice the speed of the pump (4610 instead of 2305 rpm in iCUE). `PumpRpmFactor` in `Variables.inc` corrects it for the skin and the details window.
+- The load comes from Rainmeter's built-in `Measure=CPU` (`Processor` = number of the thread, starts with 1). A core shows its busier thread. Only clock, temperature, power, voltage and fans come from LibreHardwareMonitor.
+- Pump and fan come from `Board.lua`: the ones in `LHM-MOBO-PUMP-Fan` and `LHM-MOBO-SYS1-Fan` or, if these are empty, the first running pump and the CPU fan (or the first other fan that runs).
+- Some mainboards count twice the speed of the pump (4610 instead of 2305 rpm in iCUE). `PumpRpmFactor` corrects it, the default is 1. On this PC it is set in `UserSettings.inc`, together with the IDs of pump and fan and `iCUELogFolder`.
 - `CPU-PowerLimit` in `Variables.inc` has to be adjusted for another CPU.
 
 ## Details windows (`<dash>\Details`)
@@ -137,8 +137,8 @@ Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (
 ## GPUdash specifics
 
 - `measureGPUusage` is the share of time the GPU is busy at its current clock (same as `nvidia-smi`), so 30 % at an idle clock of 210 MHz is normal. `measureGPU3D` is the 3D engine load as Windows counts it.
-- LibreHardwareMonitor lists `/gpu-nvidia/0/load/3` twice (GPU Memory and GPU Bus). Do not use this ID.
-- `GPU0-VRAMMemoryTotal` and `GPU0-PowerLimit` in `Variables.inc` have to be adjusted for another GPU.
+- `GPUdash.lua` fills the skin, a value without a sensor is shown as `-`.
+- Only NVIDIA cards know their share of the power limit (`GPU Power`), the limit for the graph is calculated from it. For other cards the percentage is only shown with `GPU0-PowerLimit`. A value of the user wins, 0 = from the sensors.
 
 ## NETdash specifics
 
@@ -151,6 +151,7 @@ Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (
 
 ## RAMdash specifics
 
+- The skin shows the hottest module, without a sensor the line is hidden. The graph of the details window has two lines, with more than two modules each is the hottest of one half.
 - Rainmeter's `SwapMemory` measure returns the commit charge (limit = RAM + page file), not the page file usage. The real page file usage comes from the UsageMonitor plugin (`Paging File` / `% Usage`).
 - Every line of a graph uses the range of its own measure. Only put measures with the same unit and range (e.g. percent) into one graph.
 - UsageMonitor (Rainmeter 4.5) crashes Rainmeter on non-English Windows if it cannot read the `Perflib` registry keys. This happens when Rainmeter is started from a restricted shell (e.g. an AI agent's), not in normal use.
@@ -162,15 +163,16 @@ Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (
 - `Drives.inc` has 12 places. `Drives.lua` searches the fixed drives every 10 updates, assigns them to the places and hides the rest. For more places extend `DriveMeasures.inc`, `Drives.inc`, `SSDdetails.ini` and `SLOTS` in `Drives.lua` and `SSDdetails.lua`.
 - `DriveMeasures.inc` has the measures of all places, the skin and the details window include it. Layout and options of the meters are in the styles (`styleCard...` in `SSDdetails.ini`), `X` and `Y` are relative to the previous meter.
 - Space, activity, read and write come from Windows per drive letter (UsageMonitor, `LogicalDisk`). Activity is 100 minus `% Idle Time`, because `% Disk Time` exceeds 100 with parallel requests.
-- Only temperature and life come from the sensor source. LibreHardwareMonitor: all values are read from one `data.json` download, the disk number comes from the `PhysicalDisk` instance name (`3 C: E:`). HWiNFO: the measures `measureHWiNFO<n>...` are bound to letters with `HWiNFO-...-Letters`.
+- Only temperature and life come from LibreHardwareMonitor. All values are read from one `data.json` download, the disk number comes from the `PhysicalDisk` instance name (`3 C: E:`).
 - UsageMonitor returns an empty name for an instance whose value is 0.
 
 ## COOLINGdash specifics
 
-- `Cooling.lua` reads all fans and temperatures from one `data.json` download (HWiNFO: `measureCooling<n>` with `Kind` and `Label`), fills the skin and sends everything to the details window. It uses `Details.lua` for the helpers, although the skin is no details window.
-- A circle shows the sensor of its area that is closest to its limit: empty at 20 °C, full at the red limit. Limits and names of the mainboard sensors are in `Variables.inc`.
-- Mainboard fans appear once they have been running. Pump and `LHM-MOBO-SYS1-Fan` are always shown. A mainboard fan at 0 rpm counts as stopped (red), GPU fans are allowed to stop.
-- LibreHardwareMonitor cannot read the Corsair H150i (radiator fans, coolant temperature), only iCUE can. `Cooling.lua` takes them from the end of the newest sensor log of iCUE (`iCUELogFolder`, FileView finds it). Logging has to be started in iCUE. A log that does not grow is ignored. Column names are in the language of iCUE, so the unit (`RPM`, `C`) decides, the pump column is skipped.
+- `Cooling.lua` reads all fans and temperatures from one `data.json` download, fills the skin and sends everything to the details window. It uses `Details.lua` for the helpers, although the skin is no details window.
+- A circle shows the sensor of its area that is closest to its limit: empty at 20 °C, full at the red limit. The limits are in `Variables.inc`. An area without a sensor has no circle.
+- CPU sensors of the mainboard are left out. Sensors whose meaning nobody knows (`Temperature #3`, `AUXTIN`) often show nonsense, they are only in the details window, without limits and warnings.
+- Mainboard fans appear once they have been running. The ones in `LHM-MOBO-PUMP-Fan` and `LHM-MOBO-SYS1-Fan` are always shown. A mainboard fan at 0 rpm counts as stopped (red), unless its control is at 0 % too. GPU fans are allowed to stop.
+- LibreHardwareMonitor cannot read the Corsair H150i (radiator fans, coolant temperature), only iCUE can. `Cooling.lua` takes them from the end of the newest sensor log of iCUE (`iCUELogFolder`, empty by default, FileView finds it). Logging has to be started in iCUE. A log that does not grow is ignored. Column names are in the language of iCUE, so the unit (`RPM`, `C`) decides, the pump column is skipped.
 - Fans with the same `group` (radiator, GPU) share one line in the skin, the details window shows each of them.
 
 ## BATTERYdash specifics
@@ -209,17 +211,12 @@ Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (
 - Open-Meteo knows only a few German postal codes, so five digits are looked up at zippopotam.us first (no key). For many cities (`53111` Bonn) its coordinates are shifted: the latitude is in `longitude` and the longitude is missing. Then the name is searched at Open-Meteo and the first place with the same latitude is taken. Postal codes that are unknown there go to Open-Meteo as before.
 - Weather codes are WMO codes, `CODES` in `Weather.lua` assigns text and icon. The icons are SVG files in `WEATHERdash\Icons`, `Meter=SVG` supports only simple shapes (no text, filters or masks).
 
-## HWiNFO specifics
-
-- Sensor IDs / instances are bound to this machine's hardware; after a hardware change they must be re-read from HWiNFO (see commits "New GPU installed with new sensor id's"). HWiNFO must be running with shared memory enabled or those measures return nothing.
-- `@Resources\RedistrutablePlugin\{32,64}-bit\HWiNFO.dll` is the plugin that must be installed into Rainmeter's `Plugins\` directory for HWiNFO measures to work.
-
 ## Tests
 
 - `scripts\test.ps1` runs all groups in about 40 seconds, `scripts\test.ps1 Static, Lua` only some. Run it after every change. It has to work in Windows PowerShell 5.1 and PowerShell 7. `tests` is not part of the package.
 - `Static` (`tests\Static.ps1`): encoding, sections and options that exist twice, includes, variables, styles, metadata, private files, links of the documentation.
 - `Lua` (`tests\lua`): results of the scripts. Every `*.test.lua` is found by itself, `Run.lua` describes `T`, `Skin.lua` is a skin that only remembers bangs, `Data.lua` has the answers of the services. Copy their format from a real answer, with made-up values. A new calculation or a fixed bug gets a test.
-- `Load` (`tests\load`): loads all skins with both sensor sources, opens the details windows, toggles all parts and opens all pages of the settings window. Every `ERRO` and `WARN` in the log counts, exceptions are in `$expected` (`test.ps1`). New skins and parts are found by themselves, a new page of the settings window needs a line in `PAGES` (`Test.lua`).
+- `Load` (`tests\load`): loads all skins twice with different styles, opens the details windows, toggles all parts and opens all pages of the settings window. Every `ERRO` and `WARN` in the log counts. New skins and parts are found by themselves, a new page of the settings window needs a line in `PAGES` (`Test.lua`).
 - `Lua` and `Load` run in a second, hidden Rainmeter with a copy of the skins in the temp folder (`tests\Rainmeter.ps1`). Never use `Rainmeter.exe !Bang` in tests, it could reach the Rainmeter of the user.
 - Not tested: the look, values of real sensors and devices, downloads of the weather.
 - `.github\workflows\test.yml` runs them for every pull request, on `main` and before a release. The version of Rainmeter and its checksum are set there.

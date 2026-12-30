@@ -1,47 +1,23 @@
 -- Values for the details window of GPUdash. Everything that is not special to the GPU is in @Resources\Details\Details.lua.
 
 local now = {}                 -- current sensor values
+local GPU                      -- finds the sensors of LibreHardwareMonitor, see GPU.lua
+local topPower = 100           -- upper edge of the power graph in watts, if the limit of the card is not known
 local set, value, var
 
 -- LibreHardwareMonitor: called when data.json was downloaded
 function ReadSensors()
-    local names = {            -- kind and name of the sensor -> value, the highest one if there are several
-        ['load GPU Core'] = 'usage', ['load D3D 3D'] = 'engine3D', ['load D3D Copy'] = 'copy', ['load D3D Video Decode'] = 'decode',
-        ['load D3D Video Encode'] = 'encode', ['load GPU Memory Controller'] = 'controller',
-        ['temperature GPU Core'] = 'temp', ['temperature GPU Hot Spot'] = 'hotSpot', ['temperature GPU Memory Junction'] = 'vramTemp',
-        ['clock GPU Core'] = 'clock', ['clock GPU Memory'] = 'vramClock', ['power GPU Package'] = 'power', ['voltage GPU Core Voltage'] = 'voltage',
-        ['fan GPU Fan 1'] = 'fan1', ['fan GPU Fan 2'] = 'fan2', ['smalldata D3D Dedicated Memory Used'] = 'vram',
-        ['smalldata D3D Shared Memory Used'] = 'shared', ['throughput GPU PCIe Rx'] = 'receive', ['throughput GPU PCIe Tx'] = 'send'
-    }
-    local new = {}
-    local gpu = var('LHM-GPU0-Usage'):match('^(/[^/]+/%d+)/') or ''
-    D.hardware('^' .. gpu:gsub('%-', '%%-') .. '$', function(_, _, sensors)
-        for _, s in ipairs(sensors) do
-            local key = names[s.id:match('/(%a+)/%d+$') .. ' ' .. s.name]
-            if key then new[key] = math.max(new[key] or 0, s.value) end
-        end
-    end)
-    now = new
+    now = GPU.list()[1] or {}
+    if now.name then set('Title', 'Text', GPU.title(now)) end
+    if now.fans then now.fan1, now.fan2 = now.fans[1] and now.fans[1].rpm, now.fans[2] and now.fans[2].rpm end
 end
 
 function Offline()
     now = {}
 end
 
--- HWiNFO: only the sensors that are set in Variables.inc, 0 = not available
-local function readHWiNFO()
-    local function get(name)
-        local v = D.measure(name) and value(name) or 0
-        return v > 0 and v or nil
-    end
-    now = { usage = get('GPUusage'), power = get('GPUpower'), vram = get('GPUVRAMusage'), temp = get('GPUTemp'), clock = get('GPUcoreClock'),
-            vramClock = get('GPUmemoryClock'), voltage = get('GPUvoltage'), hotSpot = get('GPUHotSpotTemp'), vramTemp = get('GPUVRAMTemp'),
-            engine3D = get('GPU3D'), controller = get('GPUMemCtrl'), fan1 = get('GPUfanRPM') }
-end
-
 local function show()
     local hotYellow, hotRed = var('GPUHotTempYellowStarts'), var('GPUHotTempRedStarts')
-    local total = tonumber(var('GPU0-VRAMMemoryTotal'))
     set('LoadValue', 'Text', D.format('%.0f%%', now.usage))
     set('LoadValue2', 'Text', D.format('%.0f%%', now.engine3D))
     set('LoadRange', 'Text', D.highest('usage', '%.0f%%'))
@@ -55,7 +31,7 @@ local function show()
     set('PowerValue', 'Text', D.format('%.0f W', now.power))
     set('PowerRange', 'Text', D.rangeText('power', '%.0f', true))
     set('VideoRAMValue', 'Text', D.format('%.1f GB', now.vram and now.vram / 1024))
-    set('VideoRAMValue2', 'Text', D.format('%.0f%%', now.vram and now.vram / total * 100))
+    set('VideoRAMValue2', 'Text', D.format('%.0f%%', now.vram and now.total and now.vram / now.total * 100))
     set('VideoRAMRange', 'Text', D.rangeText('vram', '%.1f', true))
     set('BusValue', 'Text', D.format(D.rate, now.receive))
     set('BusValue2', 'Text', D.format(D.rate, now.send))
@@ -67,6 +43,7 @@ end
 
 function Initialize()
     D = dofile(SKIN:GetVariable('@') .. 'Details\\Details.lua')(SKIN)
+    GPU = dofile(SKIN:GetVariable('@') .. 'Sensors\\LibreHardwareMonitor\\GPU.lua')(D)
     set, value, var, D.show = D.set, D.value, D.var, show
     local function row(key, name, pattern, range) return { key, function() return now[name] end, pattern, range } end
     D.rows({
@@ -74,16 +51,18 @@ function Initialize()
         row('UseEncode', 'encode', '%.0f%%', '%.0f'), row('UseController', 'controller', '%.0f%%', '%.0f'), row('SharedRAM', 'shared', '%.0f MB', '%.0f'),
         row('VRAMHeat', 'vramTemp', '%.0f\176C', '%.0f'), row('VRAMClock', 'vramClock', '%.0f MHz', '%.0f'), row('Voltage', 'voltage', '%.3f V', '%.3f'),
         row('Fan1', 'fan1', '%.0f rpm', '%.0f'), row('Fan2', 'fan2', '%.0f rpm', '%.0f'),
-        { 'PowerShare', function() return now.power and now.power / tonumber(var('GPU0-PowerLimit')) * 100 end, '%.0f%%', '%.0f' }
+        row('PowerShare', 'powerShare', '%.0f%%', '%.0f')
     })
 end
 
 function Update()
-    if not D.lhm then readHWiNFO() end
+    topPower = math.max(topPower, now.power or 0)
     for name, key in pairs({ GraphUsage = 'usage', Graph3D = 'engine3D', GraphTemp = 'temp', GraphHotSpot = 'hotSpot', GraphClock = 'clock',
-                             GraphPower = 'power', GraphVRAM = 'vram', GraphReceive = 'receive', GraphSend = 'send' }) do
+                             GraphReceive = 'receive', GraphSend = 'send' }) do
         D.graph(name, now[key])
     end
+    D.graph('GraphPower', now.power, now.powerLimit or topPower)
+    D.graph('GraphVRAM', now.vram, now.total)
     for _, key in ipairs({ 'usage', 'hotSpot', 'clock', 'power', 'receive' }) do D.track(key, now[key]) end
     D.track('vram', now.vram and now.vram / 1024)
     return D.update()

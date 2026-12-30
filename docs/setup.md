@@ -12,30 +12,27 @@ Weather, music, date, notes, network, batteries and most of the RAM skin work wi
 
 ## Sensors
 
-CPU, GPU, drives, cooling and the temperature of the RAM need one of these programs. Choose it on the page `General` of the settings:
+CPU, GPU, drives, cooling and the temperature of the RAM need [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) with its web server running (Options > Remote Web Server > Run, port 8085). No plugin is needed.
 
-- **LibreHardwareMonitor** (default): needs [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) with its web server running (Options > Remote Web Server > Run, port 8085), no plugin.
-- **HWiNFO**: needs HWiNFO with shared memory support enabled. The HWiNFO plugin is part of the `.rmskin` file (in this repository in `@Resources/RedistrutablePlugin`).
+HWiNFO is no longer supported since every PC needed its own sensor IDs for it. If you have used it, install LibreHardwareMonitor instead.
 
 ## Your hardware
 
-With LibreHardwareMonitor, the CPU, drives and cooling skins find their sensors by themselves. The CPU skin adapts to the cores, new drives and fans appear on their own.
+All skins find their sensors by themselves: CPUs of Intel and AMD, graphics cards of NVIDIA, AMD and Intel, all drives, fans and RAM modules. A value your hardware does not have is shown as `-` or left out.
 
-The sensors of the GPU, the RAM modules and the pump, and all sensors of HWiNFO, have an ID that depends on your hardware. The IDs are in `Variables.inc` (`LHM-...` and `HWiNFO-...`). If a value stays 0:
+Names and meaning of the mainboard sensors come from LibreHardwareMonitor. If it does not know your mainboard, the sensors are only numbered. You can correct this and a few other things:
 
-1. Open http://localhost:8085/data.json and look for the `SensorId` of the value.
-2. Write it into `UserSettings.inc` in the folder of FrostDash, below `[Variables]`, with the name from `Variables.inc`, e.g. `LHM-GPU0-Temp=/gpu-nvidia/0/temperature/0`.
-3. Choose Refresh all in the menu of the Rainmeter tray icon.
-
-These values belong to your hardware, too:
+1. Open `UserSettings.inc` in the folder of FrostDash and write the option below `[Variables]`, e.g. `GPU0-PowerLimit=300`.
+2. Choose Refresh all in the menu of the Rainmeter tray icon.
 
 | Option | |
 | --- | --- |
-| `GPU0-VRAMMemoryTotal` | VRAM of the graphics card in MB |
-| `GPU0-PowerLimit` | highest power of the graphics card in watts |
-| `CPU-PowerLimit` | highest power of the CPU in watts |
-| `PumpRpmFactor` | 1 shows the speed of the pump as the mainboard reports it |
-| `BoardTempNames`, `BoardFanNames` | names of the mainboard sensors, `-` hides one |
+| `BoardTempNames`, `BoardFanNames` | names of the mainboard sensors in the order of LibreHardwareMonitor, separated by <code>&#124;</code>. `-` hides one, an empty name keeps the original |
+| `LHM-MOBO-PUMP-Fan`, `LHM-MOBO-SYS1-Fan` | pump and fan in the CPU skin, if the wrong one is shown. Use the `SensorId` from http://localhost:8085/data.json |
+| `PumpRpmFactor` | 0.5 if your mainboard shows twice the speed of the pump |
+| `GPUName` | part of the name of the graphics card to show, if you have several |
+| `GPU0-PowerLimit` | highest power of the graphics card in watts, only needed for AMD and Intel |
+| `CPU-PowerLimit` | highest power of the CPU in watts, top of the graph in the details window |
 | `DriveLetters` | drives and their order, e.g. `CEDG`, empty = all fixed drives |
 
 ## Batteries
@@ -65,5 +62,5 @@ Open the `.rmskin` file of the new release. Your notes and `UserSettings.inc` ar
 ## Problems
 
 - **`FrostDash settings` does nothing:** choose Refresh all in the menu of the Rainmeter tray icon once.
-- **Temperatures, clocks or fans are missing or 0:** check that LibreHardwareMonitor and its web server are running (http://localhost:8085 opens in the browser), then see [Your hardware](#your-hardware). The Rainmeter log names every ID that does not exist.
+- **Temperatures, clocks or fans are missing or 0:** check that LibreHardwareMonitor and its web server are running (http://localhost:8085 opens in the browser), then see [Your hardware](#your-hardware). A `-` means that LibreHardwareMonitor has no such sensor for your hardware.
 - **Something else:** open an [issue](https://github.com/borsTiHD/FrostDash/issues).

@@ -1,5 +1,5 @@
 -- Collects all fans and temperatures, shows the most important ones in this skin and sends all of them to the
--- details window. The sensor source is in @Resources\Sensors\<SensorSource>\Cooling.inc.
+-- details window. The download of the sensors is in @Resources\Sensors\LibreHardwareMonitor\Cooling.inc.
 -- Radiator fans and coolant temperature of a Corsair cooler come from the sensor log of iCUE.
 
 local FANS = 8                 -- places for fans in COOLINGdash.ini
@@ -10,22 +10,25 @@ local LOG_TIMEOUT = 15         -- updates without a new line until the log of iC
 local ZERO_RPM = 42            -- radiator fans may rest below this coolant temperature (iCUE preset "Zero RPM": 40)
 
 -- One circle per area. It shows the sensor of the area that is closest to its limit.
--- The circle of the coolant is only shown while iCUE writes its log.
+-- An area without a sensor has no circle.
 local AREAS = { 'CPU', 'Coolant', 'GPU', 'HotSpot', 'RAM', 'Drives', 'Board' }
 
 -- { key, group and name in the details window, value, yellow and red limit, area of the circle }
 local temps = {}
 -- { key, name, rpm, percent = share of the highest speed, stopped = fault, off = resting, group = one line for several fans in this skin }
 local fans = {}
-local source = { temps = {}, fans = {} } -- values of LibreHardwareMonitor or HWiNFO
+local source = { temps = {}, fans = {} } -- values of LibreHardwareMonitor
 local log = { idle = 0 }       -- log of iCUE: name, columns, size, idle = updates since the last new line, values = last line
-local circles                  -- number of circles
+local circles                  -- areas that have a circle, as text
+local known = {}               -- areas that have had a sensor, so that they stay if LibreHardwareMonitor is closed
+local cellWidth = 52           -- width of an area
 local offline = false
 local spinning = {}            -- fans that have been running, so that a stopped fan is noticed
 local light, colors = {}, {}   -- circle -> brightness of its area (0 to 1) and color
 local warm = 0                 -- updates in a row with a yellow or red temperature
 local problem                  -- { name, value or nil for a stopped fan, red, hold }
 local D, P, set, var, send
+local board, graphics          -- find the sensors of LibreHardwareMonitor, see Board.lua and GPU.lua
 
 -- Details window, see OnRefreshAction in COOLINGdash.ini
 local details = false
@@ -36,6 +39,8 @@ function Initialize()
     set, var = D.set, D.var
     P = dofile(SKIN:GetVariable('@') .. 'Parts\\Parts.lua')(SKIN)
     send = dofile(SKIN:GetVariable('@') .. 'Details\\Send.lua')(SKIN, 'COOLINGdash\\Details')
+    board = dofile(SKIN:GetVariable('@') .. 'Sensors\\LibreHardwareMonitor\\Board.lua')(D)
+    graphics = dofile(SKIN:GetVariable('@') .. 'Sensors\\LibreHardwareMonitor\\GPU.lua')(D)
     for i = 1, #AREAS do light[i] = 0 end
     if var('iCUELogFolder') ~= '' then
         SKIN:Bang('!EnableMeasure', 'measureLogFolder')
@@ -59,76 +64,53 @@ local function addFan(key, name, rpm, percent, expected)
     return fans[#fans]
 end
 
-local function addBoardFan(key, name, rpm, pump)
-    local highest = tonumber(var(pump and 'PumpMaxSpeed' or 'FanMaxSpeed'))
-    if pump then rpm = rpm * tonumber(var('PumpRpmFactor')) end
-    return key, name, rpm, rpm / highest * 100
-end
-
--- "a|b|c" -> { 'a', 'b', 'c' }
-local function list(text)
-    local parts = {}
-    for part in (text .. '|'):gmatch('([^|]*)|') do parts[#parts + 1] = part:match('^%s*(.-)%s*$') end
-    return parts
-end
-
--- Chip on the mainboard. "-" in the list of names hides a sensor.
-local function readBoard(sensors)
-    local tempNames, fanNames = list(var('BoardTempNames')), list(var('BoardFanNames'))
-    for _, s in ipairs(sensors) do
-        local kind, number = s.id:match('/(%a+)/(%d+)$')
-        number = tonumber(number)
-        if kind == 'temperature' then
-            local name = tempNames[number + 1] or s.name
-            -- An unused connection shows nonsense like -55 or 127
-            if name ~= '-' and s.value > 0 and s.value < 120 then
-                addTemp('board' .. number, 'Board', name, s.value, name:find('^System') and 'System' or 'Board', 'Board')
-            end
-        elseif kind == 'fan' then
-            local name = fanNames[number + 1] or s.name
-            local pump, expected = s.id == var('LHM-MOBO-PUMP-Fan'), s.id == var('LHM-MOBO-SYS1-Fan')
-            if name ~= '-' then
-                local key, label, rpm, percent = addBoardFan('board' .. number, name, s.value, pump)
-                local fan = addFan(key, label, rpm, percent, pump or expected)
-                if fan and fan.key == key then fan.stopped = rpm == 0 end
-            end
-        end
+-- Mainboard. A sensor whose meaning nobody knows is only shown in the details window, without limits.
+local function readBoard()
+    local boardTemps, boardFans = board.read()
+    for _, t in ipairs(boardTemps) do
+        if t.limits then addTemp(t.key, 'Board', t.name, t.value, t.limits, 'Board')
+        else temps[#temps + 1] = { key = t.key, group = 'Board', name = t.name, value = t.value } end
+    end
+    for _, f in ipairs(boardFans) do
+        local rpm = f.rpm * (f.pump and tonumber(var('PumpRpmFactor')) or 1)
+        local fan = addFan(f.key, f.name, rpm, rpm / tonumber(var(f.pump and 'PumpMaxSpeed' or 'FanMaxSpeed')) * 100, f.expected)
+        if fan and fan.key == f.key then fan.stopped, fan.off = rpm == 0 and not f.resting, f.resting end
     end
 end
 
 local function readCPU(sensors)
-    local highest, eCores, average, package
+    local highest, eCores, average, package, cores
     for _, s in ipairs(sensors) do
         if s.id:find('/temperature/') and not s.name:find('Distance') then
             highest = math.max(highest or 0, s.value)
+            cores = cores or s.name:find('Core #') ~= nil
             if s.name:find('^E%-Core') then eCores = math.max(eCores or 0, s.value) end
             if s.name == 'Core Average' then average = s.value elseif s.name == 'CPU Package' then package = s.value end
         end
     end
-    if highest then addTemp('cpu', 'CPU', 'Hottest core', highest, 'CPU', 'CPU') end
+    if highest then addTemp('cpu', 'CPU', cores and 'Hottest core' or 'Temperature', highest, 'CPU', 'CPU') end
     if eCores then addTemp('cpuE', 'CPU', 'Hottest E-core', eCores, 'CPU') end
     if average then addTemp('cpuAverage', 'CPU', 'Average', average, 'CPU') end
     if package then addTemp('cpuPackage', 'CPU', 'Package', package, 'CPU') end
 end
 
-local function readGPU(number, sensors)
-    local control, core, hotSpot = {}, nil, nil
-    for _, s in ipairs(sensors) do
-        if s.id:find('/control/') then control[s.name] = s.value end
-    end
-    for _, s in ipairs(sensors) do
-        if s.id:find('/temperature/') and s.value > 0 then
-            if s.name == 'GPU Core' then core = s.value addTemp('gpu', 'GPU', 'Chip', core, 'GPU', 'GPU')
-            elseif s.name == 'GPU Hot Spot' then hotSpot = s.value addTemp('hotSpot', 'GPU', 'Hot spot', hotSpot, 'GPUHot', 'HotSpot')
-            elseif s.name == 'GPU Memory Junction' then addTemp('vram', 'GPU', 'Memory', s.value, 'GPUHot') end
-        elseif s.id:find('/fan/') then
+-- The first graphics card is the one GPUdash shows
+local function readGPUs()
+    for i, gpu in ipairs(graphics.list()) do
+        local n, suffix = i == 1 and '' or i, i == 1 and '' or ' ' .. i
+        if gpu.temp then addTemp('gpu' .. n, 'GPU', 'Chip' .. suffix, gpu.temp, 'GPU', 'GPU') end
+        if gpu.hotSpot then addTemp('hotSpot' .. n, 'GPU', 'Hot spot' .. suffix, gpu.hotSpot, 'GPUHot', 'HotSpot') end
+        if gpu.vramTemp then addTemp('vram' .. n, 'GPU', 'Memory' .. suffix, gpu.vramTemp, 'GPUHot') end
+        for _, f in ipairs(gpu.fans) do
             -- The fans of a GPU are allowed to stop
-            addFan('gpu' .. number .. s.name, s.name, s.value, control[s.name] or s.value / tonumber(var('FanMaxSpeed')) * 100, true)
-            fans[#fans].off, fans[#fans].group = s.value == 0, 'GPU Fans'
+            addFan('gpu' .. n .. f.name, f.name .. suffix, f.rpm, f.percent or f.rpm / tonumber(var('FanMaxSpeed')) * 100, true)
+            fans[#fans].off, fans[#fans].group = f.rpm == 0, 'GPU Fans' .. suffix
+        end
+        -- A large gap between chip and hot spot is a sign of a badly seated cooler or old thermal paste
+        if gpu.temp and gpu.hotSpot then
+            temps[#temps + 1] = { key = 'gap' .. n, group = 'GPU', name = 'Hot spot gap' .. suffix, value = gpu.hotSpot - gpu.temp }
         end
     end
-    -- A large gap between chip and hot spot is a sign of a badly seated cooler or old thermal paste
-    if core and hotSpot then temps[#temps + 1] = { key = 'gap', group = 'GPU', name = 'Hot spot gap', value = hotSpot - core } end
 end
 
 local function readDrive(id, name, sensors)
@@ -144,10 +126,10 @@ end
 -- LibreHardwareMonitor: called when data.json was downloaded
 function ReadLHM()
     temps, fans, offline = {}, {}, false
+    readBoard()
+    readGPUs()
     D.hardware('^/', function(id, name, sensors)
-        if id:find('^/lpc/') then readBoard(sensors)
-        elseif id:find('^/%a*cpu/') then readCPU(sensors)
-        elseif id:find('^/gpu%-') then readGPU(id:match('%d+$') or '', sensors)
+        if id:find('^/%a*cpu/') then readCPU(sensors)
         elseif id:find('^/nvme/') or id:find('^/ssd/') or id:find('^/hdd/') then readDrive(id, name, sensors)
         elseif id:find('^/memory/dimm/') then
             for _, s in ipairs(sensors) do
@@ -161,28 +143,6 @@ end
 -- LibreHardwareMonitor is not running or its web server is not reachable
 function Offline()
     source, offline = { temps = {}, fans = {} }, true
-end
-
--- HWiNFO: measureCooling1, 2, ... with the options Kind and Label, see Cooling.inc
-local function readHWiNFO()
-    temps, fans = {}, {}
-    local i, cpu = 1, nil
-    while SKIN:GetMeasure('measureCooling' .. i) do
-        local measure = SKIN:GetMeasure('measureCooling' .. i)
-        local value, kind, label, key = measure:GetValue(), measure:GetOption('Kind'), measure:GetOption('Label'), 'hwinfo' .. i
-        if kind == 'Fan' or kind == 'Pump' then
-            local _, _, rpm, percent = addBoardFan(key, label, value, kind == 'Pump')
-            if spinning[key] or rpm > 0 then addFan(key, label, rpm, percent).stopped = rpm == 0 end
-        elseif value > 0 then
-            if kind == 'CPU' then cpu = math.max(cpu or 0, value)
-            elseif kind == 'GPU' then addTemp('gpu', 'GPU', label, value, 'GPU', 'GPU')
-            elseif kind == 'SSD' or kind == 'HDD' then addTemp(key, 'Drives', label, value, kind, 'Drives') end
-        end
-        i = i + 1
-    end
-    if cpu then addTemp('cpu', 'CPU', 'Hottest core', cpu, 'CPU', 'CPU') end
-    offline = #temps == 0
-    source = { temps = temps, fans = fans }
 end
 
 -- Newest log of iCUE: the first line has the names, every other line the time and the values, e.g.
@@ -260,32 +220,43 @@ end
 -- Share of the way from START to the red limit
 local function share(t) return math.max(0, math.min((t.value - START) / (t.red - START), 1)) end
 
--- Places the circles, seven are a little smaller than six
+-- Places the circles, seven are a little smaller than six. Before the first values there is one for everything except the coolant.
 local function placeAreas()
-    local coolant = false
-    for _, t in ipairs(temps) do coolant = coolant or t.area == 'Coolant' end
-    local count = coolant and #AREAS or #AREAS - 1
-    if count == circles then return end
-    circles = count
-    local width, place = coolant and 44 or 52, 0
+    local coolant, areas = false, {}
+    for _, t in ipairs(temps) do
+        coolant = coolant or t.area == 'Coolant'
+        if t.area then known[t.area] = true end
+    end
+    for _, area in ipairs(AREAS) do
+        if area == 'Coolant' then areas[area] = coolant or nil else areas[area] = known[area] or next(known) == nil or nil end
+    end
+    local count, key = 0, ''
+    for _, area in ipairs(AREAS) do
+        if areas[area] then count, key = count + 1, key .. area .. ' ' end
+    end
+    if key == circles then return end
+    circles = key
+    local small = count == #AREAS
+    local width, place = small and 44 or 52, 0
+    cellWidth = width
     for i, area in ipairs(AREAS) do
-        local cell, visible = 'Area' .. i, P.shown('CoolingShowTemps') and (coolant or area ~= 'Coolant')
+        local cell, visible = 'Area' .. i, P.shown('CoolingShowTemps') and areas[area] or false
         -- Hidden circles go to the top, otherwise they would keep the skin large
         for meter, y in pairs({ [''] = 54, RingBack = 81, Ring = 81, Value = 81, Label = 114, Max = 127 }) do
             set(cell .. meter, 'Y', tostring(visible and y or 0))
         end
         if visible then
-            local x = math.floor(20 + place * (320 - width) / (count - 1) + 0.5)
+            local x = math.floor(count > 1 and 20 + place * (320 - width) / (count - 1) + 0.5 or 180 - width / 2)
             place = place + 1
             set(cell, 'X', tostring(x))
             for _, meter in ipairs({ 'RingBack', 'Ring', 'Value', 'Label', 'Max' }) do
                 set(cell .. meter, 'X', tostring(x + width / 2 + (meter == 'Value' and 1 or 0)))
             end
             for _, meter in ipairs({ 'RingBack', 'Ring' }) do
-                set(cell .. meter, 'LineStart', coolant and '16' or '18')
-                set(cell .. meter, 'LineLength', coolant and '20' or '23')
+                set(cell .. meter, 'LineStart', small and '16' or '18')
+                set(cell .. meter, 'LineLength', small and '20' or '23')
             end
-            set(cell .. 'Value', 'FontSize', coolant and '9' or '10')
+            set(cell .. 'Value', 'FontSize', small and '9' or '10')
         end
         SKIN:Bang(visible and '!ShowMeterGroup' or '!HideMeterGroup', cell)
     end
@@ -314,7 +285,7 @@ local function showArea(i, area)
     light[i] = math.max(tooHot and 1 or hot and 0.5 or 0, light[i] * 0.4)
     if light[i] < 0.1 then light[i] = 0 end
     set(cell, 'Shape', not P.shown('CoolingShowTemps') and 'Rectangle 0,0,0,0 | StrokeWidth 0' or string.format('Rectangle 0.5,0.5,%d,83,6 | Fill Color %s,%.0f | StrokeWidth 1 | Stroke Color %s,%.0f',
-        circles == #AREAS and 43 or 51, colors[i] or '0,0,0', light[i] > 0 and 70 * light[i] or 1, colors[i] or '0,0,0', 220 * light[i]))
+        cellWidth - 1, colors[i] or '0,0,0', light[i] > 0 and 70 * light[i] or 1, colors[i] or '0,0,0', 220 * light[i]))
     set(cell .. 'Label', 'FontColor', var(light[i] > 0 and 'textColor' or 'textColorDark'))
     set(cell, 'ToolTipText', table.concat(tip, '#CRLF#'))
 end
@@ -372,7 +343,7 @@ local function findProblem()
     local found
     for _, t in ipairs(temps) do
         if t.area and t.value >= t.yellow and (not found or share(t) > found.share) then
-            local name = t.group == 'GPU' and t.name == 'Chip' and 'GPU' or t.name == 'Hot spot' and 'GPU hot spot' or t.group == 'CPU' and 'CPU'
+            local name = t.key:find('^gpu') and t.name:gsub('^Chip', 'GPU') or t.key:find('^hotSpot') and 'GPU h' .. t.name:sub(2) or t.group == 'CPU' and 'CPU'
                 or t.group == 'RAM' and 'RAM' or t.name
             found = { name = name, value = t.value, red = t.value >= t.red, share = share(t), hold = HOLD }
         end
@@ -390,7 +361,6 @@ local function findProblem()
 end
 
 function Update()
-    if not D.lhm then readHWiNFO() end
     -- Copies, so that the values of the cooler are not added twice
     temps, fans = {}, {}
     for i, t in ipairs(source.temps) do temps[i] = t end

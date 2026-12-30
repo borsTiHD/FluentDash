@@ -5,7 +5,7 @@ Runs the tests. The exit code is the number of failed groups, so 0 means that ev
 .DESCRIPTION
 Static   Files, includes, variables, links and encoding, without Rainmeter
 Lua      Results of the scripts, in the Lua of Rainmeter
-Load     Loads all skins once with every sensor source, every error in the log of Rainmeter counts
+Load     Loads all skins twice with different styles, every error in the log of Rainmeter counts
 Package  Builds the package
 
 Lua and Load start a second, hidden Rainmeter with a copy of the skins. The one of the user keeps running.
@@ -30,9 +30,6 @@ $root = Split-Path -Parent $PSScriptRoot
 $tests = Join-Path $root 'tests'
 $failed = 0
 
-# Errors that are normal without the programs the values come from
-$expected = 'HWiNFO\.dll: Could not connect to HWiNFO'
-
 $groups = [ordered]@{
     Static  = {
         & (Join-Path $tests 'Static.ps1') -Root $root
@@ -44,23 +41,22 @@ $groups = [ordered]@{
         Write-Host "  $(@($run.Results -like 'ok *').Count) tests passed"
     }
     Load    = {
-        # The second run uses other styles, too
         $runs = [ordered]@{
-            LibreHardwareMonitor = @()
-            HWiNFO               = 'BackgroundStyle=Gradient', 'BackgroundCorners=Square', 'BackgroundBorder=Left | Right', 'BackgroundLineColor=0,150,136',
+            'Default styles' = @()
+            'Other styles'   = 'BackgroundStyle=Gradient', 'BackgroundCorners=Square', 'BackgroundBorder=Left | Right', 'BackgroundLineColor=0,150,136',
                 'GraphStyle=Bars', 'Font=Inter', 'FontShift=0', 'FontShiftCenter=0'
         }
-        foreach ($source in $runs.Keys) {
-            $settings = @("SensorSource=$source", 'SkinUpdate=1000') + $runs[$source] + 'DetailsBackgroundStyle=None'
+        foreach ($name in $runs.Keys) {
+            $settings = @('SkinUpdate=1000') + $runs[$name] + 'DetailsBackgroundStyle=None'
             $run = & (Join-Path $tests 'Rainmeter.ps1') -Root $root -Rainmeter $Rainmeter -Test (Join-Path $tests 'load') -Settings ($settings -join "`r`n")
-            if (-not $run.Finished -or $run.Results -notcontains 'DONE') { "${source}: Rainmeter did not finish the test" }
+            if (-not $run.Finished -or $run.Results -notcontains 'DONE') { "${name}: Rainmeter did not finish the test" }
             # When Rainmeter ends, skins cannot reach each other any more
             $log = @(foreach ($line in $run.Log) { if ($line -like '*TEST DONE*') { break } $line })
             foreach ($skin in $run.Skins) {
-                if (-not ($log -like "*FrostDash\${skin}: Refreshing skin*")) { "${source}: $skin was not loaded" }
+                if (-not ($log -like "*FrostDash\${skin}: Refreshing skin*")) { "${name}: $skin was not loaded" }
             }
-            $log -match '^(ERRO|WARN)' -notmatch $expected -replace ' \([\d:.]+\)' | Group-Object | ForEach-Object { "${source}: $($_.Name) ($($_.Count)x)" }
-            Write-Host "  ${source}: $(@($run.Skins).Count) skins, $(@($run.Results -notlike 'DONE') -join ', ')"
+            $log -match '^(ERRO|WARN)' -replace ' \([\d:.]+\)' | Group-Object | ForEach-Object { "${name}: $($_.Name) ($($_.Count)x)" }
+            Write-Host "  ${name}: $(@($run.Skins).Count) skins, $(@($run.Results -notlike 'DONE') -join ', ')"
         }
     }
     Package = {

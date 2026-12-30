@@ -13,7 +13,7 @@
 | --- | --- |
 | `Static` | Files, includes, variables, links and encoding, without Rainmeter |
 | `Lua` | Results of the scripts, for example weather, cores, drives and calendar week |
-| `Load` | Loads all skins with both sensor sources and looks for errors in the log |
+| `Load` | Loads all skins with different styles and looks for errors in the log |
 | `Package` | Builds the package |
 
 `Lua` and `Load` need Rainmeter 5. They start a second, hidden instance with a copy of the skins, your own skins and settings are not touched. GitHub runs all groups for every pull request, on `main` and before a release.

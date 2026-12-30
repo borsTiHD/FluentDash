@@ -1,4 +1,4 @@
-;CPUdash - sensor values for SensorSource=LibreHardwareMonitor.
+;CPUdash - sensor values from LibreHardwareMonitor.
 ;Cores.lua reads all values from one download of data.json and finds the sensors by their name.
 ;Only pump and fan need a sensor ID (Variables.inc). The download is asynchronous and does not block Rainmeter.
 

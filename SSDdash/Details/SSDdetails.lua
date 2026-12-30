@@ -46,7 +46,7 @@ end
 
 local function sensorOf(letter)
     local sensors, disks = drives.sensors or {}, drives.disks or {}
-    return sensors[letter] or sensors[disks[letter] or ''] or {}
+    return sensors[disks[letter] or ''] or {}
 end
 
 -- "253.5 of 301.6 GB", the unit only once if it is the same
@@ -104,8 +104,7 @@ local function showCard(i, letter)
 
     -- Life
     local life, lifeColor = '-', text
-    if sensor.failure then life, lifeColor = 'Failure', var('RedColor')
-    elseif sensor.warning then life, lifeColor = 'Warning', var('YellowColor')
+    if sensor.warning then life, lifeColor = 'Warning', var('YellowColor')
     elseif sensor.life then
         life = string.format('%.0f%%', sensor.life)
         lifeColor = D.level(-sensor.life, -LIFE_YELLOW, -LIFE_RED)

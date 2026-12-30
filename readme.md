@@ -35,7 +35,7 @@ FrostDash is based on **[FluentDash](https://github.com/maze404/FluentDash) by [
 2. Download the `.rmskin` file of the [latest release](https://github.com/borsTiHD/FrostDash/releases/latest) and open it.
 3. The settings window opens. Turn on the skins you want.
 
-For temperatures, clocks and fan speeds you also need [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) with its web server running (Options > Remote Web Server > Run). See [Setup](docs/setup.md#sensors) for this and for HWiNFO.
+For temperatures, clocks and fan speeds you also need [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) with its web server running (Options > Remote Web Server > Run). See [Setup](docs/setup.md#sensors).
 
 To change something later, right-click any skin and choose `FrostDash settings`. Updates are installed the same way and keep your notes and settings.
 
