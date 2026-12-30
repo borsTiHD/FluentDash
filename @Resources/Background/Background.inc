@@ -18,6 +18,9 @@ Plugin=FrostedGlass
 Type=Acrylic
 ;Acrylic needs a color that is not completely transparent
 Backdrop=0,0,0,1
+;Line of round corners, without a color it is the one of Windows
+BorderVisible=#BackgroundLine#
+BorderColor=#BackgroundLineColor#
 UpdateDivider=-1
 
 [Variables]

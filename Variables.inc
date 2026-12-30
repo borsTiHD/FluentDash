@@ -25,13 +25,19 @@ BackgroundColor=24,24,30
 BackgroundColor2=62,48,92
 
 ;Corners and border of all skins and details windows.
-;  Round       = rounded corners, Windows draws a thin line and a shadow on all sides (Windows 11)
+;  Round       = round corners, Windows draws a thin line and a shadow on all sides (Windows 11)
+;  Soft        = like Round with a smaller shadow
+;  Small       = slightly round corners with a smaller shadow
 ;  Square      = square corners, with a line and a shadow on the sides in BackgroundBorder
 BackgroundCorners=Round
 ;Only for Square: All, None or some of the sides, e.g. Left | Right. The line is one pixel outside of the skin.
 ;Windows does not draw Bottom alone, only together with another side.
 ;Clear, Outline and None cannot show it, because Windows only draws it with a blurred or an opaque background.
 BackgroundBorder=All
+;Line of round corners: 0 hides it, the shadow stays. Color like 0,150,136, empty = color of Windows. Square corners always have the one
+;of Windows.
+BackgroundLine=1
+BackgroundLineColor=
 
 ;-- FONTS --
 

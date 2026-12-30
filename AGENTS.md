@@ -49,10 +49,12 @@ Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (
 - The styles need FrostedGlass 1.2.0 (fork of KazukiGames82). A style without blur uses `Type=None` or `Type=Backdrop`, not the command `DisableBlur`, which also removes the round corners since 1.1.4. Version 1.1.3 ignores `Corner` with `Type=None` and does not know `Backdrop`.
 - The DLLs of 1.2.0 are debug builds of the author (2 MB, no other files needed). The source of the main branch is newer than the release and differs, read the commits of December 2024 for 1.2.0.
 - The rounded corners and the thin line come from Windows (`Corner=Round`), they have the same size at every zoom.
-- `BackgroundCorners` is the name of a file in `@Resources\Background\Corners` (`Round`, `Square`), `BackgroundBorder` the `Border` option of the plugin for `Square`. With round corners Windows ignores `Border` and always draws the line on all sides. The settings window shows both as one row.
+- `BackgroundCorners` is the name of a file in `@Resources\Background\Corners` (`Round`, `Soft`, `Small`, `Square`), `BackgroundBorder` the `Border` option of the plugin for `Square`. With round corners Windows ignores `Border` and always draws the line on all sides. The settings window shows both as one row.
+- `BackgroundLine` (0 = hidden) and `BackgroundLineColor` (empty = color of Windows) only work with round corners, Windows ignores them for square ones. `Outline` always shows its line.
+- The Mica types of the plugin are left out on purpose: skins never have the focus, so Windows only draws a plain gray area, also with `MicaOnFocus=1`.
 - Windows only draws `Border` with a blurred (`Acrylic`) or an opaque background (`Backdrop`). So `Solid` and `Gradient` use `Type=Backdrop`, which their color covers. `Clear` and `None` have no border with square corners, `Outline` is always round.
 - `Border=Bottom` alone shows nothing, that comes from Windows (all other combinations work). The settings window has a hint for it.
-- The settings window itself always has `Solid` and `Round`.
+- The settings window itself always has `Solid` and `Round` with the line of Windows.
 
 ## Parts that can be hidden
 

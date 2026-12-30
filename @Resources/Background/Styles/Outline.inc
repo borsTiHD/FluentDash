@@ -2,5 +2,6 @@
 
 [FrostedGlass]
 Type=None
-;Square corners would have no line without blur
-Corner=Round
+;Set by the files in Corners
+Corner=#OutlineCorner#
+BorderVisible=1
