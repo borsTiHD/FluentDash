@@ -1,4 +1,4 @@
-;The desktop without blur, darkened with BackgroundColor. Without Acrylic or Backdrop there is no border at square corners
+;The desktop without blur, darkened with BackgroundColor. Windows draws no border at square corners here
 
 [Background]
 SolidColor=#BackgroundColor#,170

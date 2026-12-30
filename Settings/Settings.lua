@@ -347,10 +347,11 @@ local function pageBackground(y)
     text(LEFT, y, 'Border')
     local corners, border = get('BackgroundCorners'), get('BackgroundBorder')
     local square = corners == 'Square'
-    text(LEFT + 112, y, style == 'Clear' and 'Clear can only show a line with round corners.'
-        or style == 'Outline' and 'Outline always has round corners.'
-        or style == 'None' and 'The style None has no border.'
-        or square and border == 'Bottom' and 'Windows does not draw the line at the bottom alone, add another side.'
+    local line = get('BackgroundLine') == '0' and 'None' or get('BackgroundLineColor')
+    local windows = line == '' or line == 'None'      -- the skin only draws the line of square corners if it has a color
+    text(LEFT + 112, y, style == 'None' and 'The style None has no border.'
+        or (style == 'Clear' or style == 'Outline') and windows and 'Square corners of ' .. style .. ' need a color of the line.'
+        or square and border == 'Bottom' and line == '' and 'Windows does not draw the bottom alone, add another side or a color.'
         or 'Round, Soft and Small have a line on all sides. The others have square corners.', { color = DIM, size = 8 })
     local sides, count = {}, 0
     for _, side in ipairs(SIDES) do
@@ -379,16 +380,15 @@ local function pageBackground(y)
     y = y + 72
 
     text(LEFT, y, 'Line')
-    text(LEFT + 112, y, square and style ~= 'Outline' and 'Only for Round, Soft and Small. Square corners have the color of Windows.'
-        or style == 'Outline' and 'Outline always has a line.'
+    text(LEFT + 112, y, style == 'Outline' and line == 'None' and 'Outline always has a line.'
+        or square and 'Square corners only have a shadow with Default.'
         or 'The shadow stays without the line.', { color = DIM, size = 8 })
-    local line = get('BackgroundLine') == '0' and 'None' or get('BackgroundLineColor')
     local function pickLine(value)
         -- None keeps the color
         change(value == 'None' and { BackgroundLine = 0 } or { BackgroundLine = 1, BackgroundLineColor = value }, 'all')
     end
     x = choice(LEFT, y + 28, { '', 'Default', 'None', 'None' }, line, pickLine) + 22
-    local colors, known = { unpack(LINES) }, line == '' or line == 'None'
+    local colors, known = { unpack(LINES) }, windows
     for _, c in ipairs(LINES) do known = known or line == c[2] end
     if not known then colors[#colors + 1] = { 'Your color', line } end
     for _, c in ipairs(colors) do

@@ -31,12 +31,11 @@ BackgroundColor2=62,48,92
 ;  Square      = square corners, with a line and a shadow on the sides in BackgroundBorder
 BackgroundCorners=Round
 ;Only for Square: All, None or some of the sides, e.g. Left | Right. The line is one pixel outside of the skin.
-;Windows does not draw Bottom alone, only together with another side.
-;Clear, Outline and None cannot show it, because Windows only draws it with a blurred or an opaque background.
+;Without BackgroundLineColor the line and its shadow come from Windows, which does not draw Bottom alone and nothing for Clear.
 BackgroundBorder=All
-;Line of round corners: 0 hides it, the shadow stays. Color like 0,150,136, empty = color of Windows. Square corners always have the one
-;of Windows.
+;0 hides the line, the shadow of round corners stays.
 BackgroundLine=1
+;Color like 0,150,136, empty = color of Windows. Square corners have no shadow with a color, because the skin draws the line itself.
 BackgroundLineColor=
 
 ;-- FONTS --
