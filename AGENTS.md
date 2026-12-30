@@ -8,6 +8,12 @@ Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (
 - `#@#` is Rainmeter's built-in path for the skin's `@Resources\` folder (used for fonts, sensors, etc.).
 - Dash panels: `CPUdash` adapts to the cores of the CPU (see below); `MUSICdash` shows and controls what Windows is playing, no add-on needed (see below); `WEATHERdash` shows the weather from Open-Meteo.com (see below); `NETWORKdash` (asks the FRITZ!Box, see below); `BATTERYdash` shows the charge of wireless devices (see below); `NOTESdash`, `DATEdash` are self-contained. `RAMdash` reads everything from Windows except the module temperature.
 
+## Documentation
+
+- `readme.md` is short and only for users: picture, features, installation, links. Everything else belongs into `docs`: `skins.md` (pictures of every skin), `customization.md` (look), `setup.md` (sensors, devices, problems), `releasing.md` (maintainers).
+- `docs` is not part of the package, so nothing in it may be needed there.
+- The pictures are in `docs/images` (WebP). They only show made-up values, no real IP address, place, program, device or note. Take them with a copy of the skins and a `Rainmeter.ini` of its own (`Rainmeter.exe <path>\Rainmeter.ini` starts a second instance), in front of a neutral wallpaper.
+
 ## Do not edit runtime-written files
 
 - `NOTESdash\Notes.txt`, `Notes2.txt` and `Notes3.txt` are the notes of the user, one file per page. `Notes.lua` writes them when the text field loses the focus. They are private and in `.gitignore`, never commit them.
@@ -29,7 +35,7 @@ Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (
 - A new text has to fit in every font of the list. `Inter` is the widest, check it with that. In the details windows a value next to a long label has `X=5R` instead of a fixed position.
 - Bahnschrift sits higher in its line than the other fonts. `FontShift` (texts aligned at the top, i.e. the titles) and `FontShiftCenter` (`StringAlign=...Center`) in `Variables.inc` move the texts down, in pixels per point. The settings window saves them with the font (`FONT_SHIFT`), they are 0 for all other fonts.
 - So every `FontSize=9` of a String meter or style is followed by `TransformationMatrix=1;0;0;1;0;(9 * #FontShiftCenter#)` with the same number. It only moves the drawing, not `X`, `Y` and the size. Icons (`Segoe MDL2 Assets`) are not moved, TextEdit meters use `Y` instead, because of their cursor.
-- Only Regular is used. A new font needs its file in `@Resources\Fonts`, its license in `licenses`, a line in `FONTS` and one in `readme.md`.
+- Only Regular is used. A new font needs its file in `@Resources\Fonts`, its license in `licenses`, a line in `FONTS`, one in `docs/customization.md` and one in `licenses/README.md`.
 
 ## Update rate
 
@@ -229,7 +235,7 @@ Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (
 
 ## License
 
-- Own work is CC BY-NC-SA 4.0 (`LICENSE`), a new skin gets `Name=FrostDash`, `Author= borsTiHD` and `License= CC BY-NC-SA 4.0` in `[Metadata]`. The MIT notice of the original in `licenses` has to stay, also the credit to FluentDash by maze404 in `Information=` of every skin, at the bottom of the settings window and at the top of `readme.md`. Name parts of others in the section `License` of `readme.md`.
+- Own work is CC BY-NC-SA 4.0 (`LICENSE`), a new skin gets `Name=FrostDash`, `Author= borsTiHD` and `License= CC BY-NC-SA 4.0` in `[Metadata]`. The MIT notice of the original in `licenses` has to stay, also the credit to FluentDash by maze404 in `Information=` of every skin, at the bottom of the settings window and at the top of `readme.md`. Name parts of others in `licenses/README.md`, which is part of the package.
 - `SF-Pro*` in `@Resources\Fonts` belongs to Apple and is in `.gitignore`, never commit it. Only add fonts with a license that allows passing them on.
 
 ## Conventions
