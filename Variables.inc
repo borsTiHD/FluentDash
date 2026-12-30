@@ -1,5 +1,29 @@
 [Variables]
 
+;Most options (background, update rate, distances, limits, ...) can also be changed in the settings window: right-click a skin and
+;choose "FluentDash settings". It saves them in UserSettings.inc, which replaces the values of this file (see the last line).
+
+;-- BACKGROUND --
+
+;Look of the background of all skins. Refresh all skins after changing it (tray icon > Refresh all).
+;  Acrylic     = blurred desktop
+;  Tinted      = blurred desktop, darkened with BackgroundColor (easier to read on a bright desktop)
+;  Clear       = the desktop without blur, darkened with BackgroundColor
+;  Solid       = only BackgroundColor
+;  Gradient    = from BackgroundColor to BackgroundColor2
+;  Outline     = only a thin line around the skin
+;  None        = no background at all
+;Every name is a file in @Resources\Background\Styles, a copy with a new name is a style of your own.
+BackgroundStyle=Acrylic
+
+;Details windows open in front of other programs, so Clear, Outline and None are hard to read there.
+;Choose another style for them if you use one of these, e.g. Solid.
+DetailsBackgroundStyle=#BackgroundStyle#
+
+;Colors of the styles. The text is white, so they should be dark.
+BackgroundColor=24,24,30
+BackgroundColor2=62,48,92
+
 ;-- FONTS --
 
 Font=SF Pro Display
@@ -86,7 +110,7 @@ yellow900=245,127,23
 SkinUpdate=2000
 
 ;Distance in pixels between the skins and to the edges of the screen when a skin is moved.
-;The context menu of the skins turns the snapping on or off.
+;The settings window turns the snapping on or off.
 SnapGap=16
 
 textColor=255,255,255
@@ -349,8 +373,11 @@ NotesHeight=256
 
 ;-- WEATHER --
 
-;The place is chosen in the skin (click its name) and saved in WEATHERdash\Location.txt.
+;The place is chosen in the skin (click its name) and saved in UserSettings.inc.
 ;C = Celsius and km/h, F = Fahrenheit and mph
 WeatherUnit=C
 ;Language of the names of the places: en, de, fr, es, it, pt, ru, tr, hi
 WeatherPlaceLanguage=de
+
+;Everything the user has set in the settings window or in a skin. Has to stay the last line.
+@IncludeUser=#ROOTCONFIGPATH#UserSettings.inc

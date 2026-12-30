@@ -12,7 +12,7 @@ local sensors = {}             -- Windows disk number (LibreHardwareMonitor) or 
 local shown = {}               -- last value of every option, so that only changes are sent
 local light, colors = {}, {}   -- place -> brightness of the area (0 to 1) and its color
 local counter = 0
-local P                        -- parts that are visible, see SSDShow... in Parts.txt
+local P                        -- parts that are visible, see SSDShow... in UserSettings.inc
 
 -- Details window, see OnRefreshAction in Drives.inc
 local send
@@ -106,14 +106,14 @@ local function assign()
         local count = math.max(1, math.min(#letters, SLOTS))
         local used = math.min(count, columns)
         local width = 40 + used * tonumber(var('DriveWidth')) + (used - 1) * tonumber(var('DriveGap'))
-        set('Background', 'W', tostring(width))
-        set('Background', 'H', tostring(28 + math.ceil(count / columns) * row - (row - height)))
+        SKIN:Bang('!SetVariable', 'BackgroundWidth', width)
+        SKIN:Bang('!SetVariable', 'BackgroundHeight', 28 + math.ceil(count / columns) * row - (row - height))
         set('InfoButton', 'X', tostring(width - 20))
         set('InfoText', 'X', tostring(width - 11))
     end
 end
 
--- Context menu
+-- Called by the settings window
 function Toggle(part)
     P.toggle(part)
     places, counter = {}, 0

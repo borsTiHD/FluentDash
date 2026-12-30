@@ -20,16 +20,12 @@ OnUnfocusAction=[!CommandMeasure measureDetails "D.focus(false)"][!Delay 50][!Co
 MouseScrollUpAction=[!CommandMeasure measureDetails "D.zoom(1)"][!Delay 120][!CommandMeasure measureDetails "D.zoomDone()"]
 MouseScrollDownAction=[!CommandMeasure measureDetails "D.zoom(-1)"][!Delay 120][!CommandMeasure measureDetails "D.zoomDone()"]
 
-[Background]
-;Sets the size of the window
-Meter=Shape
-Shape=Rectangle 0,0,#DetailsWidth#,#DetailsHeight# | Fill Color 0,0,0,1 | StrokeWidth 0
-
-[FrostedGlass]
-Measure=Plugin
-Plugin=FrostedGlass
-Type=Acrylic
-Corner=Round
+[Variables]
+;The look is the same for all details windows (DetailsBackgroundStyle in Variables.inc)
+BackgroundStyle=#DetailsBackgroundStyle#
+BackgroundWidth=#DetailsWidth#
+BackgroundHeight=#DetailsHeight#
+@IncludeBackground=#@#Background\Background.inc
 
 ;All positions and sizes are written for 100 %, Rainmeter enlarges the whole window (zoom of the skin, see Details.lua).
 ;The group Text is updated at once when the window opens. The graphs are not in it, they would get an extra point.

@@ -5,7 +5,7 @@ local TOP = 164                 -- first row of tiles
 local ROW = 17                  -- distance between two rows
 local LARGE = 16                -- up to this number the P-cores (or the cores of a CPU with only one kind) get large tiles
 local D, C, set, var
-local P                         -- parts that are visible, see CPUShowCores and CPUShowTop in Parts.txt
+local P                         -- parts that are visible, see CPUShowCores and CPUShowTop in UserSettings.inc
 local width = {}                -- width of the tile of every core, large tiles also show clock and temperature
 local temps                     -- the cores have temperatures of their own
 
@@ -87,10 +87,10 @@ local function layout()
         end
     end
     if P.shown('CPUShowTop') then SKIN:Bang('!ShowMeterGroup', 'Top') end
-    set('Background', 'Shape', 'Rectangle 0,0,360,' .. bottom + 14 .. ' | Fill Color 0,0,0,1 | StrokeWidth 0')
+    SKIN:Bang('!SetVariable', 'BackgroundHeight', bottom + 14)
 end
 
--- Context menu: shows or hides a part (CPUShowCores or CPUShowTop) and remembers it. Without a refresh, so the history is kept.
+-- Called by the settings window: shows or hides a part (CPUShowCores or CPUShowTop) and remembers it. Without a refresh, so the history is kept.
 function Toggle(part)
     P.toggle(part)
     layout()

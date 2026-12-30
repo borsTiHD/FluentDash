@@ -11,6 +11,17 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 ## Do not edit runtime-written files
 
 - `NOTESdash\Notes.txt`, `Notes2.txt` and `Notes3.txt` are the notes of the user, one file per page. `Notes.lua` writes them when the text field loses the focus. They are private and in `.gitignore`, never commit them.
+- `UserSettings.inc` has everything the user has set: changed values, hidden parts, snapping and the place for the weather. It is private and in `.gitignore`, never commit it. Scripts read and write it only with `@Resources\UserSettings.lua`, which reads it again before it writes, because several skins use it. A new setting of a skin belongs there, not into a file of its own. `Snap.lua` creates it empty, because a missing include is logged as an error by every skin.
+
+## Settings window
+
+- `Settings\Settings.ini` opens with the context menu of every skin (`ContextTitle` in `Snap.inc`). Options for the user belong there, not into the context menu. Only actions such as `Update now` stay in the menu of a skin, beginning with `ContextTitle2`.
+- `Settings.lua` saves changed values in `UserSettings.inc`, which `Variables.inc` includes in its last line, so they win. A value that is the same as in `Variables.inc` is removed from the file. To change a default, edit `Variables.inc`.
+- A new setting is a line in `GENERAL` or `LIMITS`, a new skin or part a line in `SKINS` (`Settings.lua`). `skins` are the folders that are refreshed 0.9 seconds after the last click, only these, because a refresh clears the graphs.
+- `DetailsBackgroundStyle` is always written together with `BackgroundStyle` and below it (the names are sorted), because `#BackgroundStyle#` was already replaced in `Variables.inc`.
+- The meters are a pool (`Pool.inc`, `BOXES` and `TEXTS` in `Settings.lua`), every page takes as many as it needs. Clicks and the mouse wheel are found by the name of the box.
+- Which skins are loaded is read from `Rainmeter.ini` (`Active=` is the number of the `.ini` file in its folder, so the order of `layouts` matters).
+- After the folder was added, Rainmeter needs `!RefreshApp` (tray icon > Refresh all) before the window can open.
 
 ## Update rate
 
@@ -23,21 +34,28 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 - Bar, Histogram and Image meters must not have `AntiAlias=1`. Without it Rainmeter puts their edges on whole pixels at every zoom, with it they get blurry.
 - `Fan<n>Area` in `COOLINGdash` is invisible and only carries the tooltip for the name, value and bar of a fan.
 
+## Background
+
+- `@Resources\Background\Background.inc` has the meter `[Background]` and the FrostedGlass measure of all skins and details windows. A skin only sets `BackgroundWidth` and `BackgroundHeight` and includes it in `[Variables]`, before other files with meters, because the background has to be drawn first. Scripts change the size with `!SetVariable BackgroundHeight`, not with options of the meter.
+- The look is `BackgroundStyle` in `Variables.inc` (`DetailsBackgroundStyle` for the details windows), the name of a file in `@Resources\Background\Styles`. A style only has the options that differ from `Background.inc`, they overwrite the ones there. An unknown name looks like `Acrylic`.
+- A style without blur uses the command `DisableBlur`, not `Type=None`. With `Type=None` the plugin (1.1.3) ignores `Corner`, and Windows keeps the corners and the thin line of the previous style until the skin is loaded again.
+- The rounded corners and the thin line come from Windows (`Corner=Round`), they have the same size at every zoom.
+
 ## Parts that can be hidden
 
-- Parts of a skin are shown or hidden with its context menu, without a refresh. They are saved in `Parts.txt` as `<Skin>Show<Part>=0` or `1`, everything that is not in this file is visible. It is the choice of the user and in `.gitignore`, never commit it. The details windows always show everything. `MUSICdash`, `NOTESdash` and `BATTERYdash` have no such parts.
+- Parts of a skin are shown or hidden in the settings window, without a refresh. A hidden part is saved in `UserSettings.inc` as `<Skin>Show<Part>=0`, everything that is not in this file is visible. The details windows always show everything. `MUSICdash`, `NOTESdash` and `BATTERYdash` have no such parts.
 - `@Resources\Parts\Parts.lua` reads and saves this file for all scripts.
-- `GPUdash`, `RAMdash`, `NETdash`, `DATEdash` and `WEATHERdash` only list their parts in `measureParts` (`@Resources\Parts\Stack.lua`): name, upper and lower edge. The name is the one in `Parts.txt` and the group of the meters. Their `Y` has to be a plain number, in the meter or in its style. A new meter in a part only needs the group.
+- `GPUdash`, `RAMdash`, `NETdash`, `DATEdash` and `WEATHERdash` only list their parts in `measureParts` (`@Resources\Parts\Stack.lua`): name, upper and lower edge. The name is the one in `UserSettings.inc` and the group of the meters. Their `Y` has to be a plain number, in the meter or in its style. A new meter in a part only needs the group.
 - `CPUdash`, `COOLINGdash` and `SSDdash` place their meters in their own script (`Toggle()`).
-- `[Background]` needs an alpha of at least 1 (`0,0,0,1`). With 0 clicks go through the skin and it has no context menu there.
+- The background needs an alpha of at least 1 (`0,0,0,1`), also in a new style. With 0 clicks go through the skin and it has no context menu there.
 - Hidden meters keep the skin large, so the scripts move them to the top. This needs `DynamicWindowSize=1`.
 - `SSDdash`: with a hidden activity line a problem of a drive is shown instead of the free space.
 
 ## Snapping with a fixed distance
 
-- `@Resources\Snap\Snap.inc` and `Snap.lua` keep the distance `SnapGap` (`Variables.inc`) between all skins and to the screen edges. A new skin includes `Snap.inc` at the end of `[Variables]` and adds `#SnapTitle#` as the last entry of its context menu. The details windows do not take part.
+- `@Resources\Snap\Snap.inc` and `Snap.lua` keep the distance `SnapGap` (`Variables.inc`) between all skins and to the screen edges. A new skin includes `Snap.inc` at the end of `[Variables]`. The details windows do not take part.
 - A skin that was dropped within 40 pixels of a matching place moves there. If its height changes, the skins below that are at most `SnapGap` away follow.
-- The switch in the context menu applies to all skins, it is saved as `Snap=0` or `1` in `Parts.txt`. Without it snapping is on.
+- The switch in the settings window applies to all skins, it is saved as `Snap=0` in `UserSettings.inc`. Without it snapping is on.
 - Rainmeter has no action for the end of a move. It writes the position to `Rainmeter.ini` when the mouse button is released, `Snap.lua` waits for that. Do not move a skin while its position is not saved, the user may still hold it.
 - `SKIN:MoveWindow()` does not save the position and is changed by "Snap to edges" of Rainmeter, even next to hidden windows. Always use `move()` in `Snap.lua`.
 - `[Rainmeter]` of `Snap.inc` sets `Group`, `MouseOverAction` and `MouseLeaveAction` of the skin, do not set them in a skin.
@@ -153,7 +171,7 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 
 - Data comes from Open-Meteo.com (no key, private use only, CC BY 4.0, so keep the name of the source in the skin). The old feed wxdata.weather.com was switched off in 2020.
 - `Weather.lua` controls everything: it sets the addresses, starts the downloads (every 15 minutes, after an error every minute), reads the JSON text and fills the meters. The WebParser measures never download by themselves (`UpdateDivider=-1`, `Disabled=1`).
-- The place is chosen in the skin with a click on its name and saved in `WEATHERdash\Location.txt`. It is private and in `.gitignore`, never commit it. Use Berlin for tests.
+- The place is chosen in the skin with a click on its name and saved in `UserSettings.inc` (`WeatherPlace`, `WeatherLatitude`, `WeatherLongitude`). The button in the settings window opens the same search. Use Berlin for tests.
 - Weather codes are WMO codes, `CODES` in `Weather.lua` assigns text and icon. The icons are SVG files in `WEATHERdash\Icons`, `Meter=SVG` supports only simple shapes (no text, filters or masks).
 
 ## HWiNFO specifics
@@ -165,7 +183,7 @@ Rainmeter skin collection "FluentDash" (fork/adaptation of Mazeby/FluentDash). E
 
 - All text files are UTF-8 without BOM with CRLF line endings. This needs Rainmeter 5, version 4.5 shows a `°` in such a file as `Â°`. `!WriteKeyValue` keeps the encoding.
 - The Lua scripts are plain ASCII and are no Unicode scripts, they write the degree sign as `\176`. A `°` in a script would be shown wrong.
-- Exception: `NOTESdash\Notes.lua` and `WEATHERdash\Weather.lua` have a UTF-8 BOM. Only then Rainmeter treats a script as Unicode, without it umlauts and emojis in the note or in the name of the place get lost.
+- Exception: `NOTESdash\Notes.lua`, `WEATHERdash\Weather.lua` and `Settings\Settings.lua` have a UTF-8 BOM. Only then Rainmeter treats a script as Unicode, without it umlauts and emojis in the note or in the name of the place get lost.
 
 ## Removing skins
 

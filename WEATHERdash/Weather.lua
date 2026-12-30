@@ -1,6 +1,5 @@
 ﻿-- Weather of one place from Open-Meteo.com. This file has a UTF-8 BOM, so that Rainmeter treats it as Unicode (umlauts, °).
 
-local FILE = 'Location.txt'    -- name, latitude and longitude, not part of the repository (.gitignore)
 local FORECAST = 'https://api.open-meteo.com/v1/forecast'
 local SEARCH = 'https://geocoding-api.open-meteo.com/v1/search'
 
@@ -27,6 +26,7 @@ local CODES = {
     [95] = { 'Thunderstorm', 'thunder' }, [96] = { 'Storm with hail', 'thunder' }, [99] = { 'Storm with hail', 'thunder' },
 }
 
+local U                        -- reads and writes UserSettings.inc
 local place                    -- { name, latitude, longitude }
 local places = {}              -- results of the search
 local nextDownload = 0
@@ -205,8 +205,10 @@ end
 ---------------------------------------------------------------------------------------------------- Place
 
 local function loadPlace()
-    local name, latitude, longitude = (SKIN:ReadTextFile(FILE) or ''):match('^([^\n]+)\n([%-%d%.]+)\n([%-%d%.]+)')
-    if name then place = { name = name, latitude = latitude, longitude = longitude } end
+    U = dofile(SKIN:GetVariable('@') .. 'UserSettings.lua')(SKIN)
+    local values = U.read()
+    local name, latitude, longitude = values.WeatherPlace, tonumber(values.WeatherLatitude), tonumber(values.WeatherLongitude)
+    if name and latitude and longitude then place = { name = name, latitude = latitude, longitude = longitude } end
 end
 
 local function showRows()
@@ -298,8 +300,7 @@ end
 function Choose(row)
     if not places[row] then return end
     place = places[row]
-    local success, message = SKIN:WriteTextFile(FILE, table.concat({ place.name, place.latitude, place.longitude }, '\n') .. '\n', 'UTF-8')
-    if not success then print('The place could not be saved: ' .. message) end
+    U.save({ WeatherPlace = place.name, WeatherLatitude = place.latitude, WeatherLongitude = place.longitude })
     lastSuccess, feelsLike = nil, ''
     set('Place', 'Text', place.name)
     set('Condition', 'Text', 'Loading')

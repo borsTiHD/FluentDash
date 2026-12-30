@@ -20,13 +20,25 @@ BATTERYdash shows the charge of wireless devices once a minute (`BatteryCheckRat
 
 A gray ring is a device that is switched off or asleep, with its last known value.
 
+## Settings
+
+Right-click any skin and choose `FluentDash settings`. The window turns skins and their parts on or off and changes the background, the update rate, the distances and the limits for yellow and red. Changes are visible at once. If the entry does nothing, choose Refresh all in the menu of the tray icon once.
+
+Everything you set, also hidden parts and the place for the weather, is saved in `UserSettings.inc`. Its values replace the ones in `Variables.inc`. Sensor IDs, drives, the ping target and other options for your hardware are only in `Variables.inc`.
+
 ## Smaller skins
 
-Parts of most skins can be hidden, e.g. the graph, the top programs or the forecast: right-click the skin and choose `Show or hide ...`. Your choice is saved in `Parts.txt`, delete the file and refresh the skins to show everything again. The details windows always show everything.
+Parts of most skins can be hidden, e.g. the graph, the top programs or the forecast, on the page `Skins` of the settings. The details windows always show everything.
+
+## Background
+
+The page `Background` of the settings (or `BackgroundStyle` in `Variables.inc`) sets the background of all skins: `Acrylic` (blurred desktop), `Tinted` (blurred and darkened), `Clear` (darkened, no blur), `Solid`, `Gradient`, `Outline` (only a thin line) or `None`. The colors are `BackgroundColor` and `BackgroundColor2`. The details windows can have another style (`DetailsBackgroundStyle`). After editing `Variables.inc`, refresh all skins (tray icon > Refresh all).
+
+For a style of your own, copy a file in `@Resources/Background/Styles` and use its name as `BackgroundStyle`.
 
 ## Arranging
 
-Skins keep a fixed distance: drop a skin near another one or near the edge of the screen and it moves to the right place. If a skin gets smaller or larger, the skins right below it follow. Set the distance with `SnapGap` in `Variables.inc` (pixels, refresh the skins afterwards). To place the skins freely, right-click any of them and choose `Turn snapping off`.
+Skins keep a fixed distance: drop a skin near another one or near the edge of the screen and it moves to the right place. If a skin gets smaller or larger, the skins right below it follow. The page `General` of the settings changes the distance or turns it off, so that you can place the skins freely.
 
 ## Size
 
