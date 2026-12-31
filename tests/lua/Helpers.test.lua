@@ -18,6 +18,8 @@ return function(T)
     T.test('Helpers: formats', function()
         local H = load()
         T.equal(H.bytes(1.5 * 1024 ^ 4) .. ' ' .. H.bytes(20 * 1024 ^ 3) .. ' ' .. H.bytes(1), '1.50 TB 20.0 GB 1 KB', 'Sizes')
+        T.equal(H.bytes(99.9 * 1024 ^ 3) .. ' ' .. H.bytes(236.4 * 1024 ^ 3) .. ' ' .. H.bytes(1000 * 1024 ^ 3) .. ' ' .. H.bytes(512 * 1024 ^ 2),
+            '99.9 GB 236 GB 0.98 TB 512 MB', 'Sizes at the limits')
         T.equal(H.rate(150 * 1024 ^ 2) .. ' ' .. H.rate(1.5 * 1024 ^ 2) .. ' ' .. H.rate(0), '150 MB/s 1.5 MB/s 0 KB/s', 'Rates')
         T.equal(H.bits(2.5e9) .. ' ' .. H.bits(3e6) .. ' ' .. H.bits(4000), '2.5 Gbit/s 3.0 Mbit/s 4 kbit/s', 'Bit rates')
         T.equal(H.format('%.0f', nil) .. ' ' .. H.format(H.rate, 1024), '- 1 KB/s', 'Without a value and with a function')

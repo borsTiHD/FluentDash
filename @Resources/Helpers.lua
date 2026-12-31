@@ -38,10 +38,12 @@ return function(SKIN)
         return type(pattern) == 'function' and pattern(value) or string.format(pattern, value)
     end
 
+    -- From 1000 GB in TB, so a number never has more than three digits before the point
     function H.bytes(value)
-        for _, unit in ipairs({ { 1024 ^ 4, '%.2f TB' }, { 1024 ^ 3, '%.1f GB' }, { 1024 ^ 2, '%.0f MB' } }) do
-            if value >= unit[1] then return string.format(unit[2], value / unit[1]) end
-        end
+        local gb = value / 1024 ^ 3
+        if gb >= 1000 then return string.format('%.2f TB', gb / 1024) end
+        if gb >= 1 then return string.format(gb >= 100 and '%.0f GB' or '%.1f GB', gb) end
+        if value >= 1024 ^ 2 then return string.format('%.0f MB', value / 1024 ^ 2) end
         return string.format('%.0f KB', math.ceil(value / 1024))
     end
 
