@@ -58,4 +58,10 @@ D.places = '{"results":['
     .. '{"id":2,"name":"Bonn","latitude":50.73438,"longitude":7.09549,"country_code":"DE","admin1":"Nordrhein-Westfalen","admin3":"Bonn"},'
     .. '{"id":3,"name":"M\195\188nchen","latitude":48.13743,"longitude":11.57549,"country_code":"DE","admin1":"Bayern","admin2":"Bayern"}],"generationtime_ms":0.5}'
 
+-- Latest release of GitHub, the notes of a release can have any text
+D.release = '{"url":"https://api.github.com/repos/x/y/releases/1","html_url":"https://github.com/x/y/releases/tag/v2.1.0",'
+    .. '"author":{"login":"x"},"body":"Notes with \\"tag_name\\":\\"v9.9.9\\"","tag_name":"v2.1.0","target_commitish":"main",'
+    .. '"name":"FrostDash 2.1.0","draft":false,"prerelease":false,"assets":[{"name":"FrostDash_2.1.0.rmskin"}]}'
+D.releaseLimit = '{"message":"API rate limit exceeded for 0.0.0.0.","documentation_url":"https://docs.github.com/rest"}'
+
 return D

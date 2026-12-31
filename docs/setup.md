@@ -57,6 +57,8 @@ Only iCUE can read the coolant temperature and the radiator fans. Start sensor l
 
 ## Updates
 
+The settings window shows your version at the top. When it opens, it asks GitHub for the latest release. If there is a newer one, a green button opens its page. Nothing is downloaded or installed by itself.
+
 Open the `.rmskin` file of the new release. Your notes and `UserSettings.inc` are kept, but `Variables.inc` is replaced. So put values that you change by hand into `UserSettings.inc`, below `[Variables]`.
 
 ## Problems
