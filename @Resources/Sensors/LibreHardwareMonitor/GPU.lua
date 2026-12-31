@@ -1,14 +1,14 @@
 -- Finds the graphics cards in data.json of LibreHardwareMonitor and their sensors by name, for NVIDIA, AMD and Intel.
 -- Used by GPUdash, its details window and COOLINGdash.
 --
--- GPU = dofile(SKIN:GetVariable('@') .. 'Sensors\\LibreHardwareMonitor\\GPU.lua')(D)   D = helpers of Details.lua
+-- GPU = dofile(SKIN:GetVariable('@') .. 'Sensors\\LibreHardwareMonitor\\GPU.lua')(H)   H = Helpers.lua or Details.lua
 -- GPU.list() = all graphics cards, the one that is shown first. A value without a sensor is nil:
 --   id, name, fans = { name, rpm, percent }
 --   usage, engine3D, copy, decode, encode, video, controller, powerShare = percent, temp, hotSpot, vramTemp = degrees
 --   clock, vramClock = MHz, power, powerLimit = watts, voltage = V, receive, send = bytes per second
 --   vram, total, shared = MB, integrated = it has no memory of its own, vram and total are the RAM it shares
 
-return function(D)
+return function(H)
     local GPU = {}
     local limits = {}              -- id -> { share, watts }, power limit calculated from the highest share of it so far
 
@@ -67,7 +67,7 @@ return function(D)
 
     -- Only NVIDIA knows the share of the power limit, the limit itself is not a sensor
     local function addPower(gpu)
-        local fixed = tonumber(D.var('GPU0-PowerLimit')) or 0
+        local fixed = tonumber(H.var('GPU0-PowerLimit')) or 0
         if fixed > 0 then
             gpu.powerLimit = fixed
             gpu.powerShare = gpu.power and gpu.power / gpu.powerLimit * 100
@@ -83,8 +83,8 @@ return function(D)
 
     -- The card with the name in GPUName comes first, otherwise the one with the most memory of its own
     function GPU.list()
-        local list, wanted = {}, D.var('GPUName'):lower()
-        D.hardware('^/gpu%-', function(id, name, sensors)
+        local list, wanted = {}, H.var('GPUName'):lower()
+        H.hardware('^/gpu%-', function(id, name, sensors)
             local gpu = read(id, name, sensors)
             gpu.order = #list + 1
             gpu.rank = wanted ~= '' and name:lower():find(wanted, 1, true) and math.huge or gpu.integrated and -1 or gpu.total or 0

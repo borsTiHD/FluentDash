@@ -3,11 +3,12 @@
 ;measures (Formula). A new measure needs an entry in MEASURES there.
 
 [Variables]
-;-- Read the sensors every n updates of the skin --
+SensorScript=measureLHMSensors
 SensorRate=1
 @IncludeLHM=#@#Sensors\LibreHardwareMonitor\Sensors.inc
 
 [measureLHMSensors]
+Measure=Script
 ScriptFile=#ROOTCONFIGPATH#GPUdash\GPUdash.lua
 
 [measureGPUusage]

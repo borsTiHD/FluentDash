@@ -1,5 +1,5 @@
 -- Collects all fans and temperatures, shows the most important ones in this skin and sends all of them to the
--- details window. The download of the sensors is in @Resources\Sensors\LibreHardwareMonitor\Cooling.inc.
+-- details window. The download of the sensors is in @Resources\Sensors\LibreHardwareMonitor\Sensors.inc.
 -- Radiator fans and coolant temperature of a Corsair cooler come from the sensor log of iCUE.
 
 local FANS = 8                 -- places for fans in COOLINGdash.ini
@@ -27,20 +27,16 @@ local spinning = {}            -- fans that have been running, so that a stopped
 local light, colors = {}, {}   -- circle -> brightness of its area (0 to 1) and color
 local warm = 0                 -- updates in a row with a yellow or red temperature
 local problem                  -- { name, value or nil for a stopped fan, red, hold }
-local D, P, set, var, send
+local H, P, set, var, send
 local board, graphics          -- find the sensors of LibreHardwareMonitor, see Board.lua and GPU.lua
 
--- Details window, see OnRefreshAction in COOLINGdash.ini
-local details = false
-function Details(loaded) details = loaded end
-
 function Initialize()
-    D = dofile(SKIN:GetVariable('@') .. 'Details\\Details.lua')(SKIN)
-    set, var = D.set, D.var
+    H = dofile(SKIN:GetVariable('@') .. 'Helpers.lua')(SKIN)
+    set, var = H.set, H.var
     P = dofile(SKIN:GetVariable('@') .. 'Parts\\Parts.lua')(SKIN)
-    send = dofile(SKIN:GetVariable('@') .. 'Details\\Send.lua')(SKIN, 'COOLINGdash\\Details')
-    board = dofile(SKIN:GetVariable('@') .. 'Sensors\\LibreHardwareMonitor\\Board.lua')(D)
-    graphics = dofile(SKIN:GetVariable('@') .. 'Sensors\\LibreHardwareMonitor\\GPU.lua')(D)
+    send, Details = dofile(SKIN:GetVariable('@') .. 'Details\\Send.lua')(SKIN, 'COOLINGdash\\Details')
+    board = dofile(SKIN:GetVariable('@') .. 'Sensors\\LibreHardwareMonitor\\Board.lua')(H)
+    graphics = dofile(SKIN:GetVariable('@') .. 'Sensors\\LibreHardwareMonitor\\GPU.lua')(H)
     for i = 1, #AREAS do light[i] = 0 end
     if var('iCUELogFolder') ~= '' then
         SKIN:Bang('!EnableMeasure', 'measureLogFolder')
@@ -124,15 +120,13 @@ local function readDrive(id, name, sensors)
 end
 
 -- LibreHardwareMonitor: called when data.json was downloaded
-function ReadLHM()
-    -- The download may finish after LibreHardwareMonitor was closed
-    if D.value('LHMProcess') < 1 then return end
+function ReadSensors()
     temps, fans, offline = {}, {}, false
     readBoard()
     readGPUs()
-    D.hardware('^/', function(id, name, sensors)
+    H.hardware('^/', function(id, name, sensors, icon)
         if id:find('^/%a*cpu/') then readCPU(sensors)
-        elseif id:find('^/nvme/') or id:find('^/ssd/') or id:find('^/hdd/') then readDrive(id, name, sensors)
+        elseif icon == 'hdd' then readDrive(id, name, sensors)
         elseif id:find('^/memory/dimm/') then
             for _, s in ipairs(sensors) do
                 if s.id:find('/temperature/0$') then addTemp(id, 'RAM', 'Slot ' .. id:match('%d+$'), s.value, 'RAM', 'RAM') end
@@ -276,11 +270,11 @@ local function showArea(i, area)
     local cell = 'Area' .. i
     local value = worst and worst.value
     local hot, tooHot = worst and value >= worst.yellow, worst and value >= worst.red
-    D.track(area, value)
-    D.graph(cell, worst and share(worst) * 100)
-    set(cell .. 'Ring', 'LineColor', worst and D.level(value, worst.yellow, worst.red, var('GreenColor')) or '0,0,0,1')
-    set(cell .. 'Value', 'Text', D.format('%.0f\176', value))
-    set(cell .. 'Max', 'Text', D.max(area) and string.format('max %.0f', D.max(area)) or '')
+    H.track(area, value)
+    H.graph(cell, worst and share(worst) * 100)
+    set(cell .. 'Ring', 'LineColor', worst and H.level(value, worst.yellow, worst.red, var('GreenColor')) or '0,0,0,1')
+    set(cell .. 'Value', 'Text', H.format('%.0f\176', value))
+    set(cell .. 'Max', 'Text', H.max(area) and string.format('max %.0f', H.max(area)) or '')
 
     -- A hot area lights up at once and fades out within a few updates
     if hot then colors[i] = tooHot and '235,85,70' or '255,201,14' end
@@ -375,9 +369,10 @@ function Update()
     findProblem()
     local state = offline and 'no sensor data' or #temps == 0 and '...' or 'all fine'
     if problem then state = problem.name .. (problem.value and string.format(' %.0f\176C', problem.value) or ' stopped') end
-    set('Title', 'Text', 'COOLING: ' .. state)
-    set('Title', 'FontColor', var(problem and (problem.red and 'RedColor' or 'YellowColor') or 'textColorDark'))
-    if details then send({ temps = temps, fans = fans, problem = problem, offline = offline }) end
-    D.update()
+    local title, color = 'COOLING: ' .. state, var(problem and (problem.red and 'RedColor' or 'YellowColor') or 'textColorDark')
+    set('Title', 'Text', title)
+    set('Title', 'FontColor', color)
+    send({ temps = temps, fans = fans, title = title, titleColor = color })
+    H.count()
     return #temps
 end

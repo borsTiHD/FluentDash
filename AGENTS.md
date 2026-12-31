@@ -37,6 +37,11 @@ Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (
 - So every `FontSize=9` of a String meter or style is followed by `TransformationMatrix=1;0;0;1;0;(9 * #FontShiftCenter#)` with the same number. It only moves the drawing, not `X`, `Y` and the size. Icons (`Segoe MDL2 Assets`) are not moved, TextEdit meters use `Y` instead, because of their cursor.
 - Only Regular is used. A new font needs its file in `@Resources\Fonts`, its license in `licenses`, a line in `FONTS`, one in `docs/customization.md` and one in `licenses/README.md`.
 
+## Helpers for scripts
+
+- `@Resources\Helpers.lua` has everything several scripts need: `set()` (only sends changes), `var()`, `value()`, formats, `level()` for the colors of limits, lowest and highest values, `hardware()` and `rainmeterIni()`. Look there before writing a function of your own. Scripts call it `H`, `Details.lua` adds its functions to it and calls it `D`.
+- Modules such as `Cores.lua`, `GPU.lua`, `Board.lua` and `SSDdash\Shared.lua` get it as a parameter (`H`), so they work in a skin and in a details window.
+
 ## Update rate
 
 - All skins use `Update=#SkinUpdate#` from `Variables.inc` (exception: `NOTESdash` has `Update=-1`, it only changes on input). Do not set a rate in a skin and do not go below 1000 ms. Slow down expensive measures with `UpdateDivider` (or `UpdateRate` for WebParser and PingPlugin).
@@ -98,14 +103,14 @@ Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (
 ## LibreHardwareMonitor specifics
 
 - The only source of temperatures, clocks, power and fans. Needs its web server running (port 8085), no plugin. HWiNFO was removed, because its sensor IDs are different on every PC.
-- `@Resources\Sensors\LibreHardwareMonitor\{CPU,GPU,Drives,RAM,Cooling}.inc` have the download and the measures of the skins. Rainmeter merges them with the section of the same name in the skin, ranges, `IfCondition`s and meters stay there. The details windows include `@Resources\Details\LibreHardwareMonitor.inc`.
-- All sensors are found by their name, never by an ID of this PC. Every skin and details window has its own asynchronous download of `data.json`, `D.hardware()` in `Details.lua` reads it and converts the units (sizes to MB, Fahrenheit to Celsius). `Drives.lua` has a reader of its own.
+- `@Resources\Sensors\LibreHardwareMonitor\Sensors.inc` is the only download of `data.json`. A skin or details window sets `SensorScript` (measure whose script has `ReadSensors()` and `Offline()`) and `SensorRate` before it includes it. `GPU.inc` and `RAM.inc` also have the measures of their skins. Rainmeter merges them with the section of the same name in the skin, ranges, `IfCondition`s and meters stay there.
+- All sensors are found by their name, never by an ID of this PC. Every skin and details window has its own asynchronous download of `data.json`, `H.hardware()` in `Helpers.lua` reads it and converts the units (sizes to MB, Fahrenheit to Celsius).
 - `GPU.lua` finds the graphics cards and their sensors for `GPUdash`, its details window and `COOLINGdash`. `SENSORS` has the names of NVIDIA, AMD and Intel in the order they are tried. The card with the most memory comes first, or the one in `GPUName`.
 - `Board.lua` reads the mainboard for `COOLINGdash` and `CPUdash`. Boards LibreHardwareMonitor only numbers can get names in `BOARDS`, by the name of the board in `data.json`. They only replace names like `Fan #1`, `BoardTempNames` and `BoardFanNames` of the user replace all. A second chip keeps its own names.
 - The names come from the source of LibreHardwareMonitor (`AmdGpu.cs`, `NvidiaGpu.cs`, `Intel*Gpu.cs`, `SuperIOHardware.cs`). Its main branch renames `smalldata` to `data`, so do not use the IDs of sizes. Only NVIDIA and the board of this PC were tested with real hardware.
-- `Sensors.inc` is the download of `GPUdash` and `RAMdash`, `GPU.inc` and `RAM.inc` set the script (`GPUdash.lua`, `RAMdash.lua`) that writes the values into the measures. A new measure of the GPU needs an entry in `MEASURES`.
+- `GPU.inc` and `RAM.inc` set the script (`GPUdash.lua`, `RAMdash.lua`) that writes the values into the measures. A new measure of the GPU needs an entry in `MEASURES`.
 - The download finishes after the update that started it, so the values are shown one update later.
-- A download may finish after LibreHardwareMonitor was closed. The function that reads it has to check `measureLHMProcess` first, otherwise the old values stay.
+- A download may finish after LibreHardwareMonitor was closed, then the old values would stay. `Sensors.inc` checks this before it calls `ReadSensors()`, the scripts do not have to.
 - Nothing is downloaded while LibreHardwareMonitor does not run. If it stops, all values go to `-` or 0 and come back by themselves. A sensor that does not exist is shown as `-` or hidden.
 - Do not go back to the LibreMeter plugin: it requests every sensor synchronously on Rainmeter's main thread, an unknown ID blocks Rainmeter for 100 s.
 - The number in drive IDs is the Windows disk number and can change when drives are added or removed.
@@ -126,9 +131,9 @@ Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (
 ## Details windows (`<dash>\Details`)
 
 - `CPUdash.ini`, `GPUdash.ini`, `RAMdash.ini`, `NETdash.ini`, `COOLINGdash.ini` and all `SSDdash` skins load a skin of their own hidden (`OnRefreshAction`). It keeps running while hidden, so that graphs and highest values are complete when it opens. If it is already loaded, Rainmeter logs a harmless "is already active" warning.
-- Everything the windows have in common is in `@Resources\Details`: `Details.inc` (options of the window, background, styles, footer), `Details.lua` (show, hide, place, zoom, highest values, formats) and `LibreHardwareMonitor.inc` (one download of `data.json`). A window only has its measures, its meters and a script with `show()` and `Update()`.
+- Everything the windows have in common is in `@Resources\Details`: `Details.inc` (options of the window, background, styles, footer), `Details.lua` (show, hide, place, zoom, table rows, footer) and `Send.lua`. A window only has its measures, its meters and a script with `show()` and `Update()`.
 - The info button calls `D.toggle()`, `OnUnfocusAction` of the dash and of the window call `D.unfocus()` after a short delay, because a click on the window takes the focus from the dash before the click arrives. Do not use `!ToggleFade` directly, the script has to know whether the window is visible.
-- `NETdash.lua`, `Drives.lua` and `Cooling.lua` send their values to the window (`Send.lua` calls `Receive()` there), so the FRITZ!Box is asked and the drives are searched only once. Scripts cannot share variables, every script has its own Lua state. These windows report to their skin when they are loaded and closed (`Details(true)` in `OnRefreshAction`, `Details(false)` in `OnCloseAction`), otherwise the skin would log a warning at every update.
+- `NETdash.lua`, `Drives.lua` and `Cooling.lua` send their values to the window (`Send.lua` calls `Receive()` there, only while the window is loaded), so the FRITZ!Box is asked and the drives are searched only once. Scripts cannot share variables, every script has its own Lua state. These windows report to their skin when they are loaded and closed (`Details(true)` in `OnRefreshAction`, `Details(false)` in `OnCloseAction`), otherwise the skin would log a warning at every update.
 - The size is the zoom of Rainmeter, the mouse wheel changes it for all windows (group `FrostDetails`) without a refresh (a refresh would clear graphs and highest values). A window that does not fit on the screen opens smaller and gets its size back on a larger one. `$MouseX$`, `SKIN:GetW()` and all positions in the skin are without zoom, only the size on the screen has to be multiplied.
 - The pin (`D.pin()`) keeps a window open and makes it draggable. Closing the window removes the pin.
 - The windows only have mouse actions for the whole skin, `D.click()` finds the buttons by position.
@@ -161,7 +166,8 @@ Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (
 
 - `SSDdash_wide.ini` (circles side by side), `SSDdash_wide_tiles.ini` (tiles, three columns) and `SSDdash.ini` (tiles, one column) only set the layout. The positions are in `Circles.inc` and `Tiles.inc`, everything else is in `SSDdash\Drives.inc` and `SSDdash\Drives.lua`.
 - The circle is the used space, the thin ring in it the activity on a square root scale (25 % fills half of it). A drive lights up from 3 % activity or 3 MB/s (`BUSY_PERCENT`, `BUSY_RATE`), so the constant small writes of Windows do not light up C:. The colors are `GraphColor1` = reading, `GraphColor2` = writing. `Drives.lua` sends brightness and color to the details window, so both light up alike.
-- `Drives.inc` has 12 places. `Drives.lua` searches the fixed drives every 10 updates, assigns them to the places and hides the rest. For more places extend `DriveMeasures.inc`, `Drives.inc`, `SSDdetails.ini` and `SLOTS` in `Drives.lua` and `SSDdetails.lua`.
+- `Drives.inc` has 12 places. `Drives.lua` searches the fixed drives every 10 updates, assigns them to the places and hides the rest. For more places extend `DriveMeasures.inc`, `Drives.inc`, `SSDdetails.ini` and `places` in `SSDdash\Shared.lua`.
+- `SSDdash\Shared.lua` has what the skin and the details window have in common: number of places, limits, brightness and the measures of a place.
 - `DriveMeasures.inc` has the measures of all places, the skin and the details window include it. Layout and options of the meters are in the styles (`styleCard...` in `SSDdetails.ini`), `X` and `Y` are relative to the previous meter.
 - Space, activity, read and write come from Windows per drive letter (UsageMonitor, `LogicalDisk`). Activity is 100 minus `% Idle Time`, because `% Disk Time` exceeds 100 with parallel requests.
 - Only temperature and life come from LibreHardwareMonitor. All values are read from one `data.json` download, the disk number comes from the `PhysicalDisk` instance name (`3 C: E:`).
@@ -169,7 +175,7 @@ Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (
 
 ## COOLINGdash specifics
 
-- `Cooling.lua` reads all fans and temperatures from one `data.json` download, fills the skin and sends everything to the details window. It uses `Details.lua` for the helpers, although the skin is no details window.
+- `Cooling.lua` reads all fans and temperatures from one `data.json` download, fills the skin and sends everything to the details window. The title is sent to the window, too.
 - A circle shows the sensor of its area that is closest to its limit: empty at 20 °C, full at the red limit. The limits are in `Variables.inc`. An area without a sensor has no circle.
 - CPU sensors of the mainboard are left out. Sensors whose meaning nobody knows (`Temperature #3`, `AUXTIN`) often show nonsense, they are only in the details window, without limits and warnings.
 - Mainboard fans appear once they have been running. The ones in `LHM-MOBO-PUMP-Fan` and `LHM-MOBO-SYS1-Fan` are always shown. A mainboard fan at 0 rpm counts as stopped (red), unless its control is at 0 % too. GPU fans are allowed to stop.

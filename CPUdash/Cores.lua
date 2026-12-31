@@ -1,6 +1,6 @@
 -- Shared by CPUdash and its details window: finds the cores of the CPU, assigns the load measures and reads the sensors.
 --
--- C = dofile(SKIN:GetVariable('ROOTCONFIGPATH') .. 'CPUdash\\Cores.lua')(SKIN, D)
+-- C = dofile(SKIN:GetVariable('ROOTCONFIGPATH') .. 'CPUdash\\Cores.lua')(SKIN, H)   H = Helpers.lua or Details.lua
 -- C.update() returns true if the cores have changed since the last call. The script of the skin has to define the global
 -- functions ReadSensors, Offline (LibreHardwareMonitor) and ReadTopology (CoreMeasures.inc).
 --
@@ -9,18 +9,18 @@
 -- C.fast, C.slow = number of P- and E-cores. A CPU with only one kind of cores has slow = 0.
 -- C.now  = sensor values: power, coresPower, voltage, margin, pump, fan, fanName, temperature (the whole CPU), clock[n], temp[n]
 
-return function(SKIN, D)
+return function(SKIN, H)
     local PLACES = 32              -- cores in CoreMeasures.inc, CoreTiles.inc and CPUdetails.ini
     local C = { list = {}, fast = 0, slow = 0, places = PLACES, now = { clock = {}, temp = {} } }
     local file = SKIN:GetVariable('ROOTCONFIGPATH') .. 'CPUdash\\Cores.txt'
-    local board = dofile(SKIN:GetVariable('@') .. 'Sensors\\LibreHardwareMonitor\\Board.lua')(D)
+    local board = dofile(SKIN:GetVariable('@') .. 'Sensors\\LibreHardwareMonitor\\Board.lua')(H)
     local order = {}               -- order[i] = position in C.list of the i-th core as Windows counts them
     local started, changed = false, false
 
     local function threadCount() return tonumber(SKIN:ReplaceVariables('%NUMBER_OF_PROCESSORS%')) or 1 end
 
     -- The saved cores are only valid for the same CPU with the same number of threads
-    local function key() return D.measure('CPUname'):GetStringValue() .. '|' .. threadCount() end
+    local function key() return H.measure('CPUname'):GetStringValue() .. '|' .. threadCount() end
 
     -- One line per core, "class;thread,thread", see Topology.ps1
     local function parse(text)
@@ -73,7 +73,7 @@ return function(SKIN, D)
 
     -- Topology.ps1 has finished
     function C.readTopology()
-        local cores = parse(D.measure('Topology'):GetStringValue())
+        local cores = parse(H.measure('Topology'):GetStringValue())
         if #cores > 0 then
             local target = io.open(file, 'w')
             if target then
@@ -124,10 +124,8 @@ return function(SKIN, D)
 
     -- LibreHardwareMonitor: data.json was downloaded
     function C.readSensors()
-        -- The download may finish after LibreHardwareMonitor was closed
-        if D.value('LHMProcess') < 1 then return end
         local new, whole = { clock = {}, temp = {} }, {}
-        D.hardware('^/%a*cpu/0$', function(_, _, sensors)
+        H.hardware('^/%a*cpu/0$', function(_, _, sensors)
             for _, s in ipairs(sensors) do
                 local kind = s.id:match('/(%a+)/%d+$')
                 local core = find(s.name)
@@ -143,7 +141,7 @@ return function(SKIN, D)
         for _, name in ipairs(WHOLE) do new.temperature = new.temperature or whole[name] end
         local _, fans = board.read()
         local pump, fan = board.main(fans)
-        if pump then new.pump = pump.rpm * tonumber(D.var('PumpRpmFactor')) end
+        if pump then new.pump = pump.rpm * tonumber(H.var('PumpRpmFactor')) end
         if fan then new.fan, new.fanName = fan.rpm, fan.name end
         C.now = new
     end

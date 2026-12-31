@@ -124,11 +124,8 @@ local function show()
     set('FanRange', 'Text', D.highest('graph Fan2', '%.0f'))
     tables()
 
-    local p = cooling.problem
-    local state = cooling.offline and 'no sensor data' or 'all fine'
-    if p then state = p.name .. (p.value and string.format(' %.0f\176C', p.value) or ' stopped') end
-    set('Title', 'Text', 'COOLING: ' .. state)
-    set('Title', 'FontColor', var(p and (p.red and 'RedColor' or 'YellowColor') or 'textColorDark'))
+    set('Title', 'Text', cooling.title or 'COOLING')
+    set('Title', 'FontColor', cooling.titleColor or var('textColorDark'))
 end
 
 function Initialize()

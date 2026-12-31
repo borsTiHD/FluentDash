@@ -15,7 +15,9 @@ OnUnfocusAction=[!Delay 50][!CommandMeasure measureDetails "D.unfocus()" "#ROOTC
 [Variables]
 ;-- Temperature and life from LibreHardwareMonitor --
 ;Everything else comes from Windows.
-@IncludeSensors=#@#Sensors\LibreHardwareMonitor\Drives.inc
+SensorScript=measureDrives
+SensorRate=#LHM-CheckRate#
+@IncludeSensors=#@#Sensors\LibreHardwareMonitor\Sensors.inc
 ;-- Space and activity of the drives --
 @IncludeMeasures=#ROOTCONFIGPATH#SSDdash\DriveMeasures.inc
 ;-- Size of the skin, the look is the same for all skins (BackgroundStyle in Variables.inc) --

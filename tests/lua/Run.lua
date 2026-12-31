@@ -51,7 +51,11 @@ function T.load(path, skin)
         time = function(date) return date and os.time(date) or skin.now end,
         date = function(format, time) return os.date(format, time or skin.now) end,
     }, { __index = os })
-    env.dofile = function(name) return setfenv(assert(compile(name)), env)() end
+    env.dofile = function(name)
+        -- ROOTCONFIGPATH is the folder for the files the scripts write, the scripts themselves are not there
+        if name:sub(1, #T.work) == T.work then name = root .. name:sub(#T.work + 1) end
+        return setfenv(assert(compile(name)), env)()
+    end
     return env, env.dofile(root .. path)
 end
 

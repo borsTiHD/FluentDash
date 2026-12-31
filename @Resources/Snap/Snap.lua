@@ -13,7 +13,7 @@ local LIMIT = 1200             -- checks without a move until the fast checks st
 local PATIENCE = 120           -- checks until a position that was not changed with the mouse is accepted
 local START = 3                -- updates until the height of the skin is valid
 
-local P
+local P, H
 local me, gap                  -- gap = SnapGap, can change at any time
 local rects = {}               -- config -> position and size of the other skins, filled by ask()
 local settled                  -- last position and size that was dealt with
@@ -31,15 +31,10 @@ end
 
 local function same(a, b) return a.x == b.x and a.y == b.y end
 
--- Settings of this skin in Rainmeter.ini (UTF-16), nil if the file cannot be read
+-- Settings of this skin in Rainmeter.ini, nil if the file cannot be read
 local function settings()
-    local file = io.open(SKIN:GetVariable('SETTINGSPATH') .. 'Rainmeter.ini', 'rb')
-    if not file then return nil end
-    local text = file:read('*a'):gsub('%z', '')
-    file:close()
-    local _, start = text:find('[' .. me .. ']', 1, true)
-    if not start then return nil end
-    return text:sub(start + 1, text:find('\n%[', start) or #text)
+    local section = H.rainmeterIni()
+    return section and section(me)
 end
 
 local function savedPosition()
@@ -224,6 +219,7 @@ end
 ---------------------------------------------------------------- Start
 
 function Initialize()
+    H = dofile(SKIN:GetVariable('@') .. 'Helpers.lua')(SKIN)
     P = dofile(SKIN:GetVariable('@') .. 'Parts\\Parts.lua')(SKIN)
     me = SKIN:GetVariable('CURRENTCONFIG')
     -- Variables.inc includes this file. It is empty until the settings window is used, without it every skin logs an error.

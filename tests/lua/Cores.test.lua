@@ -1,16 +1,14 @@
--- CPUdash\Cores.lua together with the helpers of Details.lua
+-- CPUdash\Cores.lua together with Helpers.lua
 return function(T)
     -- topology = output of Topology.ps1, sensors = data.json
     local function start(topology, threads, sensors)
-        local measures = { measureCPUname = { text = 'Test CPU' }, measureTopology = { text = topology }, measureLHMData = { text = sensors or '' },
-            measureLHMProcess = { value = 1 } }
+        local measures = { measureCPUname = { text = 'Test CPU' }, measureTopology = { text = topology }, measureLHMData = { text = sensors or '' } }
         local skin = T.skin({ measures = measures, texts = { ['%NUMBER_OF_PROCESSORS%'] = tostring(threads) },
             variables = { PumpRpmFactor = 0.5, ['LHM-MOBO-PUMP-Fan'] = '/lpc/chip/0/fan/1', ['LHM-MOBO-SYS1-Fan'] = '/lpc/chip/0/fan/2' } })
-        local _, details = T.load('@Resources\\Details\\Details.lua', skin)
-        local D = details(skin)
+        local _, helpers = T.load('@Resources\\Helpers.lua', skin)
         local _, cores = T.load('CPUdash\\Cores.lua', skin)
-        local C = cores(skin, D)
-        return C, skin, measures
+        local C = cores(skin, helpers(skin))
+        return C, skin
     end
 
     local function names(C)
@@ -94,7 +92,7 @@ return function(T)
     end)
 
     T.test('Cores: sensors of AMD', function()
-        local C, _, measures = start('0;0,1\n0;2,3\n', 4, T.data.lhm({
+        local C = start('0;0,1\n0;2,3\n', 4, T.data.lhm({
             { 'AMD', '/amdcpu/0', 'cpu', { 'Core #2', '/amdcpu/0/clock/2', '5050,0 MHz' }, { 'Core (Tctl/Tdie)', '/amdcpu/0/temperature/2', '55,3 C' },
                 { 'Package', '/amdcpu/0/power/0', '70,0 W' }, { 'Core (SVI2 TFN)', '/amdcpu/0/voltage/2', '1,100 V' } },
         }))
@@ -106,8 +104,6 @@ return function(T)
         T.equal(C.now.power, 70, 'Power')
         T.equal(C.now.voltage, 1.1, 'Voltage')
         C.offline()
-        measures.measureLHMProcess.value = 0
-        C.readSensors()
-        T.equal(C.now.power, nil, 'Power after a late download')
+        T.equal(C.now.power, nil, 'Power after LibreHardwareMonitor was closed')
     end)
 end

@@ -23,9 +23,9 @@ return function(T)
 
     local function start(cards, variables)
         local skin = T.skin({ measures = { measureLHMData = { text = T.data.lhm(cards) } }, variables = variables })
-        local _, details = T.load('@Resources\\Details\\Details.lua', skin)
+        local _, helpers = T.load('@Resources\\Helpers.lua', skin)
         local _, graphics = T.load('@Resources\\Sensors\\LibreHardwareMonitor\\GPU.lua', skin)
-        return graphics(details(skin))
+        return graphics(helpers(skin))
     end
 
     T.test('GPU: NVIDIA', function()
@@ -73,7 +73,7 @@ return function(T)
     end)
 
     T.test('GPUdash: values and texts', function()
-        local measures = { measureLHMData = { text = T.data.lhm({ AMD }) }, measureLHMProcess = { value = 1 } }
+        local measures = { measureLHMData = { text = T.data.lhm({ AMD }) } }
         local skin = T.skin({ measures = measures, meters = function(name) return { options = { Text = name .. ' %1' } } end })
         local script = T.load('GPUdash\\GPUdash.lua', skin)
         script.Initialize()
@@ -87,25 +87,5 @@ return function(T)
         script.Offline()
         T.equal(skin.option('GPUTemp', 'Text'), '-', 'Text without LibreHardwareMonitor')
         T.equal(skin.option('measureGPUTemp', 'Formula'), '0.000', 'Temperature without LibreHardwareMonitor')
-        -- The download finishes after LibreHardwareMonitor was closed
-        measures.measureLHMProcess.value = 0
-        script.ReadSensors()
-        T.equal(skin.option('GPUTemp', 'Text'), '-', 'Text after a late download')
-    end)
-
-    T.test('GPU: a late download in the details window', function()
-        local measures = { measureLHMData = { text = T.data.lhm({ AMD }) }, measureLHMProcess = { value = 1 } }
-        local skin = T.skin({ measures = function(name) return measures[name] or {} end,
-            variables = { GPUTempYellowStarts = 80, GPUTempRedStarts = 88, GPUHotTempYellowStarts = 95, GPUHotTempRedStarts = 105 } })
-        local script = T.load('GPUdash\\Details\\GPUdetails.lua', skin)
-        script.Initialize()
-        script.ReadSensors()
-        script.D.show()
-        T.equal(skin.option('TempValue', 'Text'), '55\176C', 'Temperature')
-        script.Offline()
-        measures.measureLHMProcess.value = 0
-        script.ReadSensors()
-        script.D.show()
-        T.equal(skin.option('TempValue', 'Text'), '-', 'Temperature after LibreHardwareMonitor was closed')
     end)
 end

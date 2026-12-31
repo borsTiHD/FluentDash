@@ -10,7 +10,7 @@ return function(T)
     end
 
     local function start(text)
-        local skin = T.skin({ measures = { measureLHMData = { text = text }, measureLHMProcess = { value = 1 } },
+        local skin = T.skin({ measures = { measureLHMData = { text = text } },
             meters = { RAMTemp = { options = { Text = '%1 C' } } } })
         local script = T.load('RAMdash\\RAMdash.lua', skin)
         script.Initialize()
@@ -32,11 +32,8 @@ return function(T)
     end)
 
     T.test('RAM: lines of the details window', function()
-        local running = 1
         local function lines(list)
-            local skin = T.skin({ measures = function(name)
-                return { text = name == 'measureLHMData' and modules(list) or '', value = name == 'measureLHMProcess' and running or 0 }
-            end,
+            local skin = T.skin({ measures = function(name) return { text = name == 'measureLHMData' and modules(list) or '', value = 0 } end,
                 variables = { RAMTempYellowStarts = 55, RAMTempRedStarts = 70, SkinUpdate = 1000, DetailsWidth = 600, DetailsHeight = 400 } })
             local script = T.load('RAMdash\\Details\\RAMdetails.lua', skin)
             script.Initialize()
@@ -48,7 +45,5 @@ return function(T)
         T.equal(lines({ { 1, 40 } }), 'Slot 1 40\176C, Module 2 -', 'One module')
         T.equal(lines({ { 1, 40 }, { 3, 42 } }), 'Slot 1 40\176C, Slot 3 42\176C', 'Two modules')
         T.equal(lines({ { 0, 40 }, { 1, 45 }, { 2, 43 }, { 3, 42 } }), 'Slot 0-1 45\176C, Slot 2-3 43\176C', 'Four modules')
-        running = 0
-        T.equal(lines({ { 1, 40 } }), 'Module 1 -, Module 2 -', 'A download that finishes after LibreHardwareMonitor was closed')
     end)
 end

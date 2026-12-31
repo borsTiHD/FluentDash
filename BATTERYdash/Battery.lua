@@ -15,24 +15,16 @@ local STEPS = { E = { 5, 'Empty' }, L = { 33, 'Low' }, M = { 66, 'Medium' }, F =
 
 -- { source, key, kind, name, percent = nil if unknown, text, state, hours }
 local devices = {}
-local shown = {}
+local set, var                 -- helpers, see Helpers.lua
 local message = ''             -- shown without devices
 local updates, started = 0, nil
 local rate, yellow, red
 
--- Only sends changes
-local function set(section, option, value)
-    local key = section .. '|' .. option
-    if shown[key] ~= value then
-        shown[key] = value
-        SKIN:Bang('!SetOption', section, option, value)
-    end
-end
-
-local function var(name) return SKIN:GetVariable(name, '') end
 local function number(name, default) return tonumber(var(name)) or default end
 
 function Initialize()
+    local H = dofile(SKIN:GetVariable('@') .. 'Helpers.lua')(SKIN)
+    set, var = H.set, H.var
     rate = math.max(5, number('BatteryCheckRate', 30))
     yellow, red = number('BatteryYellowStarts', 30), number('BatteryRedStarts', 15)
 end
