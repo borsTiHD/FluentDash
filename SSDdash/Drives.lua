@@ -88,7 +88,6 @@ local function assign()
         SKIN:Bang('!SetVariable', 'BackgroundWidth', width)
         SKIN:Bang('!SetVariable', 'BackgroundHeight', 28 + math.ceil(count / columns) * row - (row - height))
         set('InfoButton', 'X', tostring(width - 20))
-        set('InfoText', 'X', tostring(width - 11))
     end
 end
 

@@ -8,34 +8,21 @@ DriveLayout=Tiles
 DriveHeight=56
 DriveRow=61
 
-[styleText]
-FontFace=#Font#
-FontColor=#textColor#
-FontSize=9
-TransformationMatrix=1;0;0;1;0;(9 * #FontShiftCenter#)
-StringAlign=LeftCenter
-Antialias=1
-Hidden=1
-
-[styleRound]
-StartAngle=(Rad(270))
-RotationAngle=(Rad(360))
-Solid=1
-AntiAlias=1
+;Drives.lua shows the places that are used
+[styleDrive]
 Hidden=1
 
 [styleArea]
 Shape=Rectangle 0,0,#DriveWidth#,#DriveHeight#,6 | Fill Color 0,0,0,1 | StrokeWidth 0
 Hidden=1
 
-[styleRingBack]
+[styleUsedBack]
 LineStart=18
 LineLength=24
-LineColor=0,0,0,100
 X=30r
 Y=28r
 
-[styleRing]
+[styleUsed]
 LineStart=18
 LineLength=24
 LineColor=#GreenColor#
@@ -71,7 +58,7 @@ FontColor=#textColorDark#
 X=(#DriveWidth# - 6 - 30)r
 Y=0r
 
-[styleLabel]
+[styleName]
 FontSize=8
 TransformationMatrix=1;0;0;1;0;(8 * #FontShiftCenter#)
 FontColor=#textColorDark#

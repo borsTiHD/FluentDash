@@ -8,34 +8,21 @@ DriveLayout=Circles
 DriveHeight=144
 DriveRow=150
 
-[styleText]
-FontFace=#Font#
-FontColor=#textColor#
-FontSize=9
-TransformationMatrix=1;0;0;1;0;(9 * #FontShiftCenter#)
-StringAlign=LeftCenter
-Antialias=1
-Hidden=1
-
-[styleRound]
-StartAngle=(Rad(270))
-RotationAngle=(Rad(360))
-Solid=1
-AntiAlias=1
+;Drives.lua shows the places that are used
+[styleDrive]
 Hidden=1
 
 [styleArea]
 Shape=Rectangle 0,0,#DriveWidth#,#DriveHeight#,6 | Fill Color 0,0,0,1 | StrokeWidth 0
 Hidden=1
 
-[styleRingBack]
+[styleUsedBack]
 LineStart=27
 LineLength=34
-LineColor=0,0,0,100
 X=(#DriveWidth# / 2 - 0)r
 Y=41r
 
-[styleRing]
+[styleUsed]
 LineStart=27
 LineLength=34
 LineColor=#GreenColor#
@@ -71,7 +58,7 @@ FontColor=#textColorDark#
 X=(#DriveWidth# / 2 - (#DriveWidth# / 2))r
 Y=14r
 
-[styleLabel]
+[styleName]
 FontSize=8
 TransformationMatrix=1;0;0;1;0;(8 * #FontShiftCenter#)
 StringAlign=CenterCenter

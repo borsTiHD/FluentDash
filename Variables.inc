@@ -175,17 +175,6 @@ GPUTempRedStarts=88
 GPUHotTempYellowStarts=95
 GPUHotTempRedStarts=105
 
-;-- Load ring default colors (set dynamically by IfConditions) --
-GPUloadColor=#GreenColor#
-VRAMColor=#GreenColor#
-FanSpeedColor=#GreenColor#
-GPUTempColor=#textColor#
-GPUHotSpotTempColor=#textColor#
-GPUVRAMTempColor=#textColor#
-RAMColor=#GreenColor#
-CommitColor=#GreenColor#
-PageFileColor=#GreenColor#
-
 ;-- Network Adapter --
 NetworkAdapterNumber=Best
 
