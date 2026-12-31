@@ -133,13 +133,6 @@ function Offline()
     sensors = {}
 end
 
--- Free space with fewer decimals than H.bytes(), so that it fits next to the circle
-local function size(bytes)
-    local gb = bytes / 1073741824
-    if gb >= 1000 then return string.format('%.2f TB', gb / 1024) end
-    return string.format(gb >= 100 and '%.0f GB' or '%.1f GB', gb)
-end
-
 local function show(i, letter)
     local meter = 'Drive' .. i
     local function value(kind) return H.value(meter .. kind) end
@@ -160,7 +153,7 @@ local function show(i, letter)
     local used, free = value('Used'), value('Free')
     local total = used + free
     local percent = total > 0 and used / total * 100 or 0
-    set(meter .. 'Free', 'Text', total > 0 and size(free) .. ' free' or '-')
+    set(meter .. 'Free', 'Text', total > 0 and H.bytes(free) .. ' free' or '-')
     set(meter .. 'Percent', 'Text', string.format('%.0f%%', percent))
     local full = H.level(percent, var('DriveYellowStarts'), var('DriveRedStarts'), var('GreenColor'))
     set(meter .. 'Ring', 'LineColor', lit and full or S.dimmed(full))
@@ -189,7 +182,7 @@ local function show(i, letter)
     set(meter .. 'State', 'FontColor', stateColor)
 
     -- Details
-    local tip = { letter .. ': ' .. H.measure(meter .. 'Used'):GetStringValue(), size(used) .. ' of ' .. size(total) .. ' used',
+    local tip = { letter .. ': ' .. H.measure(meter .. 'Used'):GetStringValue(), H.bytes(used) .. ' of ' .. H.bytes(total) .. ' used',
         'Read ' .. H.rate(read) .. ', write ' .. H.rate(write) .. string.format(', active %.0f%%', active) }
     if sensor.name then tip[#tip + 1] = sensor.name end
     if diskOf[letter] then tip[#tip + 1] = 'Windows disk ' .. diskOf[letter] end
