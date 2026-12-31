@@ -110,6 +110,14 @@ foreach ($file in $files) {
             # The previews in the settings window have made-up values instead of measures
             if ($key -eq 'Graph' -and $file -like 'Settings/*') { continue }
             foreach ($name in $value -split '\|') { $skin.References += , @($name.Trim(), $here) }
+        } elseif ($key -eq 'Colors') {
+            # Meter, option, measure and three variables, see Colors.lua
+            foreach ($entry in $value -split '\|') {
+                $words = @($entry.Trim() -split '\s+')
+                if ($words.Count -ne 6) { "${here}: $($entry.Trim()) needs six words"; continue }
+                $skin.References += , @($words[0], $here), @($words[2], $here)
+                foreach ($name in $words[3..5]) { $skin.Used += , @($name, $here) }
+            }
         } elseif ($key -match '^(MeasureName\d*|Container)$') { $skin.References += , @($value, $here) }
 
         if ($key -eq 'AntiAlias' -and $value -eq '1' -and $options['Meter'] -in 'Bar', 'Image') { "${here}: no AntiAlias for $($options['Meter']) meters, it makes them blurry" }
@@ -137,12 +145,16 @@ $problems = foreach ($path in @($skins.Keys -like '*.ini')) {
         })
     }
     $sections, $variables = @{}, @{}
+    $label = $path.Substring($Root.Length + 1)
     foreach ($part in $parts.Keys) {
         $included[$part] = $true
-        foreach ($name in $parts[$part].Sections.Keys) { $sections[$name] = $true }
+        foreach ($name in $parts[$part].Sections.Keys) {
+            # Rainmeter would mix them
+            if ($sections[$name] -and $name -like 'style*') { "${label}: the style [$name] exists in two of its files" }
+            $sections[$name] = $true
+        }
         foreach ($name in $parts[$part].Variables.Keys) { $variables[$name] = $true }
     }
-    $label = $path.Substring($Root.Length + 1)
     foreach ($part in $parts.Values) {
         foreach ($entry in $part.Used) {
             if (-not $defined[$entry[0]] -and -not $variables[$entry[0]]) { "$($entry[1]): the variable #$($entry[0])# is not set in $label" }

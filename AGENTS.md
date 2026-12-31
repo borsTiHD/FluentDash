@@ -37,6 +37,13 @@ Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (
 - So every `FontSize=9` of a String meter or style is followed by `TransformationMatrix=1;0;0;1;0;(9 * #FontShiftCenter#)` with the same number. It only moves the drawing, not `X`, `Y` and the size. Icons (`Segoe MDL2 Assets`) are not moved, TextEdit meters use `Y` instead, because of their cursor.
 - Only Regular is used. A new font needs its file in `@Resources\Fonts`, its license in `licenses`, a line in `FONTS`, one in `docs/customization.md` and one in `licenses/README.md`.
 
+## Styles
+
+- `@Resources\Styles.inc` has the styles all skins share: texts, title, rows, rings, bars and program lists. Every skin includes it in `[Variables]` and combines them, e.g. `MeterStyle=styleText | styleValue`, the last one wins. The details windows have their own ones in `Details.inc`.
+- A skin only has styles for what is special to it, on top of the shared ones. They need other names, otherwise Rainmeter mixes both (`Static` finds that).
+- No `Group` and no `Y` in the shared styles: `Stack.lua` only reads the file of the skin.
+- Rings, bars and texts that turn yellow or red are listed in `Colors` of `measureColors` (`@Resources\Colors.lua`: meter, option, measure, both limits, normal color). It comes after the measures it uses. Skins with a script of their own use `H.level()`. Do not use `IfCondition` for colors.
+
 ## Helpers for scripts
 
 - `@Resources\Helpers.lua` has everything several scripts need: `set()` (only sends changes), `var()`, `value()`, formats, `level()` for the colors of limits, lowest and highest values, `hardware()` and `rainmeterIni()`. Look there before writing a function of your own. Scripts call it `H`, `Details.lua` adds its functions to it and calls it `D`.
@@ -132,6 +139,7 @@ Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (
 
 - `CPUdash.ini`, `GPUdash.ini`, `RAMdash.ini`, `NETdash.ini`, `COOLINGdash.ini` and all `SSDdash` skins load a skin of their own hidden (`OnRefreshAction`). It keeps running while hidden, so that graphs and highest values are complete when it opens. If it is already loaded, Rainmeter logs a harmless "is already active" warning.
 - Everything the windows have in common is in `@Resources\Details`: `Details.inc` (options of the window, background, styles, footer), `Details.lua` (show, hide, place, zoom, table rows, footer) and `Send.lua`. A window only has its measures, its meters and a script with `show()` and `Update()`.
+- The info button is `@Resources\Details\Button.inc`, the skin sets `InfoConfig` and includes it after its title. Its place and size are variables in `Styles.inc`, only `SSDdash` overwrites them.
 - The info button calls `D.toggle()`, `OnUnfocusAction` of the dash and of the window call `D.unfocus()` after a short delay, because a click on the window takes the focus from the dash before the click arrives. Do not use `!ToggleFade` directly, the script has to know whether the window is visible.
 - `NETdash.lua`, `Drives.lua` and `Cooling.lua` send their values to the window (`Send.lua` calls `Receive()` there, only while the window is loaded), so the FRITZ!Box is asked and the drives are searched only once. Scripts cannot share variables, every script has its own Lua state. These windows report to their skin when they are loaded and closed (`Details(true)` in `OnRefreshAction`, `Details(false)` in `OnCloseAction`), otherwise the skin would log a warning at every update.
 - The size is the zoom of Rainmeter, the mouse wheel changes it for all windows (group `FrostDetails`) without a refresh (a refresh would clear graphs and highest values). A window that does not fit on the screen opens smaller and gets its size back on a larger one. `$MouseX$`, `SKIN:GetW()` and all positions in the skin are without zoom, only the size on the screen has to be multiplied.
@@ -221,7 +229,7 @@ Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (
 ## Tests
 
 - `scripts\test.ps1` runs all groups in about 40 seconds, `scripts\test.ps1 Static, Lua` only some. Run it after every change. It has to work in Windows PowerShell 5.1 and PowerShell 7. `tests` is not part of the package.
-- `Static` (`tests\Static.ps1`): encoding, sections and options that exist twice, includes, variables, metadata, private files, links of the documentation. Styles, measures and variables are looked up per skin with its includes, and every `.inc` file has to be included by a skin.
+- `Static` (`tests\Static.ps1`): encoding, sections and options that exist twice, includes, variables, metadata, private files, links of the documentation. Styles, measures and variables are looked up per skin with its includes, and every `.inc` file has to be included by a skin. A style must not exist in two files of a skin.
 - `Lua` (`tests\lua`): results of the scripts. Every `*.test.lua` is found by itself, `Run.lua` describes `T`, `Skin.lua` is a skin that only remembers bangs, `Data.lua` has the answers of the services. Copy their format from a real answer, with made-up values. A new calculation or a fixed bug gets a test.
 - `Load` (`tests\load`): loads all skins twice with different styles, opens the details windows, toggles all parts and opens all pages of the settings window. At the end it closes only the details windows, nothing may be sent to them any more. Every `ERRO` and `WARN` in the log counts. New skins and parts are found by themselves, a new page of the settings window needs a line in `PAGES` (`Test.lua`).
 - `Lua` and `Load` run in a second, hidden Rainmeter with a copy of the skins in the temp folder (`tests\Rainmeter.ps1`). Never use `Rainmeter.exe !Bang` in tests, it could reach the Rainmeter of the user.
