@@ -1,5 +1,5 @@
 -- Values for the details window of CPUdash. Everything that is not special to the CPU is in @Resources\Details\Details.lua,
--- the cores and sensors are in CPUdash\Cores.lua.
+-- the cores are in CPUdash\Cores.lua. CPUdash.lua reads the sensors, this script gets them through Receive().
 
 local TOP, ROW = 253, 17       -- first row of cores, distance between two rows
 local LEFT, RIGHT = 20, 340    -- the two tables
@@ -91,8 +91,7 @@ local function show()
 end
 
 function ReadTopology() C.readTopology() end
-function ReadSensors() C.readSensors() end
-function Offline() C.offline() end
+function Receive(values) C.now = values end
 
 function Initialize()
     D = dofile(SKIN:GetVariable('@') .. 'Details\\Details.lua')(SKIN)

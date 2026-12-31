@@ -1,4 +1,5 @@
 -- Values for the details window of RAMdash. Everything that is not special to the RAM is in @Resources\Details\Details.lua.
+-- RAMdash.lua reads the temperatures of the modules, this script gets them through Receive().
 
 local PAGE = 4096              -- bytes per memory page
 local modules = {}             -- { slot, temp } for the two lines of the graph, from left to right
@@ -18,22 +19,7 @@ local function halves(all)
     return result
 end
 
--- LibreHardwareMonitor: called when data.json was downloaded
-function ReadSensors()
-    local new = {}
-    D.hardware('^/memory/dimm/%d+$', function(id, _, sensors)
-        local module = { slot = id:match('%d+$') }
-        for _, s in ipairs(sensors) do
-            if s.id == id .. '/temperature/0' then module.temp = s.value end
-        end
-        if module.temp then new[#new + 1] = module end
-    end)
-    modules = halves(new)
-end
-
-function Offline()
-    modules = {}
-end
+function Receive(values) modules = halves(values) end
 
 local function percent(name) return value(name) / math.max(value(name .. 'Total'), 1) * 100 end
 local function gigabytes(v) return v / 1024 ^ 3 end

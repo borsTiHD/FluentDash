@@ -33,11 +33,14 @@ return function(T)
 
     T.test('RAM: lines of the details window', function()
         local function lines(list)
-            local skin = T.skin({ measures = function(name) return { text = name == 'measureLHMData' and modules(list) or '', value = 0 } end,
+            -- RAMdash reads the modules and sends them
+            local dash, sender = start(modules(list))
+            sender.Details(true)
+            local skin = T.skin({ measures = function() return { value = 0 } end,
                 variables = { RAMTempYellowStarts = 55, RAMTempRedStarts = 70, SkinUpdate = 1000, DetailsWidth = 600, DetailsHeight = 400 } })
             local script = T.load('RAMdash\\Details\\RAMdetails.lua', skin)
             script.Initialize()
-            script.ReadSensors()
+            T.receive(dash, script)
             script.D.show()
             return skin.option('HeatLabel', 'Text') .. ' ' .. skin.option('HeatValue', 'Text') .. ', '
                 .. skin.option('HeatLabel2', 'Text') .. ' ' .. skin.option('HeatValue2', 'Text')

@@ -4,7 +4,7 @@ Checks the files without starting Rainmeter. Returns one line per problem, nothi
 
 .DESCRIPTION
 Encoding and line endings, sections and options that exist twice, missing includes and scripts, variables, styles and measures that
-a skin or its includes do not have, files no skin includes, metadata, private files in the repository, links in the documentation, syntax of the PowerShell scripts and icons.
+a skin or its includes do not have, variables nobody uses, numbered copies that differ, files no skin includes, metadata, private files in the repository, links in the documentation, syntax of the PowerShell scripts and icons.
 #>
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$Root)
@@ -20,6 +20,11 @@ $private = '^(NOTESdash/Notes\d*\.txt|UserSettings\.inc|CPUdash/Cores\.txt|@Reso
 $builtIn = 'CRLF', 'CURRENTCONFIG', 'CURRENTCONFIGHEIGHT', 'CURRENTCONFIGWIDTH', 'CURRENTCONFIGX', 'CURRENTCONFIGY', 'CURRENTFILE',
     'CURRENTPATH', 'CURRENTSECTION', 'CONFIGEDITOR', 'PROGRAMPATH', 'PROGRAMDRIVE', 'ROOTCONFIG', 'ROOTCONFIGPATH', 'SETTINGSPATH',
     'SKINSPATH', 'SCREENAREAHEIGHT', 'SCREENAREAWIDTH', 'SCREENAREAX', 'SCREENAREAY', 'WORKAREAHEIGHT', 'WORKAREAWIDTH', 'WORKAREAX', 'WORKAREAY'
+
+# Numbered sections that differ from each other on purpose: file, name and option
+$unequal = 'COOLINGdash/COOLINGdash.ini Area# Hidden', 'COOLINGdash/COOLINGdash.ini Area#RingBack Hidden', 'COOLINGdash/COOLINGdash.ini Area#Ring Hidden',
+    'COOLINGdash/COOLINGdash.ini Area#Value Hidden', 'COOLINGdash/COOLINGdash.ini Area#Label Hidden', 'COOLINGdash/COOLINGdash.ini Area#Max Hidden',
+    'NOTESdash/NOTESdash.ini measureNote# File', 'NOTESdash/NOTESdash.ini Note# Hidden'
 
 $tracked = @(git -C $Root -c core.quotepath=off ls-files)
 if ($LASTEXITCODE -ne 0 -or -not $tracked) { throw 'git ls-files failed.' }
@@ -69,6 +74,41 @@ function Find-Target([string]$Value, [string]$File) {
 
 $defined = @{}
 foreach ($name in $builtIn) { $defined[$name] = $true }
+
+# Core1 to Core32 and other copies have to be the same except for their number. Most of them decide what is right, so three are needed.
+function Test-Copies([string]$File, $Sections) {
+    $groups = @{}
+    foreach ($name in $Sections.Keys) {
+        if ($name -notmatch '^(\D*)(\d+)(.*)$') { continue }
+        $group, $number = "$($Matches[1])#$($Matches[3])", [int]$Matches[2]
+        if (-not $groups[$group]) { $groups[$group] = @{} }
+        $groups[$group][$number] = $Sections[$name]
+    }
+    foreach ($group in $groups.Keys) {
+        $copies = $groups[$group]
+        if ($copies.Count -lt 3) { continue }
+        $highest = ($copies.Keys | Measure-Object -Maximum).Maximum
+        foreach ($number in 1..$highest) { if (-not $copies.ContainsKey($number)) { "${File}: [$($group -replace '#', $number)] is missing" } }
+        foreach ($key in $copies.Values | ForEach-Object { $_.Keys } | Sort-Object -Unique) {
+            if ("$File $group $key" -in $unequal) { continue }
+            # Value with <n> instead of the number -> how many copies have it. The places are different in every copy.
+            $values, $count = @{}, @{}
+            foreach ($number in $copies.Keys) {
+                $value = if (-not $copies[$number].ContainsKey($key)) { '(not set)' } elseif ($key -in 'X', 'Y') { '(set)' } else { $copies[$number][$key] }
+                $values[$number] = $value
+                $count[($value -replace "(?<!\d)$number(?!\d)", '<n>')] += 1
+            }
+            $usual = $count.Keys | Sort-Object { $count[$_] } -Descending | Select-Object -First 1
+            if ($count[$usual] * 2 -le $copies.Count) { continue }
+            foreach ($number in $copies.Keys) {
+                if ($values[$number] -cne $usual.Replace('<n>', $number) -and ($values[$number] -replace "(?<!\d)$number(?!\d)", '<n>') -cne $usual) {
+                    "${File}: $key of [$($group -replace '#', $number)] is $($values[$number]), the other copies have $usual"
+                }
+            }
+        }
+    }
+}
+
 # File -> its sections, variables, includes and everything it refers to as @(name, place)
 $skins = @{}
 
@@ -79,7 +119,7 @@ foreach ($file in $files) {
 
     $skin = @{ Sections = @{}; Variables = @{}; Includes = @(); Used = @(); References = @() }
     $skins[(Get-FullName (Join-Path $Root $file))] = $skin
-    $section, $number, $options = '', 0, @{}
+    $section, $number, $options, $all = '', 0, @{}, @{}
     foreach ($line in $content[$file] -split '\r?\n') {
         $number++
         $line = $line.Trim()
@@ -91,6 +131,7 @@ foreach ($file in $files) {
             $section, $options = $Matches[1], @{}
             if ($skin.Sections[$section]) { "${here}: the section [$section] exists twice" }
             $skin.Sections[$section] = $true
+            $all[$section] = $options
             continue
         }
         $key, $value = $line -split '=', 2
@@ -125,6 +166,8 @@ foreach ($file in $files) {
             "${here}: the text is moved for size $($Matches[1]), but FontSize is $($options['FontSize'])"
         }
     }
+
+    Test-Copies $file $all
 
     if ($file -like '*.ini') {
         foreach ($pattern in '(?m)^Name=\s*FrostDash\b', '(?m)^Version=', '(?m)^License=', '(?m)^Information=.*maze404') {
@@ -166,6 +209,21 @@ $problems = foreach ($path in @($skins.Keys -like '*.ini')) {
 }
 $problems | Sort-Object -Unique
 foreach ($path in $skins.Keys) { if (-not $included[$path]) { "$($path.Substring($Root.Length + 1)): no skin includes this file" } }
+
+# Variables.inc only has what a skin or a script uses
+$used = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
+foreach ($file in $files -match '^(?!tests/|scripts/).*\.(ini|inc|lua)$') {
+    foreach ($line in $content[$file] -split '\r?\n') {
+        if ($line -match '^\s*(;|--)') { continue }
+        if ($file -eq 'Variables.inc') { $line = $line -replace '^[^=]*=', '' }
+        foreach ($match in [regex]::Matches($line, '[\w-]+')) { [void]$used.Add($match.Value) }
+    }
+}
+foreach ($name in $skins[(Get-FullName "$Root\Variables.inc")].Variables.Keys) {
+    # The scripts put the names of the limits together, e.g. 'Coolant' .. 'TempRedStarts'
+    $short = $name -creplace '^[A-Z]\w*?(?=Temp(Yellow|Red)Starts$)', ''
+    if ($name -notlike '@*' -and -not $used.Contains($name) -and -not $used.Contains($short)) { "Variables.inc: nothing uses the variable $name" }
+}
 
 # ---------------------------------------------------------------- Documentation
 

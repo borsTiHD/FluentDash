@@ -1,19 +1,14 @@
 -- Values for the details window of GPUdash. Everything that is not special to the GPU is in @Resources\Details\Details.lua.
+-- GPUdash.lua reads the sensors, this script gets them through Receive().
 
-local now = {}                 -- current sensor values
-local GPU                      -- finds the sensors of LibreHardwareMonitor, see GPU.lua
+local now = {}                 -- current sensor values, their names are in GPU.lua
 local topPower = 100           -- upper edge of the power graph in watts, if the limit of the card is not known
 local set, value, var
 
--- LibreHardwareMonitor: called when data.json was downloaded
-function ReadSensors()
-    now = GPU.list()[1] or {}
-    if now.name then set('Title', 'Text', GPU.title(now)) end
+function Receive(values)
+    now = values
+    if now.title then set('Title', 'Text', now.title) end
     if now.fans then now.fan1, now.fan2 = now.fans[1] and now.fans[1].rpm, now.fans[2] and now.fans[2].rpm end
-end
-
-function Offline()
-    now = {}
 end
 
 local function show()
@@ -43,7 +38,6 @@ end
 
 function Initialize()
     D = dofile(SKIN:GetVariable('@') .. 'Details\\Details.lua')(SKIN)
-    GPU = dofile(SKIN:GetVariable('@') .. 'Sensors\\LibreHardwareMonitor\\GPU.lua')(D)
     set, value, var, D.show = D.set, D.value, D.var, show
     local function row(key, name, pattern, range) return { key, function() return now[name] end, pattern, range } end
     D.rows({

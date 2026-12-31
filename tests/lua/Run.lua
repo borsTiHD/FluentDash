@@ -5,6 +5,7 @@
 -- T.equal(actual, expected, what)
 -- T.skin(options)        = a skin that only remembers what a script does, see Skin.lua
 -- T.load(path, skin)     = runs a script of FrostDash with this skin: its global functions, its return value
+-- T.receive(skin, script) = passes the last values the skin has sent on to the script of its details window
 -- T.data                 = answers of the services, see Data.lua
 
 local folder, root             -- SKIN is not available before Initialize()
@@ -57,6 +58,14 @@ function T.load(path, skin)
         return setfenv(assert(compile(name)), env)()
     end
     return env, env.dofile(root .. path)
+end
+
+function T.receive(skin, script)
+    for i = #skin.bangs, 1, -1 do
+        local code = skin.bangs[i]:match('^!CommandMeasure measureDetails (Receive%(.*%)) ')
+        if code then return setfenv(assert(loadstring(code)), script)() end
+    end
+    error('Nothing was sent', 2)
 end
 
 function T.write(name, text)
