@@ -28,17 +28,11 @@ local NONE = 'Rectangle 0,0,0,0 | StrokeWidth 0 | Fill Color 0,0,0,0'
 
 return function(SKIN, list)
     local G = {}
-    local graphs, byName, shown = {}, {}, {}
+    local H = dofile(SKIN:GetVariable('@') .. 'Helpers.lua')(SKIN)
+    local set, var = H.set, H.var
+    local graphs, byName = {}, {}
     local count = 0            -- values that were stored so far, the history uses it as its index
     local style, colors
-
-    local function set(section, option, value)
-        local key = section .. '|' .. option
-        if shown[key] ~= value then
-            shown[key] = value
-            SKIN:Bang('!SetOption', section, option, value)
-        end
-    end
 
     ---------------------------------------------------------------- Colors
 
@@ -293,7 +287,6 @@ return function(SKIN, list)
         local before, from, to, after = item:match('^(.-)<(%d+)%-(%d+)>(.-)$')
         if before then for i = from, to do add(before .. i .. after) end else add(item) end
     end
-    local function var(name) return SKIN:GetVariable(name, '') end
     style = STYLES[var('GraphStyle')] or STYLES.Area
     G.colors({ var('GraphColor1'), var('GraphColor1High'), var('GraphColor2'), var('GraphColor2High') })
     return G

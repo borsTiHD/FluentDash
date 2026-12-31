@@ -5,23 +5,16 @@ local MAX_FAILURES = 3      -- failed requests in a row until the FRITZ!Box coun
 
 local pings, failures = {}, 0
 
--- Values for the details window, see OnRefreshAction in NETdash.ini
+-- Values for the details window, they are sent after every change
 local net = { pingCount = 0 }
-local send
-local details = false
-local function publish() if details then send(net) end end
-function Details(loaded)
-    details = loaded
-    publish()
-end
+local H, send
+local function publish() send(net) end
 
-local function set(measure, value)
-    SKIN:Bang('!SetOption', measure, 'Formula', string.format('%.0f', value))
-end
+local function set(measure, value) H.set(measure, 'Formula', string.format('%.0f', value)) end
 
 local function meter(name, text, color)
-    SKIN:Bang('!SetOption', name, 'Text', text)
-    SKIN:Bang('!SetOption', name, 'FontColor', SKIN:GetVariable(color or 'textColor'))
+    H.set(name, 'Text', text)
+    H.set(name, 'FontColor', color or H.var('textColor'))
 end
 
 local function answer(measure)
@@ -33,7 +26,8 @@ local function number(xml, tag)
 end
 
 function Initialize()
-    send = dofile(SKIN:GetVariable('@') .. 'Details\\Send.lua')(SKIN, 'NETWORKdash\\Details')
+    H = dofile(SKIN:GetVariable('@') .. 'Helpers.lua')(SKIN)
+    send, Details = dofile(SKIN:GetVariable('@') .. 'Details\\Send.lua')(SKIN, 'NETWORKdash\\Details', publish)
 end
 
 function Update()
@@ -50,9 +44,9 @@ function Line()
             net.ok = false
             publish()
             for _, m in ipairs({'FritzOK', 'WANdown', 'WANup', 'SyncDown', 'SyncUp', 'TotalDown', 'TotalUp'}) do set('measure' .. m, 0) end
-            meter('NETtitle', 'NETWORK', 'textColorDark')
+            meter('NETtitle', 'NETWORK', H.var('textColorDark'))
             meter('Online', '-')
-            SKIN:Bang('!SetOption', 'measureWANIP', 'String', '-')
+            H.set('measureWANIP', 'String', '-')
         end
         return
     end
@@ -72,7 +66,7 @@ function Line()
     set('measureTotalUp', number(xml, 'X_AVM_DE_TotalBytesSent64') or 0)
     if syncDown > 0 then
         local kind = xml:match('<NewX_AVM_DE_WANAccessType>(%w+)<') or 'NETWORK'
-        meter('NETtitle', string.format('%s: %.0f down | %.0f up Mbit/s', kind, syncDown / 1e6, syncUp / 1e6), 'textColorDark')
+        meter('NETtitle', string.format('%s: %.0f down | %.0f up Mbit/s', kind, syncDown / 1e6, syncUp / 1e6), H.var('textColorDark'))
     end
 end
 
@@ -88,15 +82,14 @@ function Status()
         meter('Online', d > 0 and string.format('%dd %dh', d, h) or string.format('%dh %dm', h, m))
         net.online = string.format('%dd %dh %dm', d, h, m)
     else
-        meter('Online', 'Offline', 'RedColor')
+        meter('Online', 'Offline', H.var('RedColor'))
     end
-    SKIN:Bang('!SetOption', 'measureWANIP', 'String', xml:match('<NewExternalIPAddress>([%d%.]+)<') or '-')
+    H.set('measureWANIP', 'String', xml:match('<NewExternalIPAddress>([%d%.]+)<') or '-')
     publish()
 end
 
-local function pingColor(ms, yellow, red)
-    return ms >= red and 'RedColor' or ms >= yellow and 'YellowColor' or 'textColor'
-end
+-- Color of the time of a ping in milliseconds, without an answer it is negative
+local function pingColor(ms, yellow, red) return H.level(ms < 0 and red or ms, yellow, red) end
 
 function Ping()
     local ms = SKIN:GetMeasure('measurePing'):GetValue()
@@ -107,21 +100,21 @@ function Ping()
     local loss = lost / #pings * 100
     set('measureLoss', loss)
     net.ping, net.loss, net.pingCount = ms, loss, net.pingCount + 1
+    net.pingColor, net.lossColor = pingColor(ms, 50, 100), H.level(loss, 1, 10)
     publish()
-    SKIN:Bang('!SetOption', 'Loss', 'FontColor', SKIN:GetVariable(pingColor(loss, 1, 10)))
+    H.set('Loss', 'FontColor', net.lossColor)
     if ms < 0 then
-        meter('PingValue', 'Timeout', 'RedColor')
-        meter('PingQuality', '-', 'textColorDark')
+        meter('PingValue', 'Timeout', net.pingColor)
+        meter('PingQuality', '-', H.var('textColorDark'))
     else
-        meter('PingValue', string.format('%.0f ms', ms), pingColor(ms, 50, 100))
-        meter('PingQuality', ms <= 30 and 'Great' or ms < 50 and 'Good' or ms < 100 and 'Middle' or 'Bad', 'textColorDark')
+        meter('PingValue', string.format('%.0f ms', ms), net.pingColor)
+        meter('PingQuality', ms <= 30 and 'Great' or ms < 50 and 'Good' or ms < 100 and 'Middle' or 'Bad', H.var('textColorDark'))
     end
 end
 
 function PingRouter()
     local ms = SKIN:GetMeasure('measurePingRouter'):GetValue()
-    net.router = ms
+    net.router, net.routerColor = ms, pingColor(ms, 20, 100)
     publish()
-    if ms < 0 then meter('Router', 'Timeout', 'RedColor')
-    else meter('Router', string.format('%.0f ms', ms), pingColor(ms, 20, 100)) end
+    meter('Router', ms < 0 and 'Timeout' or string.format('%.0f ms', ms), net.routerColor)
 end

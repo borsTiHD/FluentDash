@@ -110,12 +110,11 @@ local LIMITS = {
     { 'Battery', 'Charge of a battery', '%', skins = { 'BATTERYdash' }, falling = true },
 }
 
-local P, U
+local P, U, H
 local root, rootConfig
 local defaults, user = {}, {}  -- values of Variables.inc and UserSettings.inc
 local active = {}              -- folder -> number of the active .ini file, nil if the skin is not loaded
 local page = 1
-local shown = {}               -- options that were sent to the meters
 local boxes, texts = {}, 0     -- used meters of the page, boxes = what a click does
 local pending, clicks = {}, 0  -- folders that have to be refreshed, clicks that are not applied yet
 local previews                 -- graphs of the page Graphs, one per style
@@ -139,17 +138,13 @@ local function save(values)
     U.save(changes)
 end
 
--- Rainmeter saves in Rainmeter.ini (UTF-16) which skins are loaded
+-- Rainmeter saves in Rainmeter.ini which skins are loaded
 local function readActive()
     active = {}
-    local file = io.open(SKIN:GetVariable('SETTINGSPATH') .. 'Rainmeter.ini', 'rb')
-    if not file then return end
-    local text = file:read('*a'):gsub('%z', '')
-    file:close()
+    local section = H.rainmeterIni()
+    if not section then return end
     for _, skin in ipairs(SKINS) do
-        local _, start = text:find('[' .. rootConfig .. '\\' .. skin[1] .. ']', 1, true)
-        local section = start and text:sub(start + 1, text:find('\n%[', start) or #text)
-        local index = tonumber(section and section:match('\nActive=(%d+)'))
+        local index = tonumber((section(rootConfig .. '\\' .. skin[1]) or ''):match('\nActive=(%d+)'))
         if index and index > 0 then active[skin[1]] = index end
     end
 end
@@ -218,16 +213,7 @@ end
 
 ---------------------------------------------------------------- Drawing
 
-local function set(meter, option, value)
-    local key = meter .. '|' .. option
-    value = tostring(value)
-    if shown[key] ~= value then
-        shown[key] = value
-        SKIN:Bang('!SetOption', meter, option, value)
-    end
-end
-
-local function color(name) return SKIN:GetVariable(name, '') end
+local function set(meter, option, value) H.set(meter, option, value) end
 
 -- align: Left, Center or Right. y is the center of the line.
 local function text(x, y, value, options)
@@ -284,7 +270,7 @@ end
 
 local function switch(x, y, on, click)
     box(x, y, 34, 18, function(over)
-        return { rounded(34, 18, 9, on and color('GreenColor') or over and ON or OVER),
+        return { rounded(34, 18, 9, on and H.var('GreenColor') or over and ON or OVER),
             string.format('Ellipse %d,9,7 | Fill Color %s | StrokeWidth 0', on and 25 or 9, WHITE) }
     end, { click = click })
 end
@@ -543,7 +529,7 @@ local function pageLimits(y)
                 local other = number(names[3 - i])
                 if (i == 1) == not limit.falling then high = other - 1 else low = other + 1 end
                 change({ [name] = limited(number(name) + steps * (fine and 1 or 5), low, high) }, limit.skins)
-            end, color(i == 1 and 'YellowColor' or 'RedColor'))
+            end, H.var(i == 1 and 'YellowColor' or 'RedColor'))
         end
         y = y + 32
     end
@@ -676,6 +662,7 @@ function Reload()
 end
 
 function Initialize()
+    H = dofile(SKIN:GetVariable('@') .. 'Helpers.lua')(SKIN)
     U = dofile(SKIN:GetVariable('@') .. 'UserSettings.lua')(SKIN)
     P = dofile(SKIN:GetVariable('@') .. 'Parts\\Parts.lua')(SKIN)
     makePreviews()

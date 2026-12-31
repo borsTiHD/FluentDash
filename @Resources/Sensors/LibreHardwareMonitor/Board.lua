@@ -1,13 +1,13 @@
 -- Reads the fans and temperatures of the mainboard from data.json of LibreHardwareMonitor. Used by COOLINGdash and CPUdash.
 --
--- B = dofile(SKIN:GetVariable('@') .. 'Sensors\\LibreHardwareMonitor\\Board.lua')(D)   D = helpers of Details.lua
+-- B = dofile(SKIN:GetVariable('@') .. 'Sensors\\LibreHardwareMonitor\\Board.lua')(H)   H = Helpers.lua or Details.lua
 -- B.read() returns two lists:
 --   temperatures = { key, name, value, limits }, limits = "Board", "System" (air in the case) or nil if nobody knows what it measures
 --   fans         = { key, name, rpm, pump, expected, resting }
 --     expected = set in Variables.inc, so it always has to run. resting = it stands still because the mainboard has turned it off.
 -- B.main(fans) returns the pump and the most important fan, nil if there is none.
 
-return function(D)
+return function(H)
     local B = {}
     local main = {}                -- keys of the pump and the fan that were found by B.main()
 
@@ -42,11 +42,11 @@ return function(D)
 
     function B.read()
         local temps, fans, chips, known = {}, {}, 0, {}
-        local tempNames, fanNames = list(D.var('BoardTempNames')), list(D.var('BoardFanNames'))
-        D.hardware('^/motherboard', function(_, name) known = BOARDS[name] or known end)
+        local tempNames, fanNames = list(H.var('BoardTempNames')), list(H.var('BoardFanNames'))
+        H.hardware('^/motherboard', function(_, name) known = BOARDS[name] or known end)
         local knownTemps, knownFans = list(known.temps or ''), list(known.fans or '')
 
-        D.hardware('^/lpc/', function(_, _, sensors)
+        H.hardware('^/lpc/', function(_, _, sensors)
             chips = chips + 1
             local first, control = chips == 1, {}
             local prefix = 'board' .. (first and '' or chips .. '-')
@@ -67,13 +67,13 @@ return function(D)
                     end
                 elseif kind == 'fan' then
                     local name = first and (fanNames[number] or s.name:find('^Fan #%d+$') and knownFans[number]) or s.name
-                    local pump, expected = s.id == D.var('LHM-MOBO-PUMP-Fan'), s.id == D.var('LHM-MOBO-SYS1-Fan')
+                    local pump, expected = s.id == H.var('LHM-MOBO-PUMP-Fan'), s.id == H.var('LHM-MOBO-SYS1-Fan')
                     if name ~= '-' then
                         if pump and not name:find('Pump') then name = 'Pump' end
                         fans[#fans + 1] = {
                             key = prefix .. digits, rpm = s.value, expected = pump or expected, main = expected,
                             -- "System Fan #5 / Pump" is a connection for both, mostly used by a fan
-                            pump = pump or D.var('LHM-MOBO-PUMP-Fan') == '' and name:find('Pump') ~= nil and not name:find('/ Pump'),
+                            pump = pump or H.var('LHM-MOBO-PUMP-Fan') == '' and name:find('Pump') ~= nil and not name:find('/ Pump'),
                             name = name:gsub('%s*/ Pump$', ''):gsub('^System Fan', 'SYS Fan'):gsub('Optional', 'OPT'),
                             resting = s.value == 0 and control[digits] == 0,
                         }

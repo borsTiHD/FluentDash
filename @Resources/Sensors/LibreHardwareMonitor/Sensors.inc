@@ -1,5 +1,8 @@
-;Downloads data.json for GPUdash and RAMdash (web server of LibreHardwareMonitor). The download is asynchronous and does not
-;block Rainmeter. The script of the skin (ScriptFile in GPU.inc and RAM.inc) reads it and writes the values into the measures.
+;Sensor values of LibreHardwareMonitor for all skins and details windows: one download of data.json from its web server. It is
+;asynchronous and does not block Rainmeter. A skin sets two variables before it includes this file:
+;  SensorScript = measure whose script has ReadSensors() and Offline()
+;  SensorRate   = updates of the skin between two downloads
+;ReadSensors() finds the sensors by their name (H.hardware() in Helpers.lua), no sensor IDs needed.
 
 ;Without LibreHardwareMonitor nothing is downloaded
 [measureLHMProcess]
@@ -8,7 +11,7 @@ ProcessName=LibreHardwareMonitor.exe
 IfConditionMode=1
 IfCondition=measureLHMProcess > 0
 IfTrueAction=[!EnableMeasure measureLHMData]
-IfFalseAction=[!DisableMeasure measureLHMData][!CommandMeasure measureLHMSensors "Offline()"]
+IfFalseAction=[!DisableMeasure measureLHMData][!CommandMeasure #SensorScript# "Offline()"]
 
 [measureLHMData]
 Measure=WebParser
@@ -16,8 +19,6 @@ URL=http://localhost:8085/data.json
 RegExp=(?s)^(.*)$
 StringIndex=1
 UpdateRate=#SensorRate#
-FinishAction=[!CommandMeasure measureLHMSensors "ReadSensors()"]
-OnConnectErrorAction=[!CommandMeasure measureLHMSensors "Offline()"]
-
-[measureLHMSensors]
-Measure=Script
+;The download may finish after LibreHardwareMonitor was closed, then the old values would stay
+FinishAction=[!CommandMeasure #SensorScript# "if SKIN:GetMeasure('measureLHMProcess'):GetValue() > 0 then ReadSensors() end"]
+OnConnectErrorAction=[!CommandMeasure #SensorScript# "Offline()"]

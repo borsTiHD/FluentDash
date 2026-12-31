@@ -1,20 +1,19 @@
--- Shared by all details windows: shows, hides, places and zooms the window, remembers the lowest and highest values
--- and writes the texts. A pinned window stays open and can be moved. Texts are only written while the window is visible.
+-- Shared by all details windows: shows, hides, places and zooms the window and writes the texts. A pinned window stays open and can
+-- be moved. Texts are only written while the window is visible. D also has everything of Helpers.lua.
 --
 -- D = dofile(SKIN:GetVariable('@') .. 'Details\\Details.lua')(SKIN)
 -- The window defines D.show() and calls D.update() once per update. D.graphs are the graphs in its option Graphs (Graph.lua),
 -- they collect their values all the time, but are only drawn while the window is visible.
 
 return function(SKIN)
-    local D = { visible = false, pinned = false }
+    local D = dofile(SKIN:GetVariable('@') .. 'Helpers.lua')(SKIN)
+    D.visible, D.pinned = false, false
 
-    local SKIP = 3                 -- the first values after the start are not valid yet
     local GAP = 10                 -- distance to the skin next to the window
     local MIN_ZOOM = 0.5           -- smallest zoom of the mouse wheel
     local BUTTONS, CLOSE, PIN = 46, 34, 62  -- height of the buttons, distance of their left edges to the right edge
 
-    local range, rows, shown = {}, {}, {}
-    local updates, since = 0, os.date('%H:%M')
+    local rows, since = {}, os.date('%H:%M')
     local width, height = tonumber(SKIN:GetVariable('DetailsWidth')), tonumber(SKIN:GetVariable('DetailsHeight'))
     local zoom = 1                 -- zoom of Rainmeter for this window (1.5 = 150 %), saved in Rainmeter.ini
     local wanted, steps = zoom, 0  -- zoom after the last step of the wheel, steps that are not applied yet
@@ -22,90 +21,10 @@ return function(SKIN)
     local anchor                   -- position and width of the skin that opened the window
     local focused, lost = false    -- the window has the focus, time when it was closed because of the focus
 
-    -- Skins also use the helpers of this file, they have no option Graphs
     local graphs = SELF:GetOption('Graphs')
     if graphs ~= '' then D.graphs = dofile(SKIN:GetVariable('@') .. 'Graph\\Graph.lua')(SKIN, graphs) end
 
-    ---------------------------------------------------------------- Helpers
-
-    function D.var(name) return SKIN:GetVariable(name, '') end
-    function D.measure(name) return SKIN:GetMeasure('measure' .. name) end
-    function D.value(name) return D.measure(name):GetValue() end
     function D.since() return since end
-
-    -- Only sends changes
-    function D.set(section, option, value)
-        local key = section .. '|' .. option
-        if shown[key] ~= value then
-            shown[key] = value
-            SKIN:Bang('!SetOption', section, option, value)
-        end
-    end
-
-    function D.graph(name, value, max)
-        D.set('measure' .. name, 'Formula', string.format('%.3f', value or 0))
-        if max then D.set('measure' .. name, 'MaxValue', string.format('%.3f', max)) end
-    end
-
-    -- pattern = format string or function
-    function D.format(pattern, value)
-        if not value then return '-' end
-        return type(pattern) == 'function' and pattern(value) or string.format(pattern, value)
-    end
-
-    function D.bytes(value)
-        for _, unit in ipairs({ { 1024 ^ 4, '%.2f TB' }, { 1024 ^ 3, '%.1f GB' }, { 1024 ^ 2, '%.0f MB' } }) do
-            if value >= unit[1] then return string.format(unit[2], value / unit[1]) end
-        end
-        return string.format('%.0f KB', math.ceil(value / 1024))
-    end
-
-    function D.rate(value)
-        if value >= 1000 * 1024 ^ 2 then return string.format('%.2f GB/s', value / 1024 ^ 3) end
-        if value >= 100 * 1024 ^ 2 then return string.format('%.0f MB/s', value / 1024 ^ 2) end
-        if value >= 1024 ^ 2 then return string.format('%.1f MB/s', value / 1024 ^ 2) end
-        return string.format('%.0f KB/s', math.ceil(value / 1024))
-    end
-
-    function D.bits(value)
-        if value >= 1e9 then return string.format('%.1f Gbit/s', value / 1e9) end
-        if value >= 1e6 then return string.format('%.1f Mbit/s', value / 1e6) end
-        return string.format('%.0f kbit/s', value / 1e3)
-    end
-
-    function D.level(value, yellow, red, normal)
-        if value and value >= tonumber(red) then return D.var('RedColor') end
-        if value and value >= tonumber(yellow) then return D.var('YellowColor') end
-        return normal or D.var('textColor')
-    end
-
-    ---------------------------------------------------------------- Lowest and highest values
-
-    function D.track(name, value)
-        if not value or updates <= SKIP then return end
-        local r = range[name]
-        if not r then
-            r = { min = value, max = value, maxTime = os.time() }
-            range[name] = r
-        end
-        if value < r.min then r.min = value end
-        if value > r.max then r.max, r.maxTime = value, os.time() end
-    end
-
-    function D.max(name) return range[name] and range[name].max end
-
-    function D.maxText(name, pattern)
-        local r = range[name]
-        return r and D.format(pattern, r.max) .. os.date(' (%H:%M)', r.maxTime) or ''
-    end
-
-    function D.highest(name, pattern) return range[name] and 'max ' .. D.maxText(name, pattern) or '' end
-
-    function D.rangeText(name, pattern, withTime)
-        local r = range[name]
-        if not r then return '' end
-        return D.format(pattern, r.min) .. ' - ' .. (withTime and D.maxText(name, pattern) or D.format(pattern, r.max))
-    end
 
     -- Table rows: { key, function that returns the value, pattern, pattern of the range or nil for no range }
     -- They use the meters <key>Now and <key>Range.
@@ -118,35 +37,6 @@ return function(SKIN)
         for i = 1, count do
             local value = D.value(key .. i)
             D.set(key .. i .. 'Value', 'Text', value > 0 and D.format(pattern, value) or '')
-        end
-    end
-
-    ---------------------------------------------------------------- LibreHardwareMonitor
-
-    -- Calls use(id, name, sensors) for all hardware whose id matches the pattern, sensors = list of { name, value, id }
-    -- Rates are in bytes per second, sizes in MB and temperatures in degrees Celsius, whatever unit LibreHardwareMonitor uses.
-    function D.hardware(pattern, use)
-        local data = SKIN:GetMeasure('measureLHMData'):GetStringValue()
-        local position = 1
-        while true do
-            local first, last, id = data:find('"HardwareId":"([^"]+)"', position)
-            if not first then break end
-            position = last
-            if id:find(pattern) then
-                local name = data:sub(math.max(1, first - 300), first):match('.*"Text":"([^"]*)"') or ''
-                local stop = data:find('"HardwareId"', last, true) or #data
-                local sensors = {}
-                for text, content, sensor in data:sub(last, stop):gmatch('"Text":"([^"]*)","Min":"[^"]*","Value":"([^"]*)","Max":"[^"]*","SensorId":"([^"]+)"') do
-                    local value = tonumber((content:gsub(',', '.'):match('^-?[%d.]+')))
-                    if value then
-                        local rate = ({ K = 1024, M = 1024 ^ 2, G = 1024 ^ 3 })[content:match('(%a)B/s$') or '']
-                        local size = ({ [' '] = 1 / 1024 ^ 2, K = 1 / 1024, G = 1024, T = 1024 ^ 2 })[content:match('([ %a])B$') or '']
-                        if sensor:find('/temperature/') and content:find('F$') then value = (value - 32) / 1.8 end
-                        sensors[#sensors + 1] = { name = text, value = value * (rate or size or 1), id = sensor }
-                    end
-                end
-                use(id, (name:gsub('%s+$', '')), sensors)
-            end
         end
     end
 
@@ -308,7 +198,7 @@ return function(SKIN)
     end
 
     function D.update()
-        updates = updates + 1
+        D.count()
         if D.graphs then D.graphs.sample() end
         for _, row in ipairs(rows) do
             if row[4] then D.track(row[1], row[2]()) end

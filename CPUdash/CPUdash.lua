@@ -1,10 +1,10 @@
 -- Fills CPUdash: one tile per core, colors, sensor values and the height of the skin.
--- Cores.lua finds the cores and reads the sensors, Details.lua is only used for its helpers.
+-- Cores.lua finds the cores and reads the sensors.
 
 local TOP = 164                 -- first row of tiles
 local ROW = 17                  -- distance between two rows
 local LARGE = 16                -- up to this number the P-cores (or the cores of a CPU with only one kind) get large tiles
-local D, C, set, var
+local H, C, set, var
 local P                         -- parts that are visible, see CPUShowCores and CPUShowTop in UserSettings.inc
 local width = {}                -- width of the tile of every core, large tiles also show clock and temperature
 local temps                     -- the cores have temperatures of their own
@@ -99,17 +99,17 @@ function Toggle(part)
     SKIN:Bang('!Redraw')
 end
 
-local function loadColor(value) return D.level(value, var('YellowStarts'), var('RedStarts'), var('GreenColor')) end
-local function tempColor(value) return D.level(value, var('CPUTempYellowStarts'), var('CPUTempRedStarts')) end
+local function loadColor(value) return H.level(value, var('YellowStarts'), var('RedStarts'), var('GreenColor')) end
+local function tempColor(value) return H.level(value, var('CPUTempYellowStarts'), var('CPUTempRedStarts')) end
 
 function ReadTopology() C.readTopology() end
 function ReadSensors() C.readSensors() end
 function Offline() C.offline() end
 
 function Initialize()
-    D = dofile(SKIN:GetVariable('@') .. 'Details\\Details.lua')(SKIN)
-    C = dofile(SKIN:GetVariable('ROOTCONFIGPATH') .. 'CPUdash\\Cores.lua')(SKIN, D)
-    set, var = D.set, D.var
+    H = dofile(SKIN:GetVariable('@') .. 'Helpers.lua')(SKIN)
+    C = dofile(SKIN:GetVariable('ROOTCONFIGPATH') .. 'CPUdash\\Cores.lua')(SKIN, H)
+    set, var = H.set, H.var
     P = dofile(SKIN:GetVariable('@') .. 'Parts\\Parts.lua')(SKIN)
 end
 
@@ -127,23 +127,23 @@ function Update()
     for i = 1, P.shown('CPUShowCores') and #C.list or 0 do
         local name = 'Core' .. i
         if width[i] == LARGE_W then
-            set(name .. 'Clock', 'Text', D.format('%.2f GHz', now.clock[i] and now.clock[i] / 1000))
+            set(name .. 'Clock', 'Text', H.format('%.2f GHz', now.clock[i] and now.clock[i] / 1000))
             set(name .. 'Clock', 'X', (i <= math.ceil(C.fast / 2) and 20 or 183) + (temps and 112 or 152))
-            set(name .. 'Temp', 'Text', temps and D.format('%.0f \176C', now.temp[i]) or '')
+            set(name .. 'Temp', 'Text', temps and H.format('%.0f \176C', now.temp[i]) or '')
             set(name .. 'Temp', 'FontColor', tempColor(now.temp[i]))
         end
     end
 
-    set('CPUavgcircle', 'LineColor', loadColor(D.value('CPUavg')))
+    set('CPUavgcircle', 'LineColor', loadColor(H.value('CPUavg')))
     set('CPUTempText', 'Text', hottest and 'Hottest Core' or 'Temperature')
-    set('CPUTemp', 'Text', D.format('%.0f \176C', hottest or now.temperature))
+    set('CPUTemp', 'Text', H.format('%.0f \176C', hottest or now.temperature))
     set('CPUTemp', 'FontColor', tempColor(hottest or now.temperature))
-    set('CPUPower', 'Text', D.format('%.0f W', now.power))
-    set('CPUVoltage', 'Text', D.format('%.2f V', now.voltage))
-    set('PUMPfanRPM', 'Text', D.format('%.0f rpm', now.pump))
+    set('CPUPower', 'Text', H.format('%.0f W', now.power))
+    set('CPUVoltage', 'Text', H.format('%.2f V', now.voltage))
+    set('PUMPfanRPM', 'Text', H.format('%.0f rpm', now.pump))
     if now.fanName then set('SYS1fanText', 'Text', now.fanName) end
-    set('SYS1fanRPM', 'Text', D.format('%.0f rpm', now.fan))
-    D.graph('Pump', now.pump)
-    D.graph('Fan', now.fan)
+    set('SYS1fanRPM', 'Text', H.format('%.0f rpm', now.fan))
+    H.graph('Pump', now.pump)
+    H.graph('Fan', now.fan)
     return #C.list
 end

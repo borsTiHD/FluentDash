@@ -1,5 +1,5 @@
 -- Fills GPUdash with the values of LibreHardwareMonitor, see @Resources\Sensors\LibreHardwareMonitor\GPU.inc.
--- GPU.lua finds the graphics card and its sensors, Details.lua is only used for its helpers.
+-- GPU.lua finds the graphics card and its sensors.
 
 local TITLE_LENGTH = 26        -- characters that fit into the skin in every font
 
@@ -22,11 +22,11 @@ local MEASURES = {
     GPUvoltage = { 'voltage', 'CoreClockSecond' },
 }
 local texts = {}               -- meter -> its option Text in GPUdash.ini
-local D, GPU
+local H, GPU
 
 local function text(meter, available)
     texts[meter] = texts[meter] or SKIN:GetMeter(meter):GetOption('Text')
-    D.set(meter, 'Text', available and texts[meter] or '-')
+    H.set(meter, 'Text', available and texts[meter] or '-')
 end
 
 local function show(gpu)
@@ -34,30 +34,27 @@ local function show(gpu)
     if fan then gpu.fanRPM, gpu.fanSpeed = fan.rpm, fan.percent end
     for measure, entry in pairs(MEASURES) do
         local value = gpu[entry[1]]
-        D.graph(measure, value)
+        H.graph(measure, value)
         text(entry[2], value)
     end
-    if gpu.total then D.set('getGPURAM', 'Formula', string.format('%.0f', gpu.total)) end
+    if gpu.total then H.set('getGPURAM', 'Formula', string.format('%.0f', gpu.total)) end
     text('VRAM', gpu.vram and gpu.total)
     if gpu.name then
         -- Long names need the space of the other words, the details window shows everything
         local title = GPU.title(gpu)
         if #title > TITLE_LENGTH then title = title:gsub(' VRAM$', ''):gsub(' memory$', '') end
         if #title > TITLE_LENGTH then title = title:gsub('^GPU: ', '') end
-        D.set('GPUtitle', 'Text', title)
+        H.set('GPUtitle', 'Text', title)
     end
 end
 
 -- data.json was downloaded
-function ReadSensors()
-    -- The download may finish after LibreHardwareMonitor was closed
-    if D.value('LHMProcess') > 0 then show(GPU.list()[1] or {}) end
-end
+function ReadSensors() show(GPU.list()[1] or {}) end
 
 -- LibreHardwareMonitor is not running or its web server is not reachable
 function Offline() show({}) end
 
 function Initialize()
-    D = dofile(SKIN:GetVariable('@') .. 'Details\\Details.lua')(SKIN)
-    GPU = dofile(SKIN:GetVariable('@') .. 'Sensors\\LibreHardwareMonitor\\GPU.lua')(D)
+    H = dofile(SKIN:GetVariable('@') .. 'Helpers.lua')(SKIN)
+    GPU = dofile(SKIN:GetVariable('@') .. 'Sensors\\LibreHardwareMonitor\\GPU.lua')(H)
 end
