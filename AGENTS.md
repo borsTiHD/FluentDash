@@ -26,6 +26,8 @@ Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (
 - A new setting is a line in `GENERAL` or `LIMITS`, a new skin or part a line in `SKINS` (`Settings.lua`). `skins` are the folders that are refreshed 0.9 seconds after the last click, only these, because a refresh clears the graphs.
 - `DetailsBackgroundStyle` is always written together with `BackgroundStyle` and below it (the names are sorted), because `#BackgroundStyle#` was already replaced in `Variables.inc`.
 - The meters are a pool (`Pool.inc`, `BOXES` and `TEXTS` in `Settings.lua`), every page takes as many as it needs. Clicks and the mouse wheel are found by the name of the box.
+- The title line shows the installed version, `Version.lua` reads it from `[Metadata]` of `Settings.ini`. `measureLatest` asks the GitHub API once when the window opens, only `releases/latest`, so pre-releases are never offered. The update button only opens the page of the release, nothing is downloaded.
+- `Version= 1.0` of the repository is not a version like `1.2.3`, so a working copy shows `Development version` and does not ask GitHub (the tests neither). To test it, use a copy of the skins with another version in `Settings.ini`.
 - Which skins are loaded is read from `Rainmeter.ini` (`Active=` is the number of the `.ini` file in its folder, so the order of `layouts` matters).
 - After the folder was added, Rainmeter needs `!RefreshApp` (tray icon > Refresh all) before the window can open.
 
@@ -241,7 +243,7 @@ Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (
 
 - `scripts\release.ps1 major|minor|patch|<version>` checks `main`, sets the tag `v<version>` and pushes it. The tag starts `.github\workflows\release.yml`, which runs the tests and `scripts\build.ps1` and publishes the release. Never set a tag or run the release script without being asked, `-DryRun` only checks.
 - `build.ps1` packs the files tracked by git. Files that are only for development belong into `$exclude`. It has to work in Windows PowerShell 5.1 and PowerShell 7.
-- `Version=` in `[Metadata]` is only set in the package, do not change it in the skins. Every `.ini` needs this line.
+- `Version=` in `[Metadata]` is only set in the package, do not change it in the skins. Every `.ini` needs this line. The check for updates needs the tag `v<version>`.
 - The package has `MergeSkins=1`, otherwise an update would remove the notes and `UserSettings.inc`. So files that were removed from the repository stay in existing installations, and `Variables.inc` is always replaced.
 - The DLLs in `@Resources\RedistrutablePlugin` go to `Plugins\` of the package. A new plugin needs both versions there (32 and 64 bit). Rainmeter only replaces an installed plugin with a newer one.
 - Do not install the package on the PC with this repository in its `Skins` folder, it would overwrite the working files.

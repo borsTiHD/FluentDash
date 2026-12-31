@@ -6,7 +6,7 @@
 
 ## Settings window
 
-Right-click any skin and choose `FrostDash settings`. Changes are visible at once.
+Right-click any skin and choose `FrostDash settings`. Changes are visible at once. The top line shows your version and [new releases](setup.md#updates).
 
 ![Settings window, page Skins](images/settings-skins.webp)
 

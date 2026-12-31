@@ -75,6 +75,8 @@ local LINKS = {
     { 'Based on FluentDash by maze404', 'https://github.com/maze404/FluentDash', 'Opens the original by maze404 (formerly Mazeby) on GitHub' },
 }
 
+local RELEASES = 'https://github.com/borsTiHD/FrostDash/releases'
+
 -- skins = folders that are refreshed after a change, 'all' or a function that applies the value. also(value) = more variables to save
 local GENERAL = {
     { 'Font', 'Font', choice = FONTS, skins = 'all', also = function(font)
@@ -110,7 +112,7 @@ local LIMITS = {
     { 'Battery', 'Charge of a battery', '%', skins = { 'BATTERYdash' }, falling = true },
 }
 
-local P, U, H
+local P, U, H, V
 local root, rootConfig
 local defaults, user = {}, {}  -- values of Variables.inc and UserSettings.inc
 local active = {}              -- folder -> number of the active .ini file, nil if the skin is not loaded
@@ -119,6 +121,8 @@ local boxes, texts = {}, 0     -- used meters of the page, boxes = what a click 
 local pending, clicks = {}, 0  -- folders that have to be refreshed, clicks that are not applied yet
 local previews                 -- graphs of the page Graphs, one per style
 local confirm = false          -- the reset button was clicked once
+local installed, latest        -- versions, see Version.lua. installed is nil in a working copy of the repository
+local checked = false          -- GitHub has answered or could not be reached
 
 ---------------------------------------------------------------- Files
 
@@ -243,10 +247,13 @@ end
 
 local function rounded(w, h, radius, fill) return string.format('Rectangle 0,0,%d,%d,%d | Fill Color %s | StrokeWidth 0', w, h, radius, fill) end
 
+-- fill = the button has this color and a dark text
 local function button(x, y, w, h, label, selected, click, options)
     options = options or {}
-    box(x, y, w, h, function(over) return { rounded(w, h, 6, over and OVER or selected and ON or OFF) } end, { click = click, tip = options.tip })
-    text(x + w / 2, y, label, { align = 'Center', size = 9, color = (selected or options.bright) and WHITE or DIM })
+    local fill = options.fill
+    box(x, y, w, h, function(over) return { rounded(w, h, 6, over and (fill and WHITE or OVER) or fill or selected and ON or OFF) } end,
+        { click = click, tip = options.tip })
+    text(x + w / 2, y, label, { align = 'Center', size = 9, color = fill and DARK or (selected or options.bright) and WHITE or DIM })
 end
 
 local function widthOf(label) return math.floor(#label * 6.2 + 22) end
@@ -561,6 +568,22 @@ local PAGES = {
     end },
 }
 
+-- Installed version in the title line, with a colored button if there is an update
+local function drawVersion(right, y)
+    local function link(label, address, options)
+        local w = widthOf(label)
+        button(right - w, y, w, 24, label, false, function() SKIN:Bang('["' .. address .. '"]') end, options)
+        return right - w
+    end
+    if installed and latest and V.newer(latest, installed) then
+        local x = link('Update to ' .. latest, RELEASES .. '/latest', { fill = H.var('GreenColor'), tip = 'Opens the new release on GitHub' })
+        text(x - 12, y, 'Version ' .. installed, { align = 'Right', size = 9, color = DIM })
+    else
+        link(not installed and 'Development version' or 'Version ' .. installed .. (latest and ', up to date' or ''), RELEASES,
+            { tip = (installed and checked and not latest and 'The check for updates failed. ' or '') .. 'Opens the releases on GitHub' })
+    end
+end
+
 function draw()
     boxes, texts = {}, 0
     text(LEFT, 32, 'SETTINGS', { size = 15, color = DIM })
@@ -571,6 +594,7 @@ function draw()
     for i, p in ipairs(PAGES) do
         button(LEFT + (i - 1) * 113.5, 70, 106, 28, p[1], i == page, function() page = i end, { bright = true })
     end
+    drawVersion(RIGHT - 34, 32)
 
     local bottom = PAGES[page][2](116) + 42
     local reset = PAGES[page].reset
@@ -661,10 +685,17 @@ function Reload()
     draw()
 end
 
+-- The answer of GitHub, empty if it could not be reached
+function ReadLatest()
+    latest, checked = V.latest(SKIN:GetMeasure('measureLatest'):GetStringValue()), true
+    draw()
+end
+
 function Initialize()
     H = dofile(SKIN:GetVariable('@') .. 'Helpers.lua')(SKIN)
     U = dofile(SKIN:GetVariable('@') .. 'UserSettings.lua')(SKIN)
     P = dofile(SKIN:GetVariable('@') .. 'Parts\\Parts.lua')(SKIN)
+    V = dofile(SKIN:GetVariable('CURRENTPATH') .. 'Version.lua')
     makePreviews()
     root, rootConfig = SKIN:GetVariable('ROOTCONFIGPATH'), SKIN:GetVariable('ROOTCONFIG')
     local file = io.open(SKIN:GetVariable('@') .. SF_PRO, 'rb')
@@ -672,8 +703,18 @@ function Initialize()
         file:close()
         FONTS[#FONTS + 1], FONTS[#FONTS + 2] = 'SF Pro Display', 'SF Pro'
     end
+    file = io.open(SKIN:GetVariable('CURRENTPATH') .. SKIN:GetVariable('CURRENTFILE'), 'r')
+    if file then
+        installed = V.installed(file:read('*a'))
+        file:close()
+    end
 end
 
+-- Only once, when the window opens
 function Update()
     Reload()
+    if installed then
+        SKIN:Bang('!EnableMeasure', 'measureLatest')
+        SKIN:Bang('!UpdateMeasure', 'measureLatest')
+    end
 end
