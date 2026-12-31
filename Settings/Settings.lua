@@ -667,7 +667,7 @@ end
 
 -- Also when the window gets the focus, something may have been changed somewhere else
 function Reload()
-    defaults, user = U.readFile(root .. 'Variables.inc'), U.read()
+    defaults, user = U.readFile(root .. 'Variables.inc') or defaults, U.read()
     -- Written by save() together with BackgroundStyle
     if user.DetailsBackgroundStyle == defaults.DetailsBackgroundStyle then user.DetailsBackgroundStyle = nil end
     P.read()

@@ -5,7 +5,7 @@ return function(T)
     -- drives = { letter, used, free, active, read, write, disk }
     local function start(drives, options)
         options = options or {}
-        local measures = { measureLHMData = { text = options.sensors or '' } }
+        local measures = { measureLHMData = { text = options.sensors or '' }, measureLHMProcess = { value = 1 } }
         local letters = {}
         for i = 1, 12 do
             local d = drives[i] or {}
@@ -22,7 +22,7 @@ return function(T)
         script.Initialize()
         if options.sensors then script.Update() script.ReadLHM() end
         script.Update()
-        return skin, script
+        return skin, script, measures
     end
 
     T.test('Drives: space and colors', function()
@@ -82,10 +82,14 @@ return function(T)
     end)
 
     T.test('Drives: no sensors after LibreHardwareMonitor was closed', function()
-        local skin, script = start({ { 'C', 1, 1, 0, 0, 0, '3 C:' } }, { sensors = T.data.lhm(SENSORS) })
+        local skin, script, measures = start({ { 'C', 1, 1, 0, 0, 0, '3 C:' } }, { sensors = T.data.lhm(SENSORS) })
         script.Offline()
         script.Update()
         T.equal(skin.option('Drive1Temp', 'Text'), '', 'Temperature')
+        measures.measureLHMProcess.value = 0
+        script.ReadLHM()
+        script.Update()
+        T.equal(skin.option('Drive1Temp', 'Text'), '', 'Temperature after a late download')
     end)
 
     T.test('Drives: other units of LibreHardwareMonitor', function()

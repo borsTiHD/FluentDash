@@ -92,7 +92,7 @@ return function(T)
 
     -- updates = list of the hardware at every update
     local function startCooling(updates, more)
-        local measures = { measureLHMData = {}, measureLogName = {} }
+        local measures = { measureLHMData = {}, measureLHMProcess = { value = 1 }, measureLogName = {} }
         local skin = T.skin({ measures = measures, variables = variables(more) })
         local script = T.load('COOLINGdash\\Cooling.lua', skin)
         script.Initialize()
@@ -101,7 +101,7 @@ return function(T)
             script.ReadLHM()
             script.Update()
         end
-        return skin, script
+        return skin, script, measures
     end
 
     local function places(skin)
@@ -122,12 +122,17 @@ return function(T)
     end)
 
     T.test('Cooling: only areas with a sensor have a circle', function()
-        local skin, script = startCooling({ { CPU, GPU } })
+        local skin, script, measures = startCooling({ { CPU, GPU } })
         T.equal(places(skin), '20 - 288 - - - -', 'CPU and GPU')
         script.Offline()
         script.Update()
         T.equal(places(skin), '20 - 288 - - - -', 'After LibreHardwareMonitor was closed')
         T.equal(skin.option('Area1Value', 'Text'), '-', 'CPU after LibreHardwareMonitor was closed')
+        measures.measureLHMProcess.value = 0
+        script.ReadLHM()
+        script.Update()
+        T.equal(skin.option('Area1Value', 'Text'), '-', 'CPU after a late download')
+        T.equal(skin.option('Title', 'Text'), 'COOLING: no sensor data', 'Title after a late download')
         T.equal(places((startCooling({ { CPU } }))), '154 - - - - - -', 'Only the CPU')
         T.equal(places((startCooling({ {} }))), '20 - 74 127 181 234 288', 'Before the first values')
     end)

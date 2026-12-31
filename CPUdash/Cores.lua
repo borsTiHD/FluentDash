@@ -124,6 +124,8 @@ return function(SKIN, D)
 
     -- LibreHardwareMonitor: data.json was downloaded
     function C.readSensors()
+        -- The download may finish after LibreHardwareMonitor was closed
+        if D.value('LHMProcess') < 1 then return end
         local new, whole = { clock = {}, temp = {} }, {}
         D.hardware('^/%a*cpu/0$', function(_, _, sensors)
             for _, s in ipairs(sensors) do

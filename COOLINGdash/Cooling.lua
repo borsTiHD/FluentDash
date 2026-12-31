@@ -125,6 +125,8 @@ end
 
 -- LibreHardwareMonitor: called when data.json was downloaded
 function ReadLHM()
+    -- The download may finish after LibreHardwareMonitor was closed
+    if D.value('LHMProcess') < 1 then return end
     temps, fans, offline = {}, {}, false
     readBoard()
     readGPUs()

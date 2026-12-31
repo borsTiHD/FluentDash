@@ -18,6 +18,13 @@
 
 `Lua` and `Load` need Rainmeter 5. They start a second, hidden instance with a copy of the skins, your own skins and settings are not touched. GitHub runs all groups for every pull request, on `main` and before a release.
 
+`scripts/compare.ps1` helps with changes that should not be visible. It lists every option of a meter or measure that differs from `main`, no matter in which file it is.
+
+```powershell
+.\scripts\compare.ps1               # working copy and main
+.\scripts\compare.ps1 HEAD GPUdash  # last commit, only one skin
+```
+
 ## Releases
 
 `scripts/release.ps1` checks that `main` is clean and pushed, then sets and pushes the next version tag. GitHub runs the tests, builds the `.rmskin` file and publishes the release.

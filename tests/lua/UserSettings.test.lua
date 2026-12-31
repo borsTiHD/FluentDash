@@ -24,6 +24,24 @@ return function(T)
         T.equal(U.read().WeatherPlace, 'M\195\188nchen', 'WeatherPlace')
     end)
 
+    T.test('Settings: nothing is lost if the file cannot be read', function()
+        local skin = T.skin({})
+        local env, module = T.load('@Resources\\UserSettings.lua', skin)
+        local U, locked = module(skin), false
+        env.io = setmetatable({ open = function(name, mode)
+            if locked and mode == 'r' then return nil, name .. ': Permission denied', 13 end
+            return io.open(name, mode)
+        end }, { __index = io })
+        U.save({ Snap = 0, SkinUpdate = 1000 })
+        U.read()
+        locked = true
+        U.save({ SkinUpdate = 3000 })
+        T.equal(#skin.log, 1, 'Messages')
+        T.equal(U.read().Snap, '0', 'Snap while the file is locked')
+        locked = false
+        T.equal(U.read().Snap .. ' ' .. U.read().SkinUpdate, '0 1000', 'Values in the file')
+    end)
+
     T.test('Settings: BackgroundStyle is above DetailsBackgroundStyle', function()
         local U = load('@Resources\\UserSettings.lua')
         U.save({ DetailsBackgroundStyle = '#BackgroundStyle#', BackgroundStyle = 'Solid' })

@@ -7,6 +7,8 @@ local set, value, var
 
 -- LibreHardwareMonitor: called when data.json was downloaded
 function ReadSensors()
+    -- The download may finish after LibreHardwareMonitor was closed
+    if D.value('LHMProcess') < 1 then return end
     now = GPU.list()[1] or {}
     if now.name then set('Title', 'Text', GPU.title(now)) end
     if now.fans then now.fan1, now.fan2 = now.fans[1] and now.fans[1].rpm, now.fans[2] and now.fans[2].rpm end

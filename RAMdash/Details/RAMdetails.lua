@@ -20,6 +20,8 @@ end
 
 -- LibreHardwareMonitor: called when data.json was downloaded
 function ReadSensors()
+    -- The download may finish after LibreHardwareMonitor was closed
+    if D.value('LHMProcess') < 1 then return end
     local new = {}
     D.hardware('^/memory/dimm/%d+$', function(id, _, sensors)
         local module = { slot = id:match('%d+$') }

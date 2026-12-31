@@ -137,7 +137,7 @@ DynamicVariables=1
 ToolTipText=Details
 MouseOverAction=[!SetOption InfoText FontColor "#textColor#"][!UpdateMeter InfoText][!Redraw]
 MouseLeaveAction=[!SetOption InfoText FontColor "#textColorDark#"][!UpdateMeter InfoText][!Redraw]
-LeftMouseUpAction=[!CommandMeasure measureDrives "Details(true)"][!CommandMeasure measureDetails "D.toggle(#CURRENTCONFIGX#, #CURRENTCONFIGY#, [$SkinZoomedW])" "#ROOTCONFIG#\SSDdash\Details"]
+LeftMouseUpAction=[!CommandMeasure measureDetails "D.toggle(#CURRENTCONFIGX#, #CURRENTCONFIGY#, [$SkinZoomedW])" "#ROOTCONFIG#\SSDdash\Details"]
 
 [InfoText]
 Meter=String

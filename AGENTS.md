@@ -17,7 +17,7 @@ Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (
 ## Do not edit runtime-written files
 
 - `NOTESdash\Notes.txt`, `Notes2.txt` and `Notes3.txt` are the notes of the user, one file per page. `Notes.lua` writes them when the text field loses the focus. They are private and in `.gitignore`, never commit them.
-- `UserSettings.inc` has everything the user has set: changed values, hidden parts, snapping and the place for the weather. It is private and in `.gitignore`, never commit it. Scripts read and write it only with `@Resources\UserSettings.lua`, which reads it again before it writes, because several skins use it. A new setting of a skin belongs there, not into a file of its own. `Snap.lua` creates it empty, because a missing include is logged as an error by every skin.
+- `UserSettings.inc` has everything the user has set: changed values, hidden parts, snapping and the place for the weather. It is private and in `.gitignore`, never commit it. Scripts read and write it only with `@Resources\UserSettings.lua`, which reads it again before it writes, because several skins use it. A new setting of a skin belongs there, not into a file of its own. If it cannot be read, `save()` does nothing, otherwise all other settings would be lost. `Snap.lua` creates it empty, because a missing include is logged as an error by every skin.
 
 ## Settings window
 
@@ -105,6 +105,7 @@ Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (
 - The names come from the source of LibreHardwareMonitor (`AmdGpu.cs`, `NvidiaGpu.cs`, `Intel*Gpu.cs`, `SuperIOHardware.cs`). Its main branch renames `smalldata` to `data`, so do not use the IDs of sizes. Only NVIDIA and the board of this PC were tested with real hardware.
 - `Sensors.inc` is the download of `GPUdash` and `RAMdash`, `GPU.inc` and `RAM.inc` set the script (`GPUdash.lua`, `RAMdash.lua`) that writes the values into the measures. A new measure of the GPU needs an entry in `MEASURES`.
 - The download finishes after the update that started it, so the values are shown one update later.
+- A download may finish after LibreHardwareMonitor was closed. The function that reads it has to check `measureLHMProcess` first, otherwise the old values stay.
 - Nothing is downloaded while LibreHardwareMonitor does not run. If it stops, all values go to `-` or 0 and come back by themselves. A sensor that does not exist is shown as `-` or hidden.
 - Do not go back to the LibreMeter plugin: it requests every sensor synchronously on Rainmeter's main thread, an unknown ID blocks Rainmeter for 100 s.
 - The number in drive IDs is the Windows disk number and can change when drives are added or removed.
@@ -127,7 +128,7 @@ Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (
 - `CPUdash.ini`, `GPUdash.ini`, `RAMdash.ini`, `NETdash.ini`, `COOLINGdash.ini` and all `SSDdash` skins load a skin of their own hidden (`OnRefreshAction`). It keeps running while hidden, so that graphs and highest values are complete when it opens. If it is already loaded, Rainmeter logs a harmless "is already active" warning.
 - Everything the windows have in common is in `@Resources\Details`: `Details.inc` (options of the window, background, styles, footer), `Details.lua` (show, hide, place, zoom, highest values, formats) and `LibreHardwareMonitor.inc` (one download of `data.json`). A window only has its measures, its meters and a script with `show()` and `Update()`.
 - The info button calls `D.toggle()`, `OnUnfocusAction` of the dash and of the window call `D.unfocus()` after a short delay, because a click on the window takes the focus from the dash before the click arrives. Do not use `!ToggleFade` directly, the script has to know whether the window is visible.
-- `NETdash.lua`, `Drives.lua` and `Cooling.lua` send their values to the window (`Send.lua` calls `Receive()` there), so the FRITZ!Box is asked and the drives are searched only once. Scripts cannot share variables, every script has its own Lua state.
+- `NETdash.lua`, `Drives.lua` and `Cooling.lua` send their values to the window (`Send.lua` calls `Receive()` there), so the FRITZ!Box is asked and the drives are searched only once. Scripts cannot share variables, every script has its own Lua state. These windows report to their skin when they are loaded and closed (`Details(true)` in `OnRefreshAction`, `Details(false)` in `OnCloseAction`), otherwise the skin would log a warning at every update.
 - The size is the zoom of Rainmeter, the mouse wheel changes it for all windows (group `FrostDetails`) without a refresh (a refresh would clear graphs and highest values). A window that does not fit on the screen opens smaller and gets its size back on a larger one. `$MouseX$`, `SKIN:GetW()` and all positions in the skin are without zoom, only the size on the screen has to be multiplied.
 - The pin (`D.pin()`) keeps a window open and makes it draggable. Closing the window removes the pin.
 - The windows only have mouse actions for the whole skin, `D.click()` finds the buttons by position.
@@ -214,10 +215,11 @@ Rainmeter skin collection "FrostDash" by borsTiHD, based on maze404/FluentDash (
 ## Tests
 
 - `scripts\test.ps1` runs all groups in about 40 seconds, `scripts\test.ps1 Static, Lua` only some. Run it after every change. It has to work in Windows PowerShell 5.1 and PowerShell 7. `tests` is not part of the package.
-- `Static` (`tests\Static.ps1`): encoding, sections and options that exist twice, includes, variables, styles, metadata, private files, links of the documentation.
+- `Static` (`tests\Static.ps1`): encoding, sections and options that exist twice, includes, variables, metadata, private files, links of the documentation. Styles, measures and variables are looked up per skin with its includes, and every `.inc` file has to be included by a skin.
 - `Lua` (`tests\lua`): results of the scripts. Every `*.test.lua` is found by itself, `Run.lua` describes `T`, `Skin.lua` is a skin that only remembers bangs, `Data.lua` has the answers of the services. Copy their format from a real answer, with made-up values. A new calculation or a fixed bug gets a test.
-- `Load` (`tests\load`): loads all skins twice with different styles, opens the details windows, toggles all parts and opens all pages of the settings window. Every `ERRO` and `WARN` in the log counts. New skins and parts are found by themselves, a new page of the settings window needs a line in `PAGES` (`Test.lua`).
+- `Load` (`tests\load`): loads all skins twice with different styles, opens the details windows, toggles all parts and opens all pages of the settings window. At the end it closes only the details windows, nothing may be sent to them any more. Every `ERRO` and `WARN` in the log counts. New skins and parts are found by themselves, a new page of the settings window needs a line in `PAGES` (`Test.lua`).
 - `Lua` and `Load` run in a second, hidden Rainmeter with a copy of the skins in the temp folder (`tests\Rainmeter.ps1`). Never use `Rainmeter.exe !Bang` in tests, it could reach the Rainmeter of the user.
+- `scripts\compare.ps1 [<commit>] [<skin>]` shows which options of the meters and measures differ from `main` (default) or a commit, with includes, styles, `@Inherit` and variables resolved. Run it after every change that should not be visible, such as moving options into a style or an include: it has to find nothing.
 - Not tested: the look, values of real sensors and devices, downloads of the weather.
 - `.github\workflows\test.yml` runs them for every pull request, on `main` and before a release. The version of Rainmeter and its checksum are set there.
 
