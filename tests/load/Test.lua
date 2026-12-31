@@ -1,4 +1,5 @@
 -- Loads all skins, opens the details windows, hides and shows all parts and opens every page of the settings window.
+-- At the end the details windows are closed on their own, the skins must not send anything to them any more.
 -- Errors are found in the log of Rainmeter up to the line TEST DONE. Everything is found by itself: the skins in Skins.txt,
 -- the parts in Settings.lua.
 
@@ -57,7 +58,13 @@ function Update()
     -- Skins with several layouts
     local layout = (updates - 6) / 4
     if layout > 1 and layout <= layouts and layout % 1 == 0 then activate(layout) end
-    if updates == 10 + 4 * (layouts - 1) then
+    local last = 10 + 4 * (layouts - 1)
+    if updates == last then
+        SKIN:Bang('!Log', 'DETAILS CLOSING')
+        for _, name in ipairs(details) do SKIN:Bang('!DeactivateConfig', config(name)) end
+    end
+    if updates == last + 1 then SKIN:Bang('!Log', 'DETAILS CLOSED') end
+    if updates == last + 3 then
         local file = io.open(folder .. 'Results.txt', 'w')
         file:write('parts ', #parts, '\ndetails ', #details, '\nDONE')
         file:close()

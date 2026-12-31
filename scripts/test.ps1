@@ -51,7 +51,13 @@ $groups = [ordered]@{
             $run = & (Join-Path $tests 'Rainmeter.ps1') -Root $root -Rainmeter $Rainmeter -Test (Join-Path $tests 'load') -Settings ($settings -join "`r`n")
             if (-not $run.Finished -or $run.Results -notcontains 'DONE') { "${name}: Rainmeter did not finish the test" }
             # When Rainmeter ends, skins cannot reach each other any more
-            $log = @(foreach ($line in $run.Log) { if ($line -like '*TEST DONE*') { break } $line })
+            $closing = $false
+            $log = @(foreach ($line in $run.Log) {
+                if ($line -like '*TEST DONE*') { break }
+                # A details window fades out before it tells its skin that it is closed, so one value can still be sent to it
+                if ($line -like '*DETAILS CLOS*') { $closing = $line -like '*DETAILS CLOSING*' }
+                if (-not ($closing -and $line -like '*\Details" is not active*')) { $line }
+            })
             foreach ($skin in $run.Skins) {
                 if (-not ($log -like "*FrostDash\${skin}: Refreshing skin*")) { "${name}: $skin was not loaded" }
             }

@@ -135,6 +135,8 @@ end
 
 -- LibreHardwareMonitor: called when data.json was downloaded
 function ReadLHM()
+    -- The download may finish after LibreHardwareMonitor was closed
+    if SKIN:GetMeasure('measureLHMProcess'):GetValue() < 1 then return end
     local data = SKIN:GetMeasure('measureLHMData'):GetStringValue()
     sensors = {}
     local position = 1

@@ -3,8 +3,8 @@
 Checks the files without starting Rainmeter. Returns one line per problem, nothing if everything is fine.
 
 .DESCRIPTION
-Encoding and line endings, sections and options that exist twice, missing includes and scripts, unknown variables, styles and
-measures, metadata, private files in the repository, links in the documentation, syntax of the PowerShell scripts and icons.
+Encoding and line endings, sections and options that exist twice, missing includes and scripts, variables, styles and measures that
+a skin or its includes do not have, files no skin includes, metadata, private files in the repository, links in the documentation, syntax of the PowerShell scripts and icons.
 #>
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$Root)
@@ -68,29 +68,29 @@ function Find-Target([string]$Value, [string]$File) {
 }
 
 $defined = @{}
-$sections = @{}
-$used = New-Object System.Collections.ArrayList
-$references = New-Object System.Collections.ArrayList
 foreach ($name in $builtIn) { $defined[$name] = $true }
+# File -> its sections, variables, includes and everything it refers to as @(name, place)
+$skins = @{}
 
 foreach ($file in $files) {
     if (-not $content.ContainsKey($file)) { continue }
     foreach ($match in [regex]::Matches($content[$file], '!SetVariable(?:Group)?[\s"'',]+([\w-]+)')) { $defined[$match.Groups[1].Value] = $true }
     if ($file -notmatch '^(?!tests/).*\.(ini|inc)$') { continue }
 
-    $section, $number, $seen, $options = '', 0, @{}, @{}
+    $skin = @{ Sections = @{}; Variables = @{}; Includes = @(); Used = @(); References = @() }
+    $skins[(Get-FullName (Join-Path $Root $file))] = $skin
+    $section, $number, $options = '', 0, @{}
     foreach ($line in $content[$file] -split '\r?\n') {
         $number++
         $line = $line.Trim()
         if (-not $line -or $line[0] -eq ';') { continue }
         $here = "${file}:${number}"
-        foreach ($match in [regex]::Matches($line, '#([A-Za-z][\w-]*)#')) { [void]$used.Add(@($match.Groups[1].Value, $here)) }
+        foreach ($match in [regex]::Matches($line, '#([A-Za-z][\w-]*)#')) { $skin.Used += , @($match.Groups[1].Value, $here) }
 
         if ($line -match '^\[([^\[\]]+)\]$') {
             $section, $options = $Matches[1], @{}
-            if ($seen[$section]) { "${here}: the section [$section] exists twice" }
-            $seen[$section] = $true
-            $sections[$section] = $true
+            if ($skin.Sections[$section]) { "${here}: the section [$section] exists twice" }
+            $skin.Sections[$section] = $true
             continue
         }
         $key, $value = $line -split '=', 2
@@ -98,16 +98,19 @@ foreach ($file in $files) {
         $key, $value = $key.Trim(), $value.Trim()
         if ($options.ContainsKey($key)) { "${here}: $key exists twice in [$section]" }
         $options[$key] = $value
-        if ($section -eq 'Variables') { $defined[$key] = $true }
+        if ($section -eq 'Variables') { $skin.Variables[$key] = $true }
 
         if ($key -like '@include*' -or $key -eq 'ScriptFile') {
             if ($value -like '*UserSettings.inc') { continue }
             foreach ($target in Find-Target $value $file) {
                 if (-not (Test-Path -Path $target)) { "${here}: $value does not exist" }
+                elseif ($key -ne 'ScriptFile') { $skin.Includes += @(Resolve-Path -Path $target | ForEach-Object { Get-FullName $_.ProviderPath }) }
             }
-        } elseif ($key -eq 'MeterStyle') {
-            foreach ($style in $value -split '\|') { [void]$references.Add(@($style.Trim(), $here)) }
-        } elseif ($key -match '^MeasureName\d*$') { [void]$references.Add(@($value, $here)) }
+        } elseif ($key -in 'MeterStyle', '@Inherit', 'Graph') {
+            # The previews in the settings window have made-up values instead of measures
+            if ($key -eq 'Graph' -and $file -like 'Settings/*') { continue }
+            foreach ($name in $value -split '\|') { $skin.References += , @($name.Trim(), $here) }
+        } elseif ($key -match '^(MeasureName\d*|Container)$') { $skin.References += , @($value, $here) }
 
         if ($key -eq 'AntiAlias' -and $value -eq '1' -and $options['Meter'] -in 'Bar', 'Image') { "${here}: no AntiAlias for $($options['Meter']) meters, it makes them blurry" }
         if ($key -eq 'TransformationMatrix' -and $value -match '\(([\d.]+) \* #FontShift' -and $options['FontSize'] -and $options['FontSize'] -ne $Matches[1]) {
@@ -122,10 +125,35 @@ foreach ($file in $files) {
     }
 }
 
-foreach ($entry in $used) { if (-not $defined[$entry[0]]) { "$($entry[1]): the variable #$($entry[0])# is not set anywhere" } }
-foreach ($entry in $references) {
-    if ($entry[0] -notmatch '[#\[]' -and -not $sections[$entry[0]]) { "$($entry[1]): there is no section [$($entry[0])]" }
+# Every skin on its own together with its includes, so nothing is missing because only another skin has it
+$included = @{}
+$problems = foreach ($path in @($skins.Keys -like '*.ini')) {
+    $parts, $next = @{}, @($path)
+    while ($next) {
+        $next = @(foreach ($part in $next) {
+            if ($parts[$part] -or -not $skins[$part]) { continue }
+            $parts[$part] = $skins[$part]
+            $skins[$part].Includes
+        })
+    }
+    $sections, $variables = @{}, @{}
+    foreach ($part in $parts.Keys) {
+        $included[$part] = $true
+        foreach ($name in $parts[$part].Sections.Keys) { $sections[$name] = $true }
+        foreach ($name in $parts[$part].Variables.Keys) { $variables[$name] = $true }
+    }
+    $label = $path.Substring($Root.Length + 1)
+    foreach ($part in $parts.Values) {
+        foreach ($entry in $part.Used) {
+            if (-not $defined[$entry[0]] -and -not $variables[$entry[0]]) { "$($entry[1]): the variable #$($entry[0])# is not set in $label" }
+        }
+        foreach ($entry in $part.References) {
+            if ($entry[0] -notmatch '[#\[]' -and -not $sections[$entry[0]]) { "$($entry[1]): there is no section [$($entry[0])] in $label" }
+        }
+    }
 }
+$problems | Sort-Object -Unique
+foreach ($path in $skins.Keys) { if (-not $included[$path]) { "$($path.Substring($Root.Length + 1)): no skin includes this file" } }
 
 # ---------------------------------------------------------------- Documentation
 
