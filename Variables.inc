@@ -65,77 +65,6 @@ Font=Bahnschrift
 FontShift=0.215
 FontShiftCenter=0.08
 
-fontSize=12
-fontSizeSmaller=10
-
-;-- COLORS --
-
-amber500=255,193,7
-amber900=255,111,0
-
-blue500=86,119,252
-blue900=42,54,177
-
-bluegrey500=96,125,139
-bluegrey900=38,50,56
-
-brown500=121,85,72
-brown900=62,39,35
-
-cyan500=0,188,212
-cyan900=0,96,100
-
-deeporange500=255,87,34
-deeporange900=191,54,12
-
-deeppurple500=103,58,183
-deeppurple900=49,27,146
-
-green500Alpha=37,155,36,100
-green500=37,155,36
-green900=13,83,2
-
-grey50BrightAlpha=255,255,255,100
-grey50DarkAlpha=255,255,255,30
-grey50=250,250,250
-grey200=238,238,238
-grey300=190,190,190
-grey500=96,125,139
-grey900Alpha=33,33,33,100
-grey900=33,33,33,200
-
-indigo500=63,81,181
-indigo900=26,35,126
-
-lightblue500=3,169,244
-lightblue800=2,119,189
-lightblue900=1,87,155
-
-lightgreen500=139,195,74
-lightgreen900=51,105,30
-
-lime500=205,220,57
-lime900=130,119,23
-
-orange500=255,152,0
-orange900=230,81,0
-
-pink500=233,30,99
-pink900=136,14,79
-
-purple500=156,39,176
-purple900=74,20,140
-
-red500=229,28,35
-red900=176,18,10
-
-teal500=0,150,136
-teal900=0,77,64
-
-yellow500=255,235,59
-yellow800=249,168,37
-yellow900=245,127,23
-
 ;-- USER OPTIONS --
 
 ;Update rate of all skins in milliseconds, do not go below 1000.
@@ -147,12 +76,9 @@ SkinUpdate=2000
 SnapGap=16
 
 textColor=255,255,255
-textColorDark=#grey50BrightAlpha#
-barBGColor=#grey50DarkAlpha#
-highlightColor=#grey50BrightAlpha#
-dataColor=#lightgreen900#
-bgColor=#grey900#
-circleColor=#grey300#
+textColorDark=255,255,255,100
+barBGColor=255,255,255,30
+highlightColor=255,255,255,100
 
 ;-- iOS SEMANTIC COLORS (Monterey Style) --
 ;Threshold colors for the round load rings: <75% green, 75-90% yellow, >=90% red.

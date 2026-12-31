@@ -11,7 +11,7 @@ return function(T)
     return function(options)
         local skin = { bangs = {}, visible = {}, enabled = {}, log = {}, set = {}, now = options.now or os.time() }
         local variables = {
-            ['@'] = T.root .. '@Resources\\', ROOTCONFIGPATH = T.work, CURRENTPATH = '', CURRENTCONFIG = 'FrostDash\\Test',
+            ['@'] = T.root .. '@Resources\\', ROOTCONFIGPATH = T.work, CURRENTPATH = '', CURRENTCONFIG = 'FrostDash\\Test', ROOTCONFIG = 'FrostDash',
             textColor = 'text', textColorDark = 'dark', RedColor = 'red', YellowColor = 'yellow', GreenColor = 'green',
         }
         for name, value in pairs(options.variables or {}) do variables[name] = tostring(value) end

@@ -1,7 +1,7 @@
 -- Finds the graphics cards in data.json of LibreHardwareMonitor and their sensors by name, for NVIDIA, AMD and Intel.
--- Used by GPUdash, its details window and COOLINGdash.
+-- Used by GPUdash and COOLINGdash.
 --
--- GPU = dofile(SKIN:GetVariable('@') .. 'Sensors\\LibreHardwareMonitor\\GPU.lua')(H)   H = Helpers.lua or Details.lua
+-- GPU = dofile(SKIN:GetVariable('@') .. 'Sensors\\LibreHardwareMonitor\\GPU.lua')(H)   H = Helpers.lua
 -- GPU.list() = all graphics cards, the one that is shown first. A value without a sensor is nil:
 --   id, name, fans = { name, rpm, percent }
 --   usage, engine3D, copy, decode, encode, video, controller, powerShare = percent, temp, hotSpot, vramTemp = degrees
@@ -94,6 +94,7 @@ return function(H)
             if a.rank ~= b.rank then return a.rank > b.rank end
             return a.order < b.order
         end)
+        for _, gpu in ipairs(list) do gpu.order, gpu.rank = nil, nil end
         if list[1] then addPower(list[1]) end
         return list
     end

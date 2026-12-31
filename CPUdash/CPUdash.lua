@@ -1,10 +1,10 @@
 -- Fills CPUdash: one tile per core, colors, sensor values and the height of the skin.
--- Cores.lua finds the cores and reads the sensors.
+-- Cores.lua finds the cores and reads the sensors. The details window gets the sensor values, too.
 
 local TOP = 164                 -- first row of tiles
 local ROW = 17                  -- distance between two rows
 local LARGE = 16                -- up to this number the P-cores (or the cores of a CPU with only one kind) get large tiles
-local H, C, set, var
+local H, C, set, var, send
 local P                         -- parts that are visible, see CPUShowCores and CPUShowTop in UserSettings.inc
 local width = {}                -- width of the tile of every core, large tiles also show clock and temperature
 local temps                     -- the cores have temperatures of their own
@@ -103,13 +103,26 @@ local function loadColor(value) return H.level(value, var('YellowStarts'), var('
 local function tempColor(value) return H.level(value, var('CPUTempYellowStarts'), var('CPUTempRedStarts')) end
 
 function ReadTopology() C.readTopology() end
-function ReadSensors() C.readSensors() end
-function Offline() C.offline() end
+
+-- Sensor values for the details window, they are sent after every download
+local function publish() send(C.now) end
+
+function ReadSensors()
+    C.readSensors()
+    publish()
+end
+
+-- LibreHardwareMonitor is not running or its web server is not reachable
+function Offline()
+    C.offline()
+    publish()
+end
 
 function Initialize()
     H = dofile(SKIN:GetVariable('@') .. 'Helpers.lua')(SKIN)
     C = dofile(SKIN:GetVariable('ROOTCONFIGPATH') .. 'CPUdash\\Cores.lua')(SKIN, H)
     set, var = H.set, H.var
+    send, Details = dofile(SKIN:GetVariable('@') .. 'Details\\Send.lua')(SKIN, 'CPUdash\\Details', publish)
     P = dofile(SKIN:GetVariable('@') .. 'Parts\\Parts.lua')(SKIN)
 end
 

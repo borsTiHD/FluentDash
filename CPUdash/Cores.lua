@@ -2,7 +2,7 @@
 --
 -- C = dofile(SKIN:GetVariable('ROOTCONFIGPATH') .. 'CPUdash\\Cores.lua')(SKIN, H)   H = Helpers.lua or Details.lua
 -- C.update() returns true if the cores have changed since the last call. The script of the skin has to define the global
--- functions ReadSensors, Offline (LibreHardwareMonitor) and ReadTopology (CoreMeasures.inc).
+-- function ReadTopology (CoreMeasures.inc). Only CPUdash reads the sensors, its details window gets C.now from it.
 --
 -- C.list = all cores that are shown, faster ones first: { name, threads, fast }. The position in it is the number of
 --          the measures: measureCore<n> = load, measureCore<n>T1 and T2 = load of the threads

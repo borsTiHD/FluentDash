@@ -1,5 +1,5 @@
-;Sensor values of LibreHardwareMonitor for all skins and details windows: one download of data.json from its web server. It is
-;asynchronous and does not block Rainmeter. A skin sets two variables before it includes this file:
+;Sensor values of LibreHardwareMonitor for all skins: one download of data.json from its web server. It is
+;asynchronous and does not block Rainmeter. The skins send the values to their details windows. A skin sets two variables before it includes this file:
 ;  SensorScript = measure whose script has ReadSensors() and Offline()
 ;  SensorRate   = updates of the skin between two downloads
 ;ReadSensors() finds the sensors by their name (H.hardware() in Helpers.lua), no sensor IDs needed.
